@@ -24,7 +24,8 @@
   <a href="#-what-it-fixes">What it fixes</a> ·
   <a href="#-how-it-stays-safe">Safety</a> ·
   <a href="#-command-line">Command line</a> ·
-  <a href="#-building">Building</a>
+  <a href="#-building">Building</a> ·
+  <a href="#-donate">Donate</a>
 </p>
 
 ---
@@ -226,3 +227,32 @@ even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE
 
 NyxRepair is not made by or affiliated with Microsoft. Windows, WinSxS and the other
 names are Microsoft's.
+
+## 💖 Donate
+
+NyxRepair is free. If it got your updates working again and you'd like to say thanks, a
+donation helps me keep working on it.
+
+**₿ Bitcoin (Legacy)**
+```text
+1Q2JQG3iCLZPT2iJfDLow1oQVGKmxheoAh
+```
+
+**₿ Bitcoin (SegWit)**
+```text
+bc1q8gurls0wjkfe43ygmrqmu2pzmyjetnrvgws9sr
+```
+
+**🟢 Bitcoin Cash**
+```text
+qrks52smlqw7d8700d77uqvmve03d4knzvd2vghaqz
+```
+
+**💎 Ethereum**
+```text
+0x7218779242a8425879B09969431c20F5eC1a192D
+```
+
+> [!IMPORTANT]
+> Send each coin only to its own address, on its own network. Coins sent on the wrong network
+> may be lost.
