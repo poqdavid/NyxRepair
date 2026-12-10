@@ -14,6 +14,12 @@ public sealed partial class JournalItemViewModel(JournalEntry entry, Func<Journa
         ? $"Undone {undone:yyyy-MM-dd HH:mm}"
         : Entry.Actions.Count > 0 ? $"{Entry.Actions.Count} change(s), can be undone" : "No undo for this one";
 
+    public string StatusGlyph => Entry.UndoneAt is not null ? Palette.GlyphUndo : Entry.Actions.Count > 0 ? Palette.GlyphCheck : Palette.GlyphRepair;
+
+    public Avalonia.Media.IBrush StatusBrush => Entry.UndoneAt is not null ? Palette.Muted : Entry.Actions.Count > 0 ? Palette.Ok : Palette.Accent;
+
+    public Avalonia.Media.IBrush StatusSoftBrush => Entry.UndoneAt is not null ? Palette.MutedSoft : Entry.Actions.Count > 0 ? Palette.OkSoft : Palette.AccentSoft;
+
     public string NotesText => string.Join(Environment.NewLine, Entry.Notes);
 
     public bool HasNotes => Entry.Notes.Count > 0;
@@ -54,7 +60,7 @@ public sealed partial class HistoryViewModel : PageViewModel
 
     public override string Title => "History";
 
-    public override string Glyph => "";
+    public override string Glyph => "\uE81C";
 
     public ActivityService Activity { get; }
 

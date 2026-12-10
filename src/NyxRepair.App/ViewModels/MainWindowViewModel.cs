@@ -33,6 +33,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ? "Running as administrator"
         : "Not running as administrator: checks are limited and fixes are off";
 
+    public string ElevationGlyph { get; } = Privileges.IsElevated() ? Palette.GlyphAdmin : Palette.GlyphWarning;
+
+    public Avalonia.Media.IBrush ElevationBrush { get; } = Privileges.IsElevated() ? Palette.Ok : Palette.Warning;
+
     public DialogViewModel Dialog { get; }
 
     public ActivityService Activity { get; }

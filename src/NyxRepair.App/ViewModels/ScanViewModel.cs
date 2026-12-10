@@ -16,6 +16,21 @@ public sealed partial class ScanViewModel : PageViewModel
     [ObservableProperty]
     private bool _hasFindings;
 
+    [ObservableProperty]
+    private bool _hasScanned;
+
+    [ObservableProperty]
+    private int _errorCount;
+
+    [ObservableProperty]
+    private int _warningCount;
+
+    [ObservableProperty]
+    private int _noteCount;
+
+    [ObservableProperty]
+    private int _fixableCount;
+
     public ScanViewModel(RepairEngine engine, ActivityService activity, FixWorkflow workflow, IDialogService dialogs, StorageService storage)
     {
         _engine = engine;
@@ -33,7 +48,7 @@ public sealed partial class ScanViewModel : PageViewModel
 
     public override string Title => "Scan";
 
-    public override string Glyph => "";
+    public override string Glyph => "\uE721";
 
     public ActivityService Activity { get; }
 
@@ -96,6 +111,8 @@ public sealed partial class ScanViewModel : PageViewModel
             }
 
             HasFindings = Findings.Count > 0;
+            HasScanned = true;
+            UpdateCounts();
             _engine.Context.LastScanReport = await Task.Run(() => ReportBuilder.Build(_engine, results));
             Summary = Summarise(found, results, operation.Token.IsCancellationRequested);
             operation.EndText = operation.Token.IsCancellationRequested ? "Scan cancelled" : "Scan finished";
@@ -149,6 +166,7 @@ public sealed partial class ScanViewModel : PageViewModel
                 }
             }
 
+            UpdateCounts();
             operation.EndText = applied > 0 ? "Fixes applied. Scan again to confirm." : "Nothing was changed";
         }
         catch (OperationCanceledException)
@@ -206,6 +224,14 @@ public sealed partial class ScanViewModel : PageViewModel
         {
             await _dialogs.ShowAsync("Couldn't save the report", ex.Message);
         }
+    }
+
+    private void UpdateCounts()
+    {
+        ErrorCount = Findings.Count(f => f.Finding.Severity == Severity.Error);
+        WarningCount = Findings.Count(f => f.Finding.Severity == Severity.Warning);
+        NoteCount = Findings.Count(f => f.Finding.Severity == Severity.Info);
+        FixableCount = Findings.Count(f => f.IsFixable);
     }
 
     private static string Summarise(List<FindingItemViewModel> found, List<CheckResult> results, bool cancelled)

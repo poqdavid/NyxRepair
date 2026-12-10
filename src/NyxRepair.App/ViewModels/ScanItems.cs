@@ -11,6 +11,12 @@ public sealed partial class CheckItemViewModel(ICheck check) : ObservableObject
     private IBrush _statusBrush = Palette.Muted;
 
     [ObservableProperty]
+    private IBrush _statusSoftBrush = Palette.MutedSoft;
+
+    [ObservableProperty]
+    private string _statusGlyph = Palette.GlyphDash;
+
+    [ObservableProperty]
     private string? _message;
 
     [ObservableProperty]
@@ -29,37 +35,52 @@ public sealed partial class CheckItemViewModel(ICheck check) : ObservableObject
         CheckCategory.ServicingLogs => "Servicing logs",
         CheckCategory.Languages => "Languages",
         _ => "System",
-    } + (Check.IsSlow ? ", slow" : "");
+    } + (Check.IsSlow ? " · slow" : "");
 
     public void Reset(bool willRun)
     {
         IsRunning = false;
         Message = null;
-        StatusText = willRun ? "Waiting" : Check.IsSlow ? "Not run (slow)" : "Not run";
-        StatusBrush = Palette.Muted;
+        Set(willRun ? "Waiting" : Check.IsSlow ? "Not run (slow)" : "Not run", Palette.Muted, Palette.MutedSoft, Palette.GlyphDash);
     }
 
     public void SetRunning()
     {
         IsRunning = true;
-        StatusText = "Checking...";
-        StatusBrush = Palette.Info;
+        Set("Checking", Palette.Accent, Palette.AccentSoft, Palette.GlyphSync);
     }
 
     public void SetResult(CheckResult result)
     {
         IsRunning = false;
         Message = result.Message;
-        var worst = result.Findings.Count == 0 ? (Severity?)null : result.Findings.Max(f => f.Severity);
-        (StatusText, StatusBrush) = result.Status switch
+        var worst = result.Findings.Count == 0 ? Severity.Info : result.Findings.Max(f => f.Severity);
+        switch (result.Status)
         {
-            CheckStatus.Passed => ("OK", Palette.Ok),
-            CheckStatus.Found => ($"{result.Findings.Count} found", Palette.For(worst)),
-            CheckStatus.Failed => ("Check failed", Palette.Error),
-            CheckStatus.Skipped => ("Skipped", Palette.Muted),
-            CheckStatus.Cancelled => ("Cancelled", Palette.Muted),
-            _ => ("Not run", Palette.Muted),
-        };
+            case CheckStatus.Passed:
+                Set("OK", Palette.Ok, Palette.OkSoft, Palette.GlyphCheck);
+                break;
+            case CheckStatus.Found:
+                Set($"{result.Findings.Count} found", Palette.For(worst), Palette.SoftFor(worst), Palette.GlyphFor(worst));
+                break;
+            case CheckStatus.Failed:
+                Set("Check failed", Palette.Error, Palette.ErrorSoft, Palette.GlyphCancel);
+                break;
+            case CheckStatus.Skipped:
+                Set("Skipped", Palette.Muted, Palette.MutedSoft, Palette.GlyphDash);
+                break;
+            default:
+                Set(result.Status == CheckStatus.Cancelled ? "Cancelled" : "Not run", Palette.Muted, Palette.MutedSoft, Palette.GlyphDash);
+                break;
+        }
+    }
+
+    private void Set(string text, IBrush brush, IBrush soft, string glyph)
+    {
+        StatusText = text;
+        StatusBrush = brush;
+        StatusSoftBrush = soft;
+        StatusGlyph = glyph;
     }
 }
 
@@ -71,6 +92,8 @@ public sealed partial class FindingItemViewModel(Finding finding, ICheck check, 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFixable))]
     [NotifyPropertyChangedFor(nameof(FixText))]
+    [NotifyPropertyChangedFor(nameof(FixBrush))]
+    [NotifyPropertyChangedFor(nameof(FixSoftBrush))]
     private bool _isFixed;
 
     public Finding Finding { get; } = finding;
@@ -93,20 +116,42 @@ public sealed partial class FindingItemViewModel(Finding finding, ICheck check, 
     {
         Severity.Error => "Error",
         Severity.Warning => "Warning",
-        _ => "Info",
+        _ => "Note",
     };
 
     public IBrush SeverityBrush => Palette.For(Finding.Severity);
 
+    public IBrush SeveritySoftBrush => Palette.SoftFor(Finding.Severity);
+
+    public string SeverityGlyph => Palette.GlyphFor(Finding.Severity);
+
     public bool IsFixable => Fix is not null && !IsFixed;
+
+    public bool HasFix => Fix is not null;
 
     public string FixText => IsFixed
         ? "Fixed. Scan again to confirm."
-        : Fix is null ? "No automatic fix" : $"Fix: {Fix.Title} ({Fix.Risk.ToString().ToLowerInvariant()} risk)";
+        : Fix is null ? "No automatic fix" : Fix.Title;
+
+    public IBrush FixBrush => IsFixed ? Palette.Ok : Fix is null ? Palette.Muted : Palette.Accent;
+
+    public IBrush FixSoftBrush => IsFixed ? Palette.OkSoft : Fix is null ? Palette.MutedSoft : Palette.AccentSoft;
+
+    public string FixGlyph => IsFixed ? Palette.GlyphCheck : Palette.GlyphRepair;
+
+    public string RiskText => Fix is null ? "" : $"{Fix.Risk} risk";
+
+    public IBrush RiskBrush => Fix is null ? Palette.Muted : Palette.For(Fix.Risk);
+
+    public IBrush RiskSoftBrush => Fix is null ? Palette.MutedSoft : Palette.SoftFor(Fix.Risk);
+
+    public bool ShowRisk => Fix is not null && !IsFixed;
 
     public void MarkFixed()
     {
         IsFixed = true;
         IsSelected = false;
+        OnPropertyChanged(nameof(FixGlyph));
+        OnPropertyChanged(nameof(ShowRisk));
     }
 }

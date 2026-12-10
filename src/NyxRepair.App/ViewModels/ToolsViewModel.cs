@@ -1,18 +1,35 @@
 using Avalonia.Media;
+using NyxRepair.Core.Fixes;
 
 namespace NyxRepair.App.ViewModels;
 
 public sealed partial class ToolItemViewModel(IFix tool, Func<ToolItemViewModel, Task> run) : ObservableObject
 {
+    private static readonly Dictionary<string, string> Glyphs = new(StringComparer.Ordinal)
+    {
+        [FixIds.CheckpointManifests] = "\uE7B8",
+        [FixIds.SetReoffer] = "\uE72C",
+        [FixIds.CleanupMounts] = "\uE74D",
+        [FixIds.ComponentCleanup] = "\uE7C3",
+        [FixIds.RestoreHealth] = "\uE90F",
+        [FixIds.SystemFileCheck] = "\uEA18",
+        [FixIds.ResetUpdateCache] = "\uE895",
+        [FixIds.CollectLogs] = "\uE9F9",
+    };
+
     public IFix Tool { get; } = tool;
 
     public string Title => Tool.Title;
 
     public string Description => Tool.Description;
 
+    public string Glyph => Glyphs.TryGetValue(Tool.Id, out var glyph) ? glyph : Palette.GlyphRepair;
+
     public string RiskText => $"{Tool.Risk} risk";
 
     public IBrush RiskBrush => Palette.For(Tool.Risk);
+
+    public IBrush RiskSoftBrush => Palette.SoftFor(Tool.Risk);
 
     [RelayCommand]
     private Task RunAsync() => run(this);
@@ -38,7 +55,7 @@ public sealed partial class ToolsViewModel : PageViewModel
 
     public override string Title => "Tools";
 
-    public override string Glyph => "";
+    public override string Glyph => "\uE90F";
 
     public ActivityService Activity { get; }
 

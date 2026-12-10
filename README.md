@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/icon.png" width="128" height="128" alt="NyxRepair icon"></p>
+
 # NyxRepair
 
 Finds and fixes what breaks Windows updates.
@@ -164,6 +166,7 @@ The projects build on any OS (`EnableWindowsTargeting`), but the tool only runs 
 | `src/NyxRepair.App` | The Avalonia app (MVVM with CommunityToolkit.Mvvm) |
 | `src/NyxRepair.Cli` | `nyxrepair-cli` |
 | `tests/NyxRepair.Core.Tests` | Parser and naming tests, on synthetic log lines |
+| `tools/icon` | Draws the icon and writes the `.ico` and logos (`pip install cairocffi pillow`) |
 
 [docs/how-it-works.md](docs/how-it-works.md) explains the servicing internals the checks and
 fixes are built on, and how to add a check or a fix.

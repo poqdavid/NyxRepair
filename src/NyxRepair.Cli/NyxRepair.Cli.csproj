@@ -5,6 +5,7 @@
     <AssemblyName>nyxrepair-cli</AssemblyName>
     <RootNamespace>NyxRepair.Cli</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\NyxRepair.App\Assets\nyxrepair.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

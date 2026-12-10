@@ -77,7 +77,7 @@ public sealed partial class SourcesViewModel : PageViewModel
 
     public override string Title => "Sources";
 
-    public override string Glyph => "";
+    public override string Glyph => "\uE8B7";
 
     public ActivityService Activity { get; }
 

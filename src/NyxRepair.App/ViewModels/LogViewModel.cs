@@ -26,7 +26,7 @@ public sealed partial class LogViewModel : PageViewModel
 
     public override string Title => "Log";
 
-    public override string Glyph => "";
+    public override string Glyph => "\uE9F9";
 
     public string LogFile => _context.Log.FilePath ?? "(not writable)";
 
