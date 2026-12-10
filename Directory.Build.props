@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0</Version>
+    <Authors>poqdavid</Authors>
+    <Company>poqdavid</Company>
+    <Product>NyxRepair</Product>
+    <Copyright>Copyright (c) 2026 poqdavid</Copyright>
+    <RepositoryUrl>https://github.com/poqdavid/NyxRepair</RepositoryUrl>
+    <!-- The tool only runs on Windows, but this lets the projects restore and compile on any
+         machine, which keeps editing on Linux or macOS possible. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

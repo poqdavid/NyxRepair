@@ -1,0 +1,10 @@
+global using System.Collections.ObjectModel;
+global using Avalonia.Threading;
+global using CommunityToolkit.Mvvm.ComponentModel;
+global using CommunityToolkit.Mvvm.Input;
+global using NyxRepair.App.Services;
+global using NyxRepair.App.ViewModels;
+global using NyxRepair.Core;
+global using NyxRepair.Core.Engine;
+global using NyxRepair.Core.Infrastructure;
+global using NyxRepair.Core.Model;

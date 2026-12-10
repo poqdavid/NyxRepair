@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NyxRepair.App.ViewModels"
+             x:Class="NyxRepair.App.Views.LogView"
+             x:DataType="vm:LogViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,12">
+      <TextBlock Text="Log" Classes="h1" />
+      <TextBlock Text="{Binding LogFile}" Classes="muted" FontSize="12" />
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <CheckBox Content="Show debug lines" IsChecked="{Binding ShowDebug}" />
+        <Button Content="Open log folder" Command="{Binding OpenLogFolderCommand}" />
+        <Button Content="Clear view" Command="{Binding ClearCommand}" />
+      </StackPanel>
+    </StackPanel>
+
+    <Border Classes="card" Padding="4">
+      <ListBox x:Name="LogList" ItemsSource="{Binding Entries}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LogRow">
+            <SelectableTextBlock Text="{Binding Text}" Foreground="{Binding Brush}" TextWrapping="Wrap"
+                                 FontFamily="Cascadia Mono, Consolas, Courier New" FontSize="12" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,78 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Microsoft.Extensions.DependencyInjection;
+using NyxRepair.App.Views;
+
+namespace NyxRepair.App;
+
+public partial class App : Application
+{
+    private ServiceProvider? _services;
+
+    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        // An exception in a handler on the UI thread would otherwise end the app. It is
+        // logged and shown instead, and the app carries on.
+        Dispatcher.UIThread.UnhandledException += OnUnhandledException;
+
+        var services = ConfigureServices();
+        _services = services;
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var window = new MainWindow { DataContext = services.GetRequiredService<MainWindowViewModel>() };
+            services.GetRequiredService<StorageService>().Attach(window);
+            desktop.MainWindow = window;
+            desktop.Exit += (_, _) => services.Dispose();
+
+            if (RepairHost.BitnessProblem is { } bitness)
+            {
+                // Said as soon as the window is up; every check and fix refuses anyway, and
+                // without this the user would only see a page of skipped checks.
+                window.Opened += (_, _) => _ = services.GetRequiredService<IDialogService>().ShowAsync("Wrong build for this PC", bitness);
+            }
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    private static ServiceProvider ConfigureServices()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton(_ => RepairHost.CreateContext());
+        services.AddSingleton(sp => RepairEngine.CreateDefault(sp.GetRequiredService<RepairContext>()));
+        services.AddSingleton<DialogViewModel>();
+        services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogViewModel>());
+        services.AddSingleton<ActivityService>();
+        services.AddSingleton<StorageService>();
+        services.AddSingleton<NavigationService>();
+        services.AddSingleton<FixWorkflow>();
+        services.AddSingleton<OverviewViewModel>();
+        services.AddSingleton<ScanViewModel>();
+        services.AddSingleton<ToolsViewModel>();
+        services.AddSingleton<SourcesViewModel>();
+        services.AddSingleton<HistoryViewModel>();
+        services.AddSingleton<LogViewModel>();
+        services.AddSingleton<MainWindowViewModel>();
+        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
+    }
+
+    private void OnUnhandledException(object? sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        e.Handled = true;
+        var file = CrashLog.Write("Unhandled exception on the UI thread", e.Exception);
+        try
+        {
+            _services?.GetService<IDialogService>()?.ShowAsync(
+                "Something went wrong",
+                "NyxRepair ran into an error it didn't expect and carried on. The details are in the log, and anything a fix changed is listed on the History page.",
+                $"{e.Exception.Message}{Environment.NewLine}{file}");
+        }
+        catch (Exception)
+        {
+            // Showing the error must never be what takes the app down.
+        }
+    }
+}

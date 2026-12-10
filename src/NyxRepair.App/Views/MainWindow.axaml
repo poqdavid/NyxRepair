@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NyxRepair.App.ViewModels"
+        x:Class="NyxRepair.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1200" Height="800" MinWidth="920" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+
+  <Grid>
+    <DockPanel>
+      <Border DockPanel.Dock="Bottom"
+              Padding="14,6"
+              BorderThickness="0,1,0,0"
+              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <ProgressBar Grid.Column="0" IsIndeterminate="True" Width="110" Margin="0,0,12,0"
+                       VerticalAlignment="Center" IsVisible="{Binding Activity.IsBusy}" />
+          <TextBlock Grid.Column="1" Text="{Binding Activity.StatusText}" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="2" Content="Cancel" Command="{Binding Activity.CancelCommand}"
+                  IsVisible="{Binding Activity.CanCancel}" />
+        </Grid>
+      </Border>
+
+      <Border DockPanel.Dock="Left" Width="230"
+              Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Margin="18,20,18,14" Spacing="2">
+            <TextBlock Text="NyxRepair" Classes="h2" />
+            <TextBlock Text="{Binding Version}" Classes="muted" FontSize="12" />
+          </StackPanel>
+          <TextBlock DockPanel.Dock="Bottom" Margin="18,10,18,14" Text="{Binding ElevationText}"
+                     Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Background="Transparent" Margin="8,0">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:PageViewModel">
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="4,2">
+                  <TextBlock Text="{Binding Glyph}" Classes="icon" />
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <ContentControl Content="{Binding SelectedPage}" Margin="26,20,26,14" />
+    </DockPanel>
+
+    <Border Background="#99000000" IsVisible="{Binding Dialog.IsOpen}">
+      <Border MaxWidth="780" MaxHeight="640" MinWidth="420" Margin="40"
+              Padding="24,20" CornerRadius="8"
+              HorizontalAlignment="Center" VerticalAlignment="Center"
+              Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{Binding Dialog.Title}" Classes="h2" TextWrapping="Wrap" Margin="0,0,0,10" />
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+            <Button Content="{Binding Dialog.CancelText}" Command="{Binding Dialog.DismissCommand}"
+                    IsVisible="{Binding Dialog.ShowCancel}" MinWidth="90" />
+            <Button Content="{Binding Dialog.ConfirmText}" Command="{Binding Dialog.ConfirmCommand}"
+                    Classes="accent" MinWidth="90" />
+          </StackPanel>
+          <ScrollViewer>
+            <StackPanel Spacing="12">
+              <TextBlock Text="{Binding Dialog.Message}" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding Dialog.Details}" TextWrapping="Wrap" Classes="mono"
+                                   IsVisible="{Binding Dialog.HasDetails}" />
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

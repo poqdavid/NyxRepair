@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NyxRepair.Core/NyxRepair.Core.csproj" />
+    <Project Path="src/NyxRepair.App/NyxRepair.App.csproj" />
+    <Project Path="src/NyxRepair.Cli/NyxRepair.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NyxRepair.Core.Tests/NyxRepair.Core.Tests.csproj" />
+  </Folder>
+</Solution>

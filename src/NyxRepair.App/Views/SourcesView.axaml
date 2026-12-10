@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NyxRepair.App.ViewModels"
+             xmlns:sources="using:NyxRepair.Core.Sources"
+             x:Class="NyxRepair.App.Views.SourcesView"
+             x:DataType="vm:SourcesViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="14">
+      <StackPanel Spacing="6">
+        <TextBlock Text="Sources" Classes="h1" />
+        <TextBlock TextWrapping="Wrap" Classes="muted"
+                   Text="Where repairs look for manifests and component files that WinSxS has lost: update packages (.msu, .cab), their images (.wim), install images, or folders and .zip files with extracted packages. Nothing from Microsoft ships with this tool; it uses your files or downloads them from Microsoft's servers." />
+      </StackPanel>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Your sources" Classes="h2" />
+          <ListBox ItemsSource="{Binding SourcePaths}" SelectedItem="{Binding SelectedSource}" MinHeight="60" MaxHeight="200" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Add folder..." Command="{Binding AddFolderCommand}" />
+            <Button Content="Add files..." Command="{Binding AddFileCommand}" />
+            <Button Content="Remove" Command="{Binding RemoveSourceCommand}" />
+          </StackPanel>
+          <CheckBox Content="Also look in what Windows Update already downloaded (SoftwareDistribution\Download)"
+                    IsChecked="{Binding UseUpdateDownloadCache}" />
+          <CheckBox Content="Also look in packages downloaded below"
+                    IsChecked="{Binding UseDownloadedPackages}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Download update packages (UUP dump)" Classes="h2" />
+          <TextBlock TextWrapping="Wrap" Classes="muted"
+                     Text="UUP dump lists the files Microsoft's update servers hand out for each build, with direct links to Microsoft. Search for this PC's build, pick its newest cumulative update, and download its packages. Each file is checked against the SHA-1 UUP dump lists." />
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" >
+            <TextBox Grid.Column="0" Text="{Binding SearchText}" Watermark="Build number or name, like 26100" />
+            <TextBox Grid.Column="1" Text="{Binding Language}" Width="90" Margin="8,0,0,0" ToolTip.Tip="Language code, like en-us" />
+            <TextBox Grid.Column="2" Text="{Binding Edition}" Width="120" Margin="8,0,0,0" ToolTip.Tip="Edition, like professional or core" />
+            <Button Grid.Column="3" Content="Search" Command="{Binding SearchCommand}" Margin="8,0,0,0"
+                    IsEnabled="{Binding !Activity.IsBusy}" />
+          </Grid>
+          <ListBox ItemsSource="{Binding Builds}" SelectedItem="{Binding SelectedBuild}" MaxHeight="220">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="sources:UupBuild">
+                <StackPanel>
+                  <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{Binding Build}" Classes="muted" FontSize="12" />
+                    <TextBlock Text="{Binding Arch}" Classes="muted" FontSize="12" />
+                    <TextBlock Text="{Binding Created, StringFormat={}{0:yyyy-MM-dd}}" Classes="muted" FontSize="12" />
+                  </StackPanel>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="List update packages" Command="{Binding ListPackagesCommand}" IsEnabled="{Binding !Activity.IsBusy}" />
+            <Button Content="Download selected" Classes="accent" Command="{Binding DownloadCommand}" IsEnabled="{Binding !Activity.IsBusy}" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding Packages}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:UupFileItem">
+                <CheckBox IsChecked="{Binding IsSelected}">
+                  <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Text="{Binding SizeText}" Classes="muted" />
+                  </StackPanel>
+                </CheckBox>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding UupStatus}" TextWrapping="Wrap" Classes="muted" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Downloaded packages" Classes="h2" />
+          <TextBlock Text="{Binding DataFolder}" Classes="muted" FontSize="12" />
+          <ItemsControl ItemsSource="{Binding DownloadedPackages}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Open folder" Command="{Binding OpenDataFolderCommand}" />
+            <Button Content="Delete expanded copies..." Command="{Binding ClearExpandedCommand}" IsEnabled="{Binding !Activity.IsBusy}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

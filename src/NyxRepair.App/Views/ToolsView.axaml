@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NyxRepair.App.ViewModels"
+             x:Class="NyxRepair.App.Views.ToolsView"
+             x:DataType="vm:ToolsViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,14">
+      <TextBlock Text="Tools" Classes="h1" />
+      <TextBlock TextWrapping="Wrap" Classes="muted"
+                 Text="Things to run on purpose rather than because the scan found something. Each one shows exactly what it will do before it does it." />
+    </StackPanel>
+
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Tools}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ToolItemViewModel">
+            <Border Classes="card" Margin="0,0,0,10">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,16,0">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{Binding Title}" Classes="h2" />
+                    <Border Classes="badge" Background="{Binding RiskBrush}">
+                      <TextBlock Text="{Binding RiskText}" />
+                    </Border>
+                  </StackPanel>
+                  <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Run..." VerticalAlignment="Center" MinWidth="90"
+                        Command="{Binding RunCommand}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

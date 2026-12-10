@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>nyxrepair-cli</AssemblyName>
+    <RootNamespace>NyxRepair.Cli</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NyxRepair.Core\NyxRepair.Core.csproj" />
+  </ItemGroup>
+
+</Project>

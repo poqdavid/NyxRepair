@@ -1,0 +1,13 @@
+bin/
+obj/
+out/
+publish/
+artifacts/
+TestResults/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+*.DotSettings.user
