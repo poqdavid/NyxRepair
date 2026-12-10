@@ -4,7 +4,7 @@
              x:Class="NyxRepair.App.Views.HistoryView"
              x:DataType="vm:HistoryViewModel">
   <DockPanel>
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,7,18">
       <StackPanel Spacing="4">
         <TextBlock Text="History" Classes="h1" />
         <TextBlock TextWrapping="Wrap" Classes="secondary"
@@ -27,7 +27,7 @@
     </Grid>
 
     <Grid>
-      <Border Classes="card" IsVisible="{Binding !HasEntries}" VerticalAlignment="Top" Padding="28,36">
+      <Border Classes="card" IsVisible="{Binding !HasEntries}" VerticalAlignment="Top" Padding="28,36" Margin="0,0,7,0">
         <StackPanel HorizontalAlignment="Center" Spacing="10">
           <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Center">
             <TextBlock Classes="icon" FontSize="28" Text="&#xE81C;" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" />
@@ -39,7 +39,7 @@
       </Border>
 
       <ScrollViewer IsVisible="{Binding HasEntries}">
-        <ItemsControl ItemsSource="{Binding Entries}">
+        <ItemsControl ItemsSource="{Binding Entries}" Margin="0,0,7,0">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:JournalItemViewModel">
               <Border Classes="card hover" Margin="0,0,0,10" Padding="18,16">

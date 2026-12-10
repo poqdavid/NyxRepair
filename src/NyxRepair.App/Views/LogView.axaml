@@ -4,7 +4,7 @@
              x:Class="NyxRepair.App.Views.LogView"
              x:DataType="vm:LogViewModel">
   <DockPanel>
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,7,16">
       <StackPanel Spacing="4">
         <TextBlock Text="Log" Classes="h1" />
         <SelectableTextBlock Text="{Binding LogFile}" Classes="mono" Foreground="{DynamicResource TextSecondaryBrush}" />
@@ -26,7 +26,7 @@
       </StackPanel>
     </Grid>
 
-    <Border Classes="card" Padding="6" Background="{DynamicResource InsetBrush}">
+    <Border Classes="card" Padding="6" Margin="0,0,7,0" Background="{DynamicResource InsetBrush}">
       <ListBox x:Name="LogList" ItemsSource="{Binding Entries}" Background="Transparent">
         <ListBox.Styles>
           <Style Selector="ListBoxItem">

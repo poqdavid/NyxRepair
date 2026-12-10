@@ -81,7 +81,10 @@
             </Grid>
           </Border>
 
-          <TransitioningContentControl Content="{Binding SelectedPage}" Margin="34,26,34,16">
+          <!-- The right margin is 7 px short of the left one: pages give that back as a right
+               margin on their content, which leaves a gutter for the overlay scroll bar so its
+               thumb never sits on top of cards and buttons. -->
+          <TransitioningContentControl Content="{Binding SelectedPage}" Margin="34,26,27,16">
             <TransitioningContentControl.PageTransition>
               <CrossFade Duration="0:0:0.16" />
             </TransitioningContentControl.PageTransition>
@@ -106,7 +109,7 @@
                     Classes="accent" MinWidth="96" HorizontalContentAlignment="Center" />
           </StackPanel>
           <ScrollViewer>
-            <StackPanel Spacing="14">
+            <StackPanel Spacing="14" Margin="0,0,7,0">
               <TextBlock Text="{Binding Dialog.Message}" TextWrapping="Wrap" />
               <Border Classes="inset" IsVisible="{Binding Dialog.HasDetails}">
                 <SelectableTextBlock Text="{Binding Dialog.Details}" TextWrapping="Wrap" Classes="mono" />

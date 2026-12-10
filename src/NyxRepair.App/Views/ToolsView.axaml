@@ -4,14 +4,14 @@
              x:Class="NyxRepair.App.Views.ToolsView"
              x:DataType="vm:ToolsViewModel">
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,18">
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,7,18">
       <TextBlock Text="Tools" Classes="h1" />
       <TextBlock TextWrapping="Wrap" Classes="secondary"
                  Text="Things to run on purpose rather than because the scan found something. Each one shows exactly what it will do before it does it." />
     </StackPanel>
 
     <ScrollViewer>
-      <ItemsControl ItemsSource="{Binding Tools}">
+      <ItemsControl ItemsSource="{Binding Tools}" Margin="0,0,7,0">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <WrapPanel />

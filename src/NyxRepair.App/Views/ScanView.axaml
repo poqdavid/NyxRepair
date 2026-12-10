@@ -4,7 +4,7 @@
              x:Class="NyxRepair.App.Views.ScanView"
              x:DataType="vm:ScanViewModel">
   <DockPanel>
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,7,14">
       <StackPanel Spacing="4">
         <TextBlock Text="Scan" Classes="h1" />
         <TextBlock Text="{Binding Summary}" Classes="secondary" TextWrapping="Wrap" />
@@ -90,7 +90,7 @@
       </Border>
 
       <DockPanel Grid.Column="2">
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,7,12">
           <TextBlock Text="Findings" Classes="h3" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
             <Button Classes="subtle" Content="Select all fixable" Command="{Binding SelectAllFixableCommand}" />
@@ -105,7 +105,7 @@
         </Grid>
 
         <Grid>
-          <Border Classes="card" IsVisible="{Binding !HasFindings}" VerticalAlignment="Top" Padding="28,36">
+          <Border Classes="card" IsVisible="{Binding !HasFindings}" VerticalAlignment="Top" Padding="28,36" Margin="0,0,7,0">
             <StackPanel HorizontalAlignment="Center" Spacing="10">
               <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Center">
                 <TextBlock Classes="icon" FontSize="28" Text="&#xE721;" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" />
@@ -117,7 +117,7 @@
           </Border>
 
           <ScrollViewer IsVisible="{Binding HasFindings}">
-            <ItemsControl ItemsSource="{Binding Findings}">
+            <ItemsControl ItemsSource="{Binding Findings}" Margin="0,0,7,0">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:FindingItemViewModel">
                   <Border Classes="card" Margin="0,0,0,10" Padding="0" ClipToBounds="True">

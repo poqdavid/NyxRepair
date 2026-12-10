@@ -6,7 +6,7 @@
              x:Class="NyxRepair.App.Views.SourcesView"
              x:DataType="vm:SourcesViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="16" Margin="0,0,0,12">
+    <StackPanel Spacing="16" Margin="0,0,7,12">
       <StackPanel Spacing="4" Margin="0,0,0,2">
         <TextBlock Text="Sources" Classes="h1" />
         <TextBlock TextWrapping="Wrap" Classes="secondary"

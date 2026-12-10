@@ -4,7 +4,7 @@
              x:Class="NyxRepair.App.Views.OverviewView"
              x:DataType="vm:OverviewViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="22" Margin="0,0,0,12">
+    <StackPanel Spacing="22" Margin="0,0,7,12">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Spacing="4">
           <TextBlock Text="Overview" Classes="h1" />
