@@ -18,7 +18,7 @@ public static class RegistryChange
             DataBase64 = before is { } b ? Convert.ToBase64String(b.Data) : null,
         });
         context.Journal.Save(entry);
-        context.Log.Info($@"Set HKLM\{subKey}\{name} to {value}");
+        context.Log.Information("Set HKLM\\{SubKey}\\{Name} to {Value}", subKey, name, value);
     }
 }
 
@@ -167,7 +167,7 @@ public sealed class ServiceStartFix : FixBase
                 }
             }
 
-            context.Log.Success($"{service.Name} set to {ServiceDefault.StartName(service.DefaultStart)}");
+            context.Log.Success("{Service} set to {StartType}", service.Name, ServiceDefault.StartName(service.DefaultStart));
         }
 
         context.Journal.Save(entry);
@@ -231,7 +231,7 @@ public sealed class RemoveLanguageExperiencePackFix : FixBase
             if (result.Succeeded)
             {
                 entry.Notes.Add($"Removed {removal.PackageFullName}.");
-                context.Log.Success($"Removed {removal.PackageFullName}");
+                context.Log.Success("Removed {Package}", removal.PackageFullName);
             }
             else
             {
@@ -359,7 +359,7 @@ public sealed class ResetUpdateCacheTool : FixBase
                     catch (Exception ex)
                     {
                         // They start on demand anyway; this only saves the first check some time.
-                        context.Log.Debug($"Could not start {name}: {ex.Message}");
+                        context.Log.Debug(ex, "Could not start {Service}", name);
                     }
                 }
             },
@@ -386,7 +386,7 @@ public sealed class ResetUpdateCacheTool : FixBase
             }
             catch (Exception ex)
             {
-                context.Log.Debug($"Could not stop {name}: {ex.Message}");
+                context.Log.Debug(ex, "Could not stop {Service}", name);
             }
         }
     }

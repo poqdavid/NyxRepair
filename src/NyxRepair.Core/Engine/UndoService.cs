@@ -53,12 +53,12 @@ public static class UndoService
         if (problems.Count == 0)
         {
             entry.UndoneAt = DateTimeOffset.Now;
-            context.Log.Success($"Undid {entry.Title} ({entry.Id})");
+            context.Log.Success("Undid {ChangeTitle}", entry.Title);
         }
         else
         {
             entry.Notes.Add($"Undo on {DateTimeOffset.Now:yyyy-MM-dd HH:mm} left {problems.Count} problem(s); it can be run again.");
-            context.Log.Warn($"Undo of {entry.Title} left {problems.Count} problem(s)");
+            context.Log.Warning("Undo of {ChangeTitle} left {Problems} problem(s)", entry.Title, problems.Count);
         }
 
         context.Journal.Save(entry);

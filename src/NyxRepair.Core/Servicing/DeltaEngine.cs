@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using Serilog;
 
 namespace NyxRepair.Core.Servicing;
 
@@ -23,7 +24,7 @@ public sealed class DeltaEngine
 
     public bool IsAvailable => _engines.Count > 0;
 
-    public static DeltaEngine Load(RepairPaths paths, RepairLog log)
+    public static DeltaEngine Load(RepairPaths paths, ILogger log)
     {
         var candidates = new List<string> { Path.Combine(paths.System32, "UpdateCompression.dll") };
 
@@ -44,7 +45,7 @@ public sealed class DeltaEngine
         }
         catch (Exception ex)
         {
-            log.Debug($"Could not look for the servicing stack's delta engine: {ex.Message}");
+            log.ForContext<DeltaEngine>().Debug(ex, "Could not look for the servicing stack's delta engine");
         }
 
         candidates.Add(Path.Combine(paths.System32, "msdelta.dll"));

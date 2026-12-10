@@ -352,7 +352,7 @@ public sealed class CheckpointBaseFix : FixBase
                 if (await WriteAsync(context, item, entry, problems).ConfigureAwait(false))
                 {
                     done++;
-                    context.Log.Success($"Wrote {item.Keyform}\\{item.File}");
+                    context.Log.Success("Wrote {Keyform}\\{File}", item.Keyform, item.File);
                 }
             }
             catch (Exception ex)

@@ -1,12 +1,12 @@
 using Avalonia.Media;
+using Serilog.Events;
 
 namespace NyxRepair.App.ViewModels;
 
-public sealed record LogRow(string Text, IBrush Brush, LogLevel Level);
+public sealed record LogRow(string Text, IBrush Brush, bool IsDebug);
 
 public sealed partial class LogViewModel : PageViewModel
 {
-    private const int Keep = 5000;
     private const int Show = 2000;
 
     private readonly RepairContext _context;
@@ -15,27 +15,30 @@ public sealed partial class LogViewModel : PageViewModel
     [ObservableProperty]
     private bool _showDebug;
 
-    public LogViewModel(RepairContext context)
+    public LogViewModel(RepairContext context, LogFeed feed)
     {
         _context = context;
-        CrashLog.Log = context.Log;
 
-        // Entries are written from whatever thread logs them.
-        context.Log.EntryWritten += entry => Dispatcher.UIThread.Post(() => Add(entry));
+        // Events arrive on whatever thread logged them. What was logged before this page
+        // existed (startup, the first scan) comes back from the feed first.
+        foreach (var logEvent in feed.Attach(e => Dispatcher.UIThread.Post(() => Add(e))))
+        {
+            Add(logEvent);
+        }
     }
 
     public override string Title => "Log";
 
-    public override string Glyph => "\uE9F9";
+    public override string Glyph => "";
 
-    public string LogFile => _context.Log.FilePath ?? "(not writable)";
+    public string LogFolder => _context.Paths.Logs;
 
     public ObservableCollection<LogRow> Entries { get; } = [];
 
     partial void OnShowDebugChanged(bool value)
     {
         Entries.Clear();
-        foreach (var row in _all.Where(r => value || r.Level != LogLevel.Debug).TakeLast(Show))
+        foreach (var row in _all.Where(r => value || !r.IsDebug).TakeLast(Show))
         {
             Entries.Add(row);
         }
@@ -51,16 +54,24 @@ public sealed partial class LogViewModel : PageViewModel
         Entries.Clear();
     }
 
-    private void Add(LogEntry entry)
+    private void Add(LogEvent logEvent)
     {
-        var row = new LogRow($"{entry.Time:HH:mm:ss}  {entry.Message}", Palette.For(entry.Level), entry.Level);
-        _all.Add(row);
-        if (_all.Count > Keep)
+        var text = $"{logEvent.Timestamp.ToLocalTime():HH:mm:ss}  {logEvent.RenderText()}";
+
+        // The file has the whole stack trace; a line on screen only needs to say what went wrong.
+        if (logEvent.Exception is { } exception)
         {
-            _all.RemoveRange(0, _all.Count - Keep);
+            text += $" ({exception.GetType().Name}: {exception.Message})";
         }
 
-        if (!ShowDebug && entry.Level == LogLevel.Debug)
+        var row = new LogRow(text, Palette.For(logEvent), logEvent.Level <= LogEventLevel.Debug);
+        _all.Add(row);
+        if (_all.Count > LogFeed.Capacity)
+        {
+            _all.RemoveRange(0, _all.Count - LogFeed.Capacity);
+        }
+
+        if (!ShowDebug && row.IsDebug)
         {
             return;
         }

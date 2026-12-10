@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using NyxRepair.App.Views;
+using Serilog;
 
 namespace NyxRepair.App;
 
@@ -20,12 +21,28 @@ public partial class App : Application
 
         var services = ConfigureServices();
         _services = services;
+
+        // One logger for everything: the static one for crash handlers that have no services
+        // to ask, and Avalonia's own, which otherwise only reaches a debugger.
+        var context = services.GetRequiredService<RepairContext>();
+        Log.Logger = context.Log;
+        Avalonia.Logging.Logger.Sink = new AvaloniaLogSink(context.Log);
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new MainWindow { DataContext = services.GetRequiredService<MainWindowViewModel>() };
             services.GetRequiredService<StorageService>().Attach(window);
             desktop.MainWindow = window;
-            desktop.Exit += (_, _) => services.Dispose();
+            desktop.Exit += (_, e) =>
+            {
+                Log.Information("NyxRepair is closing with exit code {ExitCode}", e.ApplicationExitCode);
+
+                // Avalonia may still log while it shuts down, after the logger is closed.
+                Avalonia.Logging.Logger.Sink = null;
+
+                // Disposing the context flushes and closes the log files.
+                services.Dispose();
+            };
 
             if (RepairHost.BitnessProblem is { } bitness)
             {
@@ -41,7 +58,8 @@ public partial class App : Application
     private static ServiceProvider ConfigureServices()
     {
         var services = new ServiceCollection();
-        services.AddSingleton(_ => RepairHost.CreateContext());
+        services.AddSingleton<LogFeed>();
+        services.AddSingleton(sp => RepairHost.CreateContext("app", logging => logging.WriteTo.Sink(sp.GetRequiredService<LogFeed>())));
         services.AddSingleton(sp => RepairEngine.CreateDefault(sp.GetRequiredService<RepairContext>()));
         services.AddSingleton<DialogViewModel>();
         services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogViewModel>());

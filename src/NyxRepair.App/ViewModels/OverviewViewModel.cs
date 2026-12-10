@@ -94,7 +94,7 @@ public sealed partial class OverviewViewModel : PageViewModel
         }
         catch (Exception ex)
         {
-            _context.Log.Error("Reading the overview failed", ex);
+            _context.Log.Error(ex, "Reading the overview failed");
             Updated = $"Couldn't read everything: {ex.Message}";
         }
     }

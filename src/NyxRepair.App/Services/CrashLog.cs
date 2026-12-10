@@ -1,15 +1,18 @@
 namespace NyxRepair.App.Services;
 
-/// <summary>Writes crashes to a file of their own, because by then the normal log may be gone.</summary>
+/// <summary>
+/// Writes crashes to the log and to a file of their own, because by then the logger may be
+/// gone, or may never have been set up.
+/// </summary>
 public static class CrashLog
 {
-    public static RepairLog? Log { get; set; }
-
     public static string? Write(string what, Exception? exception)
     {
         try
         {
-            Log?.Error(what, exception ?? new Exception("(no exception object)"));
+            // Serilog's static logger, which App points at the shared one. Before that it is
+            // silent, and the file below is all there is.
+            Serilog.Log.Error(exception, "{What}", what);
         }
         catch (Exception)
         {

@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Serilog;
 
 namespace NyxRepair.Core.Sources;
 
@@ -30,11 +31,11 @@ public sealed class UupDumpClient
     // Downloads are gigabytes; the cancellation token is what ends them, not a timeout.
     private static readonly HttpClient Downloads = CreateClient(Timeout.InfiniteTimeSpan);
 
-    private readonly RepairLog _log;
+    private readonly ILogger _log;
 
-    public UupDumpClient(RepairLog log)
+    public UupDumpClient(ILogger log)
     {
-        _log = log;
+        _log = log.ForContext<UupDumpClient>();
     }
 
     public async Task<IReadOnlyList<UupBuild>> SearchAsync(string query, CancellationToken cancellationToken)
@@ -123,7 +124,7 @@ public sealed class UupDumpClient
         var have = File.Exists(destination) ? new FileInfo(destination).Length : 0;
         if (have == file.Size && file.Size > 0 && await VerifyAsync(destination, file, cancellationToken).ConfigureAwait(false))
         {
-            _log.Info($"{file.Name} is already downloaded and verified.");
+            _log.Information("{File} is already downloaded and verified", file.Name);
             return;
         }
 
@@ -175,7 +176,7 @@ public sealed class UupDumpClient
             throw new InvalidDataException($"{file.Name} didn't match the size or SHA-1 UUP dump lists and was deleted. Download it again.");
         }
 
-        _log.Success($"{file.Name} downloaded and verified.");
+        _log.Success("{File} downloaded and verified", file.Name);
     }
 
     public static async Task<bool> VerifyAsync(string path, UupFile file, CancellationToken cancellationToken)

@@ -147,7 +147,7 @@ public sealed class HoldRecordsFix : FixBase
                 if (check?.GetValue(value.Name) is byte[] back && back.AsSpan().SequenceEqual(value.Data))
                 {
                     written++;
-                    context.Log.Success($"Added {value.DeploymentKey} {value.Name}");
+                    context.Log.Success("Added {Mark} to {DeploymentKey}", value.Name, value.DeploymentKey);
                 }
                 else
                 {

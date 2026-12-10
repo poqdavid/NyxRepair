@@ -126,3 +126,25 @@ hash for what CBS logged. A match that isn't unique is refused rather than guess
 3. In `ApplyAsync`, start a journal entry with `context.Journal.Begin`, add an `UndoAction` for
    each change right after making it, and save the entry.
 4. Register it in `RepairEngine.CreateDefault`. Set `IsTool` for tools that don't need a finding.
+
+## Logging
+
+NyxRepair logs with [Serilog](https://serilog.net). `context.Log` is the shared logger.
+
+- Write message templates, not interpolated strings:
+  `context.Log.Information("Copied {File} to {Target}", file, target)`. The values stay
+  separate properties, and the line reads the same.
+- Pass an exception first: `context.Log.Error(ex, "Could not read {File}", file)`. The file
+  gets the stack trace; the Log page shows the exception's message.
+- `context.Log.Success(...)` is an Information event marked as done, which the Log page shows
+  in green.
+- Don't repeat which check or fix is running. The engine pushes its id onto the log context,
+  so every line written while it runs, helpers included, shows it, like `[check system.reboot]`,
+  `[fix.hold-records]` or `[undo 3f2a9c1b]`.
+- A class that keeps its own logger takes it with `log.ForContext<T>()`, so its lines name it.
+
+The files are `%ProgramData%\NyxRepair\logs\nyxrepair-yyyyMMdd.log` (the user's
+`%LocalAppData%` when ProgramData isn't writable): one a day, a new one past 20 MB, and the
+newest 31 files kept. The app and the command line write the same files, and each line says which one
+wrote it. The app also sends Avalonia's own warnings and errors there, such as a failed
+binding. `nyxrepair-cli --verbose` prints the log to stderr as it is written.

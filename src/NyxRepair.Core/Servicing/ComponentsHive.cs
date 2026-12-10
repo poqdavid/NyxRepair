@@ -1,3 +1,5 @@
+using Serilog;
+
 namespace NyxRepair.Core.Servicing;
 
 /// <summary>
@@ -11,16 +13,16 @@ public sealed class ComponentsHive : IDisposable
     public const string DeploymentsPath = @"CanonicalData\Deployments";
     public const string ComponentsPath = @"DerivedData\Components";
 
-    private readonly RepairLog _log;
+    private readonly ILogger _log;
     private readonly bool _mountedHere;
     private bool _disposed;
 
-    private ComponentsHive(RegistryKey root, bool mountedHere, bool writable, RepairLog log)
+    private ComponentsHive(RegistryKey root, bool mountedHere, bool writable, ILogger log)
     {
         Root = root;
         _mountedHere = mountedHere;
         IsWritable = writable;
-        _log = log;
+        _log = log.ForContext<ComponentsHive>();
     }
 
     public RegistryKey Root { get; }
@@ -29,7 +31,7 @@ public sealed class ComponentsHive : IDisposable
 
     public static string HivePath => Path.Combine(Environment.SystemDirectory, "config", "COMPONENTS");
 
-    public static ComponentsHive OpenRead(RepairLog log)
+    public static ComponentsHive OpenRead(ILogger log)
     {
         var existing = Registry.LocalMachine.OpenSubKey(MountName);
         if (existing is not null)
@@ -44,7 +46,7 @@ public sealed class ComponentsHive : IDisposable
     }
 
     /// <summary>Opens the hive for writing. TiWorker must not run and TrustedInstaller must not hold it.</summary>
-    public static async Task<ComponentsHive> OpenWriteAsync(ServicingActivity activity, RepairLog log, CancellationToken cancellationToken)
+    public static async Task<ComponentsHive> OpenWriteAsync(ServicingActivity activity, ILogger log, CancellationToken cancellationToken)
     {
         await activity.PrepareExclusiveHiveAccessAsync(cancellationToken).ConfigureAwait(false);
         Mount(log);
@@ -114,10 +116,10 @@ public sealed class ComponentsHive : IDisposable
             Thread.Sleep(500);
         }
 
-        _log.Warn("Could not unmount HKLM\\COMPONENTS. A restart unmounts it and keeps everything that was written.");
+        _log.Warning("Could not unmount HKLM\\COMPONENTS. A restart unmounts it and keeps everything that was written.");
     }
 
-    private static void Mount(RepairLog log)
+    private static void Mount(ILogger log)
     {
         Privileges.Enable(Privileges.Backup, Privileges.Restore);
         var rc = NativeMethods.RegLoadKeyW(NativeMethods.HKEY_LOCAL_MACHINE, MountName, HivePath);
@@ -126,7 +128,7 @@ public sealed class ComponentsHive : IDisposable
             throw new System.ComponentModel.Win32Exception(rc, $"Could not mount {HivePath}");
         }
 
-        log.Debug("Mounted the COMPONENTS hive.");
+        log.ForContext<ComponentsHive>().Debug("Mounted the COMPONENTS hive from {HivePath}", HivePath);
     }
 
     private void EnsureWritable()

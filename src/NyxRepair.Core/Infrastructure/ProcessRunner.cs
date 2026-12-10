@@ -1,3 +1,5 @@
+using Serilog;
+
 namespace NyxRepair.Core.Infrastructure;
 
 public sealed record ProcessResult(int ExitCode, string Output)
@@ -13,8 +15,10 @@ public sealed record ProcessResult(int ExitCode, string Output)
 }
 
 /// <summary>Runs Windows' own tools (DISM, robocopy, sc, expand, PowerShell) without a console window.</summary>
-public sealed class ProcessRunner(RepairLog log)
+public sealed class ProcessRunner(ILogger log)
 {
+    private readonly ILogger _log = log.ForContext<ProcessRunner>();
+
     public async Task<ProcessResult> RunAsync(
         string fileName,
         IReadOnlyList<string> arguments,
@@ -43,7 +47,7 @@ public sealed class ProcessRunner(RepairLog log)
             startInfo.ArgumentList.Add(argument);
         }
 
-        log.Debug($"Running {Path.GetFileName(fileName)} {string.Join(' ', arguments)}");
+        _log.Debug("Running {Program} {Arguments}", Path.GetFileName(fileName), string.Join(' ', arguments));
 
         using var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
         var output = new StringBuilder();

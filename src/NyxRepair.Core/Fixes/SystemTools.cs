@@ -276,9 +276,18 @@ public sealed class CollectLogsTool : FixBase
             }
 
             progress.Report("Adding NyxRepair's own files");
-            foreach (var file in Directory.EnumerateFiles(context.Paths.Logs, "*.log"))
+
+            // The newest week of logs covers the failure being reported; all 31 kept files
+            // could make the zip too big to attach to a forum post.
+            var logs = new DirectoryInfo(context.Paths.Logs);
+            foreach (var file in logs.EnumerateFiles("nyxrepair-*.log").OrderByDescending(f => f.LastWriteTimeUtc).Take(7))
             {
-                AddFile(zip, file, "nyxrepair/" + Path.GetFileName(file), errors);
+                AddFile(zip, file.FullName, "nyxrepair/" + file.Name, errors);
+            }
+
+            foreach (var file in logs.EnumerateFiles("crash-*.txt"))
+            {
+                AddFile(zip, file.FullName, "nyxrepair/" + file.Name, errors);
             }
 
             AddFile(zip, context.Paths.JournalFile, "nyxrepair/journal.json", errors);

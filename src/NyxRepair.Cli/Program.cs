@@ -6,6 +6,8 @@ using NyxRepair.Core.Fixes;
 using NyxRepair.Core.Infrastructure;
 using NyxRepair.Core.Model;
 using NyxRepair.Core.Native;
+using Serilog;
+using Serilog.Events;
 
 namespace NyxRepair.Cli;
 
@@ -56,33 +58,60 @@ internal static class Program
             return 1;
         }
 
+        RepairContext context;
         try
         {
-            using var context = RepairHost.CreateContext();
-            var commands = new Commands(RepairEngine.CreateDefault(context), options, cancel.Token);
-            return options.Command switch
-            {
-                "scan" => await commands.ScanAsync(),
-                "fix" => await commands.FixAsync(),
-                "tools" => commands.ListTools(),
-                "tool" => await commands.ToolAsync(),
-                "history" => commands.History(),
-                "undo" => await commands.UndoAsync(),
-                "collect-logs" => await commands.RunToolAsync(FixIds.CollectLogs, confirm: false),
-                _ => Unknown(options.Command),
-            };
-        }
-        catch (OperationCanceledException)
-        {
-            Console.Error.WriteLine("Cancelled.");
-            return 130;
+            Action<LoggerConfiguration>? logging = options.Verbose ? LogToConsole : null;
+            context = RepairHost.CreateContext("cli", logging);
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            Console.Error.WriteLine($"Error: could not set up NyxRepair's data folder: {ex.Message}");
             return 1;
         }
+
+        using (context)
+        {
+            var log = context.Log.ForContext(typeof(Program));
+            log.Information("nyxrepair-cli {Arguments}", string.Join(' ', args));
+            try
+            {
+                var commands = new Commands(RepairEngine.CreateDefault(context), options, cancel.Token);
+                var exitCode = options.Command switch
+                {
+                    "scan" => await commands.ScanAsync(),
+                    "fix" => await commands.FixAsync(),
+                    "tools" => commands.ListTools(),
+                    "tool" => await commands.ToolAsync(),
+                    "history" => commands.History(),
+                    "undo" => await commands.UndoAsync(),
+                    "collect-logs" => await commands.RunToolAsync(FixIds.CollectLogs, confirm: false),
+                    _ => Unknown(options.Command),
+                };
+                log.Information("{Command} finished with exit code {ExitCode}", options.Command, exitCode);
+                return exitCode;
+            }
+            catch (OperationCanceledException)
+            {
+                log.Information("{Command} was cancelled", options.Command);
+                Console.Error.WriteLine("Cancelled.");
+                return 130;
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "{Command} failed", options.Command);
+                Console.Error.WriteLine($"Error: {ex.Message}");
+                return 1;
+            }
+        }
     }
+
+    // stderr, so --verbose never mixes log lines into what "scan --json" writes to stdout.
+    private static void LogToConsole(LoggerConfiguration logging) =>
+        logging.WriteTo.Console(
+            outputTemplate: RepairLogging.ConsoleTemplate,
+            formatProvider: System.Globalization.CultureInfo.InvariantCulture,
+            standardErrorFromLevel: LogEventLevel.Verbose);
 
     private static int Unknown(string command)
     {
@@ -115,6 +144,9 @@ internal static class Program
                   Zips the servicing logs to the desktop.
               version
 
+            Add --verbose (-v) to any command to see the log as it is written, on stderr.
+            The log is also kept in %ProgramData%\NyxRepair\logs, one file a day.
+
             Most commands need an elevated (administrator) prompt.
             """);
     }
@@ -131,6 +163,8 @@ internal sealed class Options
     public bool Json { get; private set; }
 
     public bool Yes { get; private set; }
+
+    public bool Verbose { get; private set; }
 
     public string? Out { get; private set; }
 
@@ -151,6 +185,10 @@ internal sealed class Options
                 case "--yes":
                 case "-y":
                     options.Yes = true;
+                    break;
+                case "--verbose":
+                case "-v":
+                    options.Verbose = true;
                     break;
                 case "--out":
                     if (i + 1 >= args.Length)

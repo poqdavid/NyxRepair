@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.*" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NyxRepair.Core\NyxRepair.Core.csproj" />
   </ItemGroup>
 

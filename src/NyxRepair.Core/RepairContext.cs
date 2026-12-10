@@ -1,24 +1,36 @@
+using System.Runtime.InteropServices;
+using Serilog;
+using Serilog.Core;
+
 namespace NyxRepair.Core;
 
 /// <summary>Everything checks and fixes share. One per process.</summary>
 public sealed class RepairContext : IDisposable
 {
-    public RepairContext(RepairPaths paths, RepairLog log, SettingsStore settings)
+    private readonly Logger _logger;
+
+    public RepairContext(RepairPaths paths, Logger logger, SettingsStore settings)
     {
         Paths = paths;
-        Log = log;
+        _logger = logger;
+        Log = logger;
         Settings = settings;
-        Processes = new ProcessRunner(log);
-        Journal = new UndoJournal(paths, log);
+        Processes = new ProcessRunner(logger);
+        Journal = new UndoJournal(paths, logger);
         CbsLogs = new CbsLogs(paths, Processes);
         Cbs = new CbsRegistry();
-        Activity = new ServicingActivity(log);
+        Activity = new ServicingActivity(logger);
         Sources = new SourceProvider(this);
     }
 
     public RepairPaths Paths { get; }
 
-    public RepairLog Log { get; }
+    /// <summary>
+    /// The Serilog logger for checks and fixes. Lines written while a check, fix or undo runs
+    /// carry its id (see <see cref="RepairLogging"/>), so helpers deep down don't need to know
+    /// which one called them.
+    /// </summary>
+    public ILogger Log { get; }
 
     public SettingsStore Settings { get; }
 
@@ -37,7 +49,18 @@ public sealed class RepairContext : IDisposable
     /// <summary>The text report of the last scan, so collected logs can include it.</summary>
     public string? LastScanReport { get; set; }
 
-    public void Dispose() => Log.Dispose();
+    /// <summary>Flushes and closes the log files.</summary>
+    public void Dispose()
+    {
+        // The host may have made this the static logger too; leave that silent rather than
+        // pointing at a disposed one, which would drop lines without saying so.
+        if (ReferenceEquals(Serilog.Log.Logger, _logger))
+        {
+            Serilog.Log.Logger = Logger.None;
+        }
+
+        _logger.Dispose();
+    }
 }
 
 public static class RepairHost
@@ -53,8 +76,12 @@ public static class RepairHost
             ? "This is the 32-bit build of NyxRepair and this Windows is 64-bit. Windows shows 32-bit programs a separate System32 folder and registry, so checks would read the wrong things and fixes would write to the wrong places. Use the 64-bit (x64) build on this PC."
             : null;
 
-    /// <summary>Builds the shared context. Pass a root to keep data somewhere other than ProgramData.</summary>
-    public static RepairContext CreateContext(string? dataRoot = null)
+    /// <summary>
+    /// Builds the shared context and its logger. <paramref name="host"/> names the front end in
+    /// the log ("app" or "cli"), <paramref name="logging"/> adds its own sinks, and a
+    /// <paramref name="dataRoot"/> keeps data somewhere other than ProgramData.
+    /// </summary>
+    public static RepairContext CreateContext(string host, Action<LoggerConfiguration>? logging = null, string? dataRoot = null)
     {
         var paths = new RepairPaths(dataRoot);
         try
@@ -69,8 +96,17 @@ public static class RepairHost
             paths.EnsureCreated();
         }
 
-        var log = new RepairLog(paths.Logs);
-        var settings = new SettingsStore(paths, log);
-        return new RepairContext(paths, log, settings);
+        var logger = RepairLogging.Create(paths, host, logging);
+        logger.Information(
+            "NyxRepair {Version} ({Host}) started on {OsVersion} {OsArch} as a {ProcessArch} process, elevated: {Elevated}, data in {DataRoot}",
+            RepairInfo.Version,
+            host,
+            Environment.OSVersion.VersionString,
+            RuntimeInformation.OSArchitecture,
+            RuntimeInformation.ProcessArchitecture,
+            Privileges.IsElevated(),
+            paths.Root);
+        var settings = new SettingsStore(paths, logger);
+        return new RepairContext(paths, logger, settings);
     }
 }

@@ -1,4 +1,6 @@
 using System.Reflection;
+using Serilog;
+using Serilog.Context;
 
 namespace NyxRepair.Core.Engine;
 
@@ -29,10 +31,12 @@ public sealed class RepairEngine
     private readonly SemaphoreSlim _changeGate = new(1, 1);
     private readonly List<ICheck> _checks;
     private readonly List<IFix> _fixes;
+    private readonly ILogger _log;
 
     public RepairEngine(RepairContext context, IEnumerable<ICheck> checks, IEnumerable<IFix> fixes)
     {
         Context = context;
+        _log = context.Log.ForContext<RepairEngine>();
         _checks = checks.ToList();
         _fixes = fixes.ToList();
     }
@@ -93,13 +97,15 @@ public sealed class RepairEngine
             return new CheckResult { Check = check, Status = CheckStatus.Skipped, Message = bitness };
         }
 
+        // Everything logged while the check runs, here or deep in a helper, carries its id.
+        using var scope = LogContext.PushProperty(RepairLogging.CheckProperty, check.Id);
         try
         {
             var findings = await Task.Run(() => check.RunAsync(Context, progress, cancellationToken), cancellationToken).ConfigureAwait(false);
 
             // The same problem found twice is one finding.
             var unique = findings.GroupBy(f => f.Key, StringComparer.Ordinal).Select(g => g.First()).ToList();
-            Context.Log.Debug($"Check {check.Id}: {unique.Count} finding(s) in {watch.Elapsed.TotalSeconds:0.0}s");
+            _log.Debug("{CheckTitle}: {Count} finding(s) in {Seconds:0.0}s", check.Title, unique.Count, watch.Elapsed.TotalSeconds);
             return new CheckResult
             {
                 Check = check,
@@ -110,16 +116,17 @@ public sealed class RepairEngine
         }
         catch (CheckSkippedException ex)
         {
-            Context.Log.Info($"Check {check.Id} skipped: {ex.Message}");
+            _log.Information("{CheckTitle} skipped: {Reason}", check.Title, ex.Message);
             return new CheckResult { Check = check, Status = CheckStatus.Skipped, Message = ex.Message, Duration = watch.Elapsed };
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            _log.Information("{CheckTitle} cancelled", check.Title);
             return new CheckResult { Check = check, Status = CheckStatus.Cancelled, Message = "Cancelled.", Duration = watch.Elapsed };
         }
         catch (Exception ex)
         {
-            Context.Log.Error($"Check {check.Id} failed", ex);
+            _log.Error(ex, "{CheckTitle} failed", check.Title);
             return new CheckResult { Check = check, Status = CheckStatus.Failed, Message = ex.Message, Duration = watch.Elapsed };
         }
     }
@@ -133,7 +140,7 @@ public sealed class RepairEngine
     {
         var selected = _checks.Where(c => includeSlow || !c.IsSlow).ToList();
         var results = new List<CheckResult>();
-        Context.Log.Info($"Scan started: {selected.Count} checks{(includeSlow ? ", including the slow ones" : "")}");
+        _log.Information("Scan started: {Count} checks, slow ones included: {IncludeSlow}", selected.Count, includeSlow);
         for (var i = 0; i < selected.Count; i++)
         {
             var check = selected[i];
@@ -155,8 +162,11 @@ public sealed class RepairEngine
         }
 
         Context.LastScanReport = ReportBuilder.Build(this, results);
-        var found = results.Sum(r => r.Findings.Count);
-        Context.Log.Info($"Scan finished: {found} finding(s)");
+        _log.Information(
+            "Scan finished: {Findings} finding(s), {Failed} check(s) failed, {Skipped} skipped",
+            results.Sum(r => r.Findings.Count),
+            results.Count(r => r.Status == CheckStatus.Failed),
+            results.Count(r => r.Status == CheckStatus.Skipped));
         return results;
     }
 
@@ -167,20 +177,30 @@ public sealed class RepairEngine
             return FixPlan.Nothing(fix, bitness);
         }
 
+        using var scope = LogContext.PushProperty(RepairLogging.FixProperty, fix.Id);
         try
         {
-            Context.Log.Info($"Planning {fix.Title}");
+            _log.Information("Planning {FixTitle} for {Findings} finding(s)", fix.Title, findings.Count);
             var plan = await Task.Run(() => fix.PlanAsync(Context, findings, progress, cancellationToken), cancellationToken).ConfigureAwait(false);
-            Context.Log.Info(plan.CanApply ? $"Plan for {fix.Title}: {plan.Summary}" : $"Nothing to apply for {fix.Title}: {plan.Summary}");
+            if (plan.CanApply)
+            {
+                _log.Information("Plan for {FixTitle}: {Summary}", fix.Title, plan.Summary);
+            }
+            else
+            {
+                _log.Information("Nothing to apply for {FixTitle}: {Summary}", fix.Title, plan.Summary);
+            }
+
             return plan;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            _log.Information("Planning {FixTitle} cancelled", fix.Title);
             throw;
         }
         catch (Exception ex)
         {
-            Context.Log.Error($"Planning {fix.Id} failed", ex);
+            _log.Error(ex, "Planning {FixTitle} failed", fix.Title);
             return FixPlan.Nothing(fix, $"Working out the fix failed: {ex.Message}");
         }
     }
@@ -212,6 +232,7 @@ public sealed class RepairEngine
             return FixResult.Failed("Another change is running. Wait for it to finish.");
         }
 
+        using var scope = LogContext.PushProperty(RepairLogging.FixProperty, fix.Id);
         try
         {
             if (fix.Risk != FixRisk.Low && Context.Activity.IsTiWorkerRunning())
@@ -219,18 +240,18 @@ public sealed class RepairEngine
                 return FixResult.Failed("Windows is servicing right now (TiWorker is running). Wait until it has finished.");
             }
 
-            Context.Log.Info($"Applying {fix.Title}");
+            _log.Information("Applying {FixTitle} ({Risk} risk)", fix.Title, fix.Risk);
             var result = await Task.Run(() => fix.ApplyAsync(Context, plan, progress, cancellationToken), CancellationToken.None).ConfigureAwait(false);
             if (result.Success)
             {
-                Context.Log.Success($"{fix.Title}: {result.Message}");
+                _log.Success("{FixTitle}: {Result}", fix.Title, result.Message);
             }
             else
             {
-                Context.Log.Warn($"{fix.Title}: {result.Message}");
+                _log.Warning("{FixTitle}: {Result}", fix.Title, result.Message);
                 foreach (var detail in result.Details)
                 {
-                    Context.Log.Warn($"  {detail}");
+                    _log.Warning("  {Detail}", detail);
                 }
             }
 
@@ -238,12 +259,12 @@ public sealed class RepairEngine
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            Context.Log.Warn($"{fix.Title} was cancelled");
+            _log.Warning("{FixTitle} was cancelled", fix.Title);
             return FixResult.Failed("Cancelled. Anything changed before that is in the history and can be undone there.");
         }
         catch (Exception ex)
         {
-            Context.Log.Error($"{fix.Title} failed", ex);
+            _log.Error(ex, "{FixTitle} failed", fix.Title);
             return FixResult.Failed($"{fix.Title} failed: {ex.Message}", "Anything it changed before failing is in the history and can be undone there.");
         }
         finally
@@ -269,14 +290,15 @@ public sealed class RepairEngine
             return FixResult.Failed("Another change is running. Wait for it to finish.");
         }
 
+        using var scope = LogContext.PushProperty(RepairLogging.ChangeProperty, entry.Id);
         try
         {
-            Context.Log.Info($"Undoing {entry.Title} ({entry.Id})");
+            _log.Information("Undoing {ChangeTitle} from {AppliedAt:yyyy-MM-dd HH:mm}", entry.Title, entry.AppliedAt);
             return await Task.Run(() => UndoService.UndoAsync(Context, entry, progress, cancellationToken), CancellationToken.None).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
-            Context.Log.Error($"Undo of {entry.Title} failed", ex);
+            _log.Error(ex, "Undo of {ChangeTitle} failed", entry.Title);
             return FixResult.Failed($"Undo failed: {ex.Message}");
         }
         finally

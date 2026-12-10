@@ -119,7 +119,7 @@ public sealed partial class ScanViewModel : PageViewModel
         }
         catch (Exception ex)
         {
-            _engine.Context.Log.Error("The scan failed", ex);
+            _engine.Context.Log.Error(ex, "The scan failed");
             operation.EndText = "Scan failed";
             await _dialogs.ShowAsync("The scan failed", ex.Message);
         }
@@ -175,7 +175,7 @@ public sealed partial class ScanViewModel : PageViewModel
         }
         catch (Exception ex)
         {
-            _engine.Context.Log.Error("Fixing failed", ex);
+            _engine.Context.Log.Error(ex, "Fixing failed");
             operation.EndText = "Fixing failed";
             await _dialogs.ShowAsync("Fixing failed", ex.Message);
         }

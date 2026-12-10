@@ -1,4 +1,5 @@
 using System.ServiceProcess;
+using Serilog;
 
 namespace NyxRepair.Core.Servicing;
 
@@ -9,8 +10,10 @@ public sealed class ServicingBusyException()
 /// Knows whether Windows' own servicing is busy. A running TiWorker keeps its own copy of the
 /// component store records and writes it back, so nothing here may write while it runs.
 /// </summary>
-public sealed class ServicingActivity(RepairLog log)
+public sealed class ServicingActivity(ILogger log)
 {
+    private readonly ILogger _log = log.ForContext<ServicingActivity>();
+
     public bool IsTiWorkerRunning()
     {
         var processes = Process.GetProcessesByName("TiWorker");
@@ -63,7 +66,7 @@ public sealed class ServicingActivity(RepairLog log)
             return;
         }
 
-        log.Info("The component store is loaded by TrustedInstaller, stopping the service.");
+        _log.Information("The component store is loaded by TrustedInstaller, stopping the service");
         await Task.Run(() =>
         {
             using var service = new ServiceController("TrustedInstaller");

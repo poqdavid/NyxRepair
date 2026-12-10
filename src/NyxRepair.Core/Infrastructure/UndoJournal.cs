@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Serilog;
 
 namespace NyxRepair.Core.Infrastructure;
 
@@ -64,12 +65,12 @@ public sealed class UndoJournal
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private readonly object _gate = new();
     private readonly RepairPaths _paths;
-    private readonly RepairLog _log;
+    private readonly ILogger _log;
 
-    public UndoJournal(RepairPaths paths, RepairLog log)
+    public UndoJournal(RepairPaths paths, ILogger log)
     {
         _paths = paths;
-        _log = log;
+        _log = log.ForContext<UndoJournal>();
     }
 
     public event Action? Changed;
@@ -112,7 +113,7 @@ public sealed class UndoJournal
             }
             catch (Exception ex)
             {
-                _log.Error($"Could not save the undo journal: {ex.Message}");
+                _log.Error(ex, "Could not save the undo journal {JournalFile}", _paths.JournalFile);
             }
         }
 
@@ -130,7 +131,7 @@ public sealed class UndoJournal
         }
         catch (Exception ex)
         {
-            _log.Error($"Could not read the undo journal: {ex.Message}");
+            _log.Error(ex, "Could not read the undo journal {JournalFile}", _paths.JournalFile);
         }
 
         return [];

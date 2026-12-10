@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Serilog;
 
 namespace NyxRepair.Core.Infrastructure;
 
@@ -28,12 +29,12 @@ public sealed class SettingsStore
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private readonly object _gate = new();
     private readonly RepairPaths _paths;
-    private readonly RepairLog _log;
+    private readonly ILogger _log;
 
-    public SettingsStore(RepairPaths paths, RepairLog log)
+    public SettingsStore(RepairPaths paths, ILogger log)
     {
         _paths = paths;
-        _log = log;
+        _log = log.ForContext<SettingsStore>();
         Current = Load();
     }
 
@@ -64,7 +65,7 @@ public sealed class SettingsStore
         catch (Exception ex)
         {
             // A damaged settings file shouldn't stop the tool; starting from defaults is safe.
-            _log.Warn($"Could not read settings, using defaults: {ex.Message}");
+            _log.Warning(ex, "Could not read {SettingsFile}, using the defaults", _paths.SettingsFile);
         }
 
         return new RepairSettings();
@@ -78,7 +79,7 @@ public sealed class SettingsStore
         }
         catch (Exception ex)
         {
-            _log.Warn($"Could not save settings: {ex.Message}");
+            _log.Warning(ex, "Could not save {SettingsFile}", _paths.SettingsFile);
         }
     }
 }

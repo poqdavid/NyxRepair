@@ -15,7 +15,7 @@ public sealed class ImageMounter(RepairContext context)
 
         if (!result.Succeeded)
         {
-            context.Log.Warn($"Could not mount {wimFile} (DISM exit code {result.ExitCode}): {result.Tail(3)}");
+            context.Log.Warning("Could not mount {WimFile} (DISM exit code {ExitCode}): {Output}", wimFile, result.ExitCode, result.Tail(3));
             await UnmountAsync(mountDir).ConfigureAwait(false);
             return null;
         }
@@ -36,7 +36,7 @@ public sealed class ImageMounter(RepairContext context)
         }
         catch (Exception ex)
         {
-            context.Log.Warn($"Could not unmount {mountDir}: {ex.Message}. The Clean up image mounts tool removes it.");
+            context.Log.Warning(ex, "Could not unmount {MountDir}. The Clean up image mounts tool removes it", mountDir);
         }
 
         try

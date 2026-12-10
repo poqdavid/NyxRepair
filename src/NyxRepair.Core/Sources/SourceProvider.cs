@@ -276,7 +276,7 @@ public sealed class SourceProvider(RepairContext context)
             cancellationToken).ConfigureAwait(false);
         if (!result.Succeeded)
         {
-            context.Log.Warn($"expand.exe failed on {package} (exit code {result.ExitCode}): {result.Tail(3)}");
+            context.Log.Warning("expand.exe failed on {Package} (exit code {ExitCode}): {Output}", package, result.ExitCode, result.Tail(3));
             return null;
         }
 

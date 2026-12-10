@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Serilog.Events;
 
 namespace NyxRepair.App.Services;
 
@@ -60,12 +61,12 @@ public static class Palette
         _ => GlyphInfo,
     };
 
-    public static IBrush For(LogLevel level) => level switch
+    public static IBrush For(LogEvent logEvent) => logEvent.Level switch
     {
-        LogLevel.Error => Error,
-        LogLevel.Warning => Warning,
-        LogLevel.Success => Ok,
-        LogLevel.Debug => Muted,
+        LogEventLevel.Fatal or LogEventLevel.Error => Error,
+        LogEventLevel.Warning => Warning,
+        LogEventLevel.Debug or LogEventLevel.Verbose => Muted,
+        _ when logEvent.IsSuccess() => Ok,
         _ => Info,
     };
 

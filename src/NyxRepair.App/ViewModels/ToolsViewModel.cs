@@ -81,7 +81,7 @@ public sealed partial class ToolsViewModel : PageViewModel
         }
         catch (Exception ex)
         {
-            _context.Log.Error($"{item.Title} failed", ex);
+            _context.Log.Error(ex, "{ToolTitle} failed", item.Title);
             operation.EndText = $"{item.Title} failed";
             await _dialogs.ShowAsync($"{item.Title} failed", ex.Message);
         }

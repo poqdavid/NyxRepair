@@ -182,6 +182,7 @@ nyxrepair-cli collect-logs
 
 `scan` numbers the findings; `fix` scans again and fixes the numbers you give, showing each
 plan and asking first unless you add `--yes`.
+Add `--verbose` to any command to see the log as it is written.
 
 > [!NOTE]
 > Run it from an elevated prompt. The app asks for elevation itself.
@@ -210,8 +211,9 @@ The projects build on any OS (`EnableWindowsTargeting`), but the tool only runs 
 fixes are built on, and how to add a check or a fix.
 
 Built with [Avalonia](https://avaloniaui.net),
-[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) and
-[Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime).
+[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet),
+[Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime) and
+[Serilog](https://serilog.net).
 
 ## 📜 License
 
