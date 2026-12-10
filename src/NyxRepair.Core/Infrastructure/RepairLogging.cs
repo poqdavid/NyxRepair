@@ -34,17 +34,19 @@ public static class RepairLogging
     /// <summary>Which front end wrote a line. The app and the command line share the files.</summary>
     public const string HostProperty = "Host";
 
+    // Messages are rendered with "l" alone: strings unquoted, everything else as its own text.
+    // "lj" would write enums and booleans as JSON, which put quotes around "X64" and "Medium".
     public const string FileTemplate =
-        "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] [{Host} {ProcessId}] {Source}{Scope}: {Message:lj}{NewLine}{Exception}";
+        "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] [{Host} {ProcessId}] {Source}{Scope}: {Message:l}{NewLine}{Exception}";
 
-    public const string ConsoleTemplate = "{Timestamp:HH:mm:ss} [{Level:u3}]{Scope} {Message:lj}{NewLine}{Exception}";
+    public const string ConsoleTemplate = "{Timestamp:HH:mm:ss} [{Level:u3}]{Scope} {Message:l}{NewLine}{Exception}";
 
     // A month of daily files is enough to see when an update first started failing, and the
     // size limit keeps a runaway loop from filling the system drive the tool is meant to rescue.
     private const int RetainedFiles = 31;
     private const long FileSizeLimit = 20L * 1024 * 1024;
 
-    private static readonly MessageTemplateTextFormatter MessageOnly = new("{Message:lj}", CultureInfo.InvariantCulture);
+    private static readonly MessageTemplateTextFormatter MessageOnly = new("{Message:l}", CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Creates the logger. <paramref name="host"/> names the front end in every line;

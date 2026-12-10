@@ -19,12 +19,17 @@ public sealed class ProcessRunner(ILogger log)
 {
     private readonly ILogger _log = log.ForContext<ProcessRunner>();
 
+    /// <param name="describe">
+    /// What the log shows instead of the arguments, for callers whose arguments can't be read,
+    /// like PowerShell's base64 encoded scripts.
+    /// </param>
     public async Task<ProcessResult> RunAsync(
         string fileName,
         IReadOnlyList<string> arguments,
         Action<string>? onLine = null,
         CancellationToken cancellationToken = default,
-        Encoding? outputEncoding = null)
+        Encoding? outputEncoding = null,
+        string? describe = null)
     {
         var startInfo = new ProcessStartInfo(fileName)
         {
@@ -47,7 +52,9 @@ public sealed class ProcessRunner(ILogger log)
             startInfo.ArgumentList.Add(argument);
         }
 
-        _log.Debug("Running {Program} {Arguments}", Path.GetFileName(fileName), string.Join(' ', arguments));
+        var program = Path.GetFileName(fileName);
+        _log.Debug("Running {Program} {Arguments}", program, describe ?? string.Join(' ', arguments));
+        var watch = Stopwatch.StartNew();
 
         using var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
         var output = new StringBuilder();
@@ -101,6 +108,7 @@ public sealed class ProcessRunner(ILogger log)
                 // It may have exited on its own in the meantime.
             }
 
+            _log.Debug("{Program} was stopped after {Seconds:0.0}s because the user cancelled", program, watch.Elapsed.TotalSeconds);
             throw;
         }
 
@@ -113,6 +121,8 @@ public sealed class ProcessRunner(ILogger log)
             text = output.ToString();
         }
 
+        // Slow tools show up here; the time is what tells a hang from a long job in a report.
+        _log.Debug("{Program} exited with code {ExitCode} after {Seconds:0.0}s", program, process.ExitCode, watch.Elapsed.TotalSeconds);
         return new ProcessResult(process.ExitCode, text);
     }
 }

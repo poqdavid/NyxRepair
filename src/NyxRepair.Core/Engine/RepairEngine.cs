@@ -105,6 +105,13 @@ public sealed class RepairEngine
 
             // The same problem found twice is one finding.
             var unique = findings.GroupBy(f => f.Key, StringComparer.Ordinal).Select(g => g.First()).ToList();
+
+            // Written out so a log sent with a bug report says what the scan saw, not just how much.
+            foreach (var finding in unique)
+            {
+                _log.Information("{CheckTitle} found: {Finding} ({Severity})", check.Title, finding.Title, finding.Severity);
+            }
+
             _log.Debug("{CheckTitle}: {Count} finding(s) in {Seconds:0.0}s", check.Title, unique.Count, watch.Elapsed.TotalSeconds);
             return new CheckResult
             {
@@ -140,7 +147,7 @@ public sealed class RepairEngine
     {
         var selected = _checks.Where(c => includeSlow || !c.IsSlow).ToList();
         var results = new List<CheckResult>();
-        _log.Information("Scan started: {Count} checks, slow ones included: {IncludeSlow}", selected.Count, includeSlow);
+        LogScanStarted(selected.Count, includeSlow);
         for (var i = 0; i < selected.Count; i++)
         {
             var check = selected[i];
@@ -162,13 +169,25 @@ public sealed class RepairEngine
         }
 
         Context.LastScanReport = ReportBuilder.Build(this, results);
+        LogScanFinished(results, cancellationToken.IsCancellationRequested);
+        return results;
+    }
+
+    /// <summary>
+    /// For front ends that run the checks one by one themselves, like the app, whose rows follow
+    /// each check, so a scan logs the same way whichever way it ran.
+    /// </summary>
+    public void LogScanStarted(int checks, bool includeSlow) =>
+        _log.Information("Scan started: {Checks} checks, slow ones included: {IncludeSlow}", checks, includeSlow);
+
+    /// <inheritdoc cref="LogScanStarted"/>
+    public void LogScanFinished(IReadOnlyCollection<CheckResult> results, bool cancelled) =>
         _log.Information(
-            "Scan finished: {Findings} finding(s), {Failed} check(s) failed, {Skipped} skipped",
+            "Scan {State}: {Findings} finding(s), {Failed} check(s) failed, {Skipped} skipped",
+            cancelled ? "cancelled" : "finished",
             results.Sum(r => r.Findings.Count),
             results.Count(r => r.Status == CheckStatus.Failed),
             results.Count(r => r.Status == CheckStatus.Skipped));
-        return results;
-    }
 
     public async Task<FixPlan> PlanAsync(IFix fix, IReadOnlyList<Finding> findings, IProgress<string> progress, CancellationToken cancellationToken)
     {

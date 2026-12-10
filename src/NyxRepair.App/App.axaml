@@ -241,8 +241,11 @@
       <Setter Property="Background" Value="{DynamicResource NavSelectedBrush}" />
     </Style>
 
-    <!-- The sync glyph turns while a check runs. -->
-    <Style Selector="TextBlock.spin">
+    <!-- The sync glyph turns while a check runs. The selector names the glyph because Avalonia
+         hands a style's animations to every control its selector could ever match: with a plain
+         TextBlock.spin, the rotate animation gave every TextBlock in the app a transform group of
+         its own and logged a warning for one that already had a different transform. -->
+    <Style Selector="TextBlock#Spinner.spin">
       <Style.Animations>
         <Animation Duration="0:0:1.2" IterationCount="Infinite">
           <KeyFrame Cue="0%">

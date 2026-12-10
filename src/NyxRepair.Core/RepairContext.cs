@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Serilog;
 using Serilog.Core;
 
@@ -98,15 +97,28 @@ public static class RepairHost
 
         var logger = RepairLogging.Create(paths, host, logging);
         logger.Information(
-            "NyxRepair {Version} ({Host}) started on {OsVersion} {OsArch} as a {ProcessArch} process, elevated: {Elevated}, data in {DataRoot}",
+            "NyxRepair {Version} ({Host}, {ProcessArch} build) started on {Windows} ({OsArch}), elevated: {Elevated}, data in {DataRoot}",
             RepairInfo.Version,
             host,
-            Environment.OSVersion.VersionString,
-            RuntimeInformation.OSArchitecture,
-            RuntimeInformation.ProcessArchitecture,
+            ComponentNames.ProcessArch,
+            DescribeWindowsSafely(),
+            ComponentNames.OsArch,
             Privileges.IsElevated(),
             paths.Root);
         var settings = new SettingsStore(paths, logger);
         return new RepairContext(paths, logger, settings);
+    }
+
+    // The first line of every session must not be what stops the tool from starting.
+    private static string DescribeWindowsSafely()
+    {
+        try
+        {
+            return SystemOverview.DescribeWindows();
+        }
+        catch (Exception)
+        {
+            return Environment.OSVersion.VersionString;
+        }
     }
 }

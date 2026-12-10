@@ -77,7 +77,9 @@ public sealed partial class ScanViewModel : PageViewModel
             }
 
             var found = new List<FindingItemViewModel>();
-            foreach (var item in Checks.Where(c => IncludeSlow || !c.Check.IsSlow))
+            var toRun = Checks.Where(c => IncludeSlow || !c.Check.IsSlow).ToList();
+            _engine.LogScanStarted(toRun.Count, IncludeSlow);
+            foreach (var item in toRun)
             {
                 if (operation.Token.IsCancellationRequested)
                 {
@@ -114,6 +116,7 @@ public sealed partial class ScanViewModel : PageViewModel
             HasScanned = true;
             UpdateCounts();
             _engine.Context.LastScanReport = await Task.Run(() => ReportBuilder.Build(_engine, results));
+            _engine.LogScanFinished(results, operation.Token.IsCancellationRequested);
             Summary = Summarise(found, results, operation.Token.IsCancellationRequested);
             operation.EndText = operation.Token.IsCancellationRequested ? "Scan cancelled" : "Scan finished";
         }

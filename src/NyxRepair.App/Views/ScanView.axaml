@@ -65,7 +65,7 @@
                   <Border Classes="row" ToolTip.Tip="{Binding Description}">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                       <Border Classes="badge" Background="{Binding StatusSoftBrush}" VerticalAlignment="Top">
-                        <TextBlock Classes="icon" Text="{Binding StatusGlyph}" Foreground="{Binding StatusBrush}"
+                        <TextBlock Name="Spinner" Classes="icon" Text="{Binding StatusGlyph}" Foreground="{Binding StatusBrush}"
                                    Classes.spin="{Binding IsRunning}" RenderTransformOrigin="50%,50%">
                           <TextBlock.RenderTransform>
                             <RotateTransform />

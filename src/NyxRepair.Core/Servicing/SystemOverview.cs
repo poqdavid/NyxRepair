@@ -5,6 +5,20 @@ public sealed record OverviewItem(string Label, string Value, Severity? Flag = n
 /// <summary>The facts about this PC's servicing state that the overview page shows.</summary>
 public static class SystemOverview
 {
+    /// <summary>Like "Windows 11 Professional 26H2, build 26320.10137".</summary>
+    public static string DescribeWindows()
+    {
+        using var nt = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+        var build = nt?.GetValue("CurrentBuild") as string ?? "?";
+        var ubr = nt?.GetValue("UBR") is int u ? u.ToString(CultureInfo.InvariantCulture) : "?";
+        var edition = nt?.GetValue("EditionID") as string ?? "";
+        var display = nt?.GetValue("DisplayVersion") as string ?? "";
+
+        // The registry still says "Windows 10" on Windows 11, so the build decides.
+        var product = int.TryParse(build, out var b) && b >= 22000 ? "Windows 11" : "Windows 10";
+        return $"{product} {edition} {display}, build {build}.{ubr}".Replace("  ", " ");
+    }
+
     public static IReadOnlyList<OverviewItem> Collect(RepairContext context)
     {
         var items = new List<OverviewItem>();
@@ -22,18 +36,7 @@ public static class SystemOverview
             }
         }
 
-        using var nt = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
-        Add("Windows", () =>
-        {
-            var build = nt?.GetValue("CurrentBuild") as string ?? "?";
-            var ubr = nt?.GetValue("UBR") is int u ? u.ToString(CultureInfo.InvariantCulture) : "?";
-            var edition = nt?.GetValue("EditionID") as string ?? "";
-            var display = nt?.GetValue("DisplayVersion") as string ?? "";
-
-            // The registry still says "Windows 10" on Windows 11, so the build decides.
-            var product = int.TryParse(build, out var b) && b >= 22000 ? "Windows 11" : "Windows 10";
-            return $"{product} {edition} {display}, build {build}.{ubr}".Replace("  ", " ");
-        });
+        Add("Windows", DescribeWindows);
 
         Add("Insider channel", () =>
         {

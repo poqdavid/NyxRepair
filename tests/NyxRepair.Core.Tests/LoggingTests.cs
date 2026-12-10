@@ -60,14 +60,18 @@ public sealed class LoggingTests : IDisposable
         {
             logger.Success("Wrote {Keyform}\\{File}", "amd64_widget", "widget.dll");
             logger.Information("Checked {Count} files", 2);
+            logger.Information("{Risk} risk, elevated: {Elevated}", FixRisk.Medium, true);
         }
 
-        Assert.Equal(2, events.Count);
+        Assert.Equal(3, events.Count);
         Assert.True(events[0].IsSuccess());
         Assert.Equal(LogEventLevel.Information, events[0].Level);
         Assert.Equal(@"Wrote amd64_widget\widget.dll", events[0].RenderText());
         Assert.False(events[1].IsSuccess());
         Assert.Equal("Checked 2 files", events[1].RenderText());
+
+        // Enums and booleans as plain text, not as JSON strings in quotes.
+        Assert.Equal("Medium risk, elevated: True", events[2].RenderText());
     }
 
     private sealed class Collector(List<LogEvent> events) : ILogEventSink

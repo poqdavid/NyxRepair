@@ -18,7 +18,8 @@ public static class PowerShellRunner
             ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
             null,
             cancellationToken,
-            new UTF8Encoding(false));
+            new UTF8Encoding(false),
+            describe: script);
     }
 
     /// <summary>Runs a pipeline and reads what it returns through ConvertTo-Json.</summary>
