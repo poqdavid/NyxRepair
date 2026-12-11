@@ -10,8 +10,9 @@ public sealed partial class ScanViewModel : PageViewModel
     [ObservableProperty]
     private bool _includeSlow;
 
+    // Shown on the Overview page once there is a scan; the Scan page has the counts instead.
     [ObservableProperty]
-    private string _summary = Strings.Scan.NotScanned;
+    private string _summary = "";
 
     [ObservableProperty]
     private bool _hasFindings;
@@ -58,12 +59,6 @@ public sealed partial class ScanViewModel : PageViewModel
         foreach (var check in Checks)
         {
             check.Refresh();
-        }
-
-        // A summary of results stays in the language the scan ran in, like the findings.
-        if (!HasScanned)
-        {
-            Summary = Strings.Scan.NotScanned;
         }
     }
 

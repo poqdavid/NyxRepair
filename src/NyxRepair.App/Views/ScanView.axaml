@@ -5,14 +5,40 @@
              x:Class="NyxRepair.App.Views.ScanView"
              x:DataType="vm:ScanViewModel">
   <DockPanel>
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,7,14">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,7,16">
       <StackPanel Spacing="4">
         <TextBlock Text="{loc:Tr Scan.Title}" Classes="h1" />
-        <TextBlock Text="{Binding Summary}" Classes="secondary" TextWrapping="Wrap" />
+        <StackPanel Classes.pending="{Binding !HasScanned}" Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+          <Border Classes="chip" Background="#2EEF4444">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" Text="&#xEA39;" Foreground="#EF4444" />
+              <TextBlock Text="{Binding ErrorChip}" Foreground="#EF4444" />
+            </StackPanel>
+          </Border>
+          <Border Classes="chip" Background="#2EF59E0B">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" Text="&#xE7BA;" Foreground="#F59E0B" />
+              <TextBlock Text="{Binding WarningChip}" Foreground="#F59E0B" />
+            </StackPanel>
+          </Border>
+          <Border Classes="chip" Background="#2E4C9AFF">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" Text="&#xE946;" Foreground="#4C9AFF" />
+              <TextBlock Text="{Binding NoteChip}" Foreground="#4C9AFF" />
+            </StackPanel>
+          </Border>
+          <Border Classes="chip" Background="{DynamicResource AccentSoftBrush}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="icon" Text="&#xE90F;" Foreground="{DynamicResource AccentTextBrush}" />
+              <TextBlock Text="{Binding FixableChip}" Foreground="{DynamicResource AccentTextBrush}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
         <ToggleSwitch IsChecked="{Binding IncludeSlow}" IsEnabled="{Binding !Activity.IsBusy}"
-                      OnContent="{loc:Tr Scan.SlowIncluded}" OffContent="{loc:Tr Scan.IncludeSlow}" />
+                      OnContent="{loc:Tr Scan.SlowIncluded}" OffContent="{loc:Tr Scan.IncludeSlow}"
+                      ToolTip.Tip="{loc:Tr Scan.SlowTip}" />
         <Button Command="{Binding SaveReportCommand}" ToolTip.Tip="{loc:Tr Scan.SaveReportTip}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <TextBlock Classes="icon small" Text="&#xE74E;" />
@@ -27,33 +53,6 @@
         </Button>
       </StackPanel>
     </Grid>
-
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,16" IsVisible="{Binding HasScanned}">
-      <Border Classes="chip" Background="#2EEF4444">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <TextBlock Classes="icon" Text="&#xEA39;" Foreground="#EF4444" />
-          <TextBlock Text="{Binding ErrorChip}" Foreground="#EF4444" />
-        </StackPanel>
-      </Border>
-      <Border Classes="chip" Background="#2EF59E0B">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <TextBlock Classes="icon" Text="&#xE7BA;" Foreground="#F59E0B" />
-          <TextBlock Text="{Binding WarningChip}" Foreground="#F59E0B" />
-        </StackPanel>
-      </Border>
-      <Border Classes="chip" Background="#2E4C9AFF">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <TextBlock Classes="icon" Text="&#xE946;" Foreground="#4C9AFF" />
-          <TextBlock Text="{Binding NoteChip}" Foreground="#4C9AFF" />
-        </StackPanel>
-      </Border>
-      <Border Classes="chip" Background="{DynamicResource AccentSoftBrush}">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <TextBlock Classes="icon" Text="&#xE90F;" Foreground="{DynamicResource AccentTextBrush}" />
-          <TextBlock Text="{Binding FixableChip}" Foreground="{DynamicResource AccentTextBrush}" />
-        </StackPanel>
-      </Border>
-    </StackPanel>
 
     <Grid ColumnDefinitions="340,18,*">
       <Border Grid.Column="0" Classes="card" Padding="6,8">

@@ -448,9 +448,6 @@ public static partial class Strings
             public static string Risk(object? risk) => Localizer.Format("Scan.Finding.Risk", ("risk", risk));
         }
 
-        /// <summary>Not scanned yet. The quick checks take under a minute; the slow ones run DISM and take several minutes more.</summary>
-        public static string NotScanned => Localizer.Get("Scan.NotScanned");
-
         /// <summary>Scanning</summary>
         public static string Scanning => Localizer.Get("Scan.Scanning");
 
@@ -540,6 +537,9 @@ public static partial class Strings
             /// <summary>Checking: {title}</summary>
             public static string Checking(object? title) => Localizer.Format("Scan.Progress.Checking", ("title", title));
         }
+
+        /// <summary>The quick checks take under a minute; the slow ones run DISM and take several minutes more.</summary>
+        public static string SlowTip => Localizer.Get("Scan.SlowTip");
     }
 
     public static class Sources

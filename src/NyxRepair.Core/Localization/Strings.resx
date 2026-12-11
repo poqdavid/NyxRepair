@@ -259,9 +259,6 @@
   <data name="Scan.Finding.Risk" xml:space="preserve">
     <value>{risk, select, Low {Low risk} Medium {Medium risk} High {High risk} other {{risk} risk}}</value>
   </data>
-  <data name="Scan.NotScanned" xml:space="preserve">
-    <value>Not scanned yet. The quick checks take under a minute; the slow ones run DISM and take several minutes more.</value>
-  </data>
   <data name="Scan.Scanning" xml:space="preserve">
     <value>Scanning</value>
   </data>
@@ -2585,5 +2582,8 @@ Most commands need an elevated (administrator) prompt.</value>
   </data>
   <data name="Fixes.Tools.Logs.EventLogFailed" xml:space="preserve">
     <value>Event log {log}: {error}</value>
+  </data>
+  <data name="Scan.SlowTip" xml:space="preserve">
+    <value>The quick checks take under a minute; the slow ones run DISM and take several minutes more.</value>
   </data>
 </root>
