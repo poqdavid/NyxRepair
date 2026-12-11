@@ -360,7 +360,7 @@ public sealed class HydrationFailuresCheck : CheckBase
                 Strings.Checks.Hydration.File(failure.File),
                 Strings.Checks.Hydration.Building(failure.ComponentName, failure.Version, failure.Arch),
                 Strings.Checks.Hydration.Tried(string.Join(", ", failure.Tried)),
-                Strings.Checks.Hydration.LastSeen(failure.LastSeen.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture), failure.LastLog, failure.Count),
+                Strings.Checks.Hydration.LastSeen(failure.LastSeen?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture), failure.LastLog, failure.Count),
             };
 
             if (tried.Count > 0 && IsBuiltNow(context, tried[0], failure))
@@ -490,7 +490,7 @@ public sealed partial class MissingComponentsCheck : CheckBase
             Severity.Warning,
             Strings.Checks.NotFound.Missing.Title(still.Count),
             Strings.Checks.NotFound.Missing.Summary,
-            Limit(still.Select(m => $"{m.Identity}  ({m.Prefixes[0]}*)").Prepend(Strings.Checks.NotFound.LastLogged((newest).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture)))),
+            Limit(still.Select(m => $"{m.Identity}  ({m.Prefixes[0]}*)").Prepend(Strings.Checks.NotFound.LastLogged(newest?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture)))),
             FixIds.RestoreManifests,
             still.Select(m => new ManifestNeed(null, null, m.Prefixes, $"CBS couldn't find {m.Identity}")).ToList()));
         return findings;
@@ -563,7 +563,7 @@ public sealed partial class CbsErrorsCheck : CheckBase
         {
             var info = ErrorCatalog.Find(code);
             var line = seen.Line.Length > 400 ? seen.Line[..400] + "..." : seen.Line;
-            var details = new List<string> { Strings.Checks.LogErrors.Last((seen.Last).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture)), line };
+            var details = new List<string> { Strings.Checks.LogErrors.Last(seen.Last.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture)), line };
             if (info?.Hint is { } hint)
             {
                 details.Add(Strings.Checks.Failures.Hint(hint));

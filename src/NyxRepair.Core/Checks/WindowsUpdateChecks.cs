@@ -277,7 +277,7 @@ public sealed class UpdatePoliciesCheck : CheckBase
                 findings.Add(Make(
                     "paused",
                     Severity.Info,
-                    Strings.Checks.Policies.Paused.Title((until.ToLocalTime()).ToString("yyyy-MM-dd", CultureInfo.CurrentCulture)),
+                    Strings.Checks.Policies.Paused.Title(until.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.CurrentCulture)),
                     Strings.Checks.Policies.Paused.Summary));
             }
         }

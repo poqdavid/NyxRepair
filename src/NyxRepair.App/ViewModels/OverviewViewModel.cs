@@ -102,7 +102,7 @@ public sealed partial class OverviewViewModel : PageViewModel
                 (TileGlyphs.ContainsKey(item.Id) ? Tiles : Details).Add(row);
             }
 
-            Updated = Strings.Overview.ReadAt((DateTime.Now).ToString("HH:mm:ss", CultureInfo.CurrentCulture));
+            Updated = Strings.Overview.ReadAt(DateTime.Now.ToString("HH:mm:ss", CultureInfo.CurrentCulture));
         }
         catch (Exception ex)
         {

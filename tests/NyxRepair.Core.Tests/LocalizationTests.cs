@@ -57,7 +57,7 @@ public partial class LocalizationTests
                     MessageFormatter.Format(pattern, Sample(parameters, count), culture);
                 }
 
-                foreach (var parameter in parameters ?? [])
+                foreach (var parameter in parameters ?? Array.Empty<ParameterInfo>())
                 {
                     Assert.True(pattern.Contains("{" + parameter.Name, StringComparison.Ordinal), $"{name}: {key} leaves out {{{parameter.Name}}}.");
                 }
@@ -166,7 +166,7 @@ public partial class LocalizationTests
 
     /// <summary>Counts for the plural arguments and text for the rest, the way the generated members pass them.</summary>
     private static Dictionary<string, object?> Sample(ParameterInfo[]? parameters, long count) =>
-        (parameters ?? []).ToDictionary(p => p.Name!, p => p.ParameterType == typeof(long) ? count : (object?)"x", StringComparer.Ordinal);
+        (parameters ?? Array.Empty<ParameterInfo>()).ToDictionary(p => p.Name!, p => p.ParameterType == typeof(long) ? count : (object?)"x", StringComparer.Ordinal);
 
     private static string SourceFolder(string relative)
     {

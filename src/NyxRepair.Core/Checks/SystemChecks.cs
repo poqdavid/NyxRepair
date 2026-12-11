@@ -90,9 +90,9 @@ public sealed class SystemDriveSpaceCheck : CheckBase
             findings.Add(Make(
                 "low",
                 freeGb < ErrorBelowGb ? Severity.Error : Severity.Warning,
-                Strings.Checks.Disk.Low.Title((freeGb).ToString("N1", CultureInfo.CurrentCulture), drive.Name),
+                Strings.Checks.Disk.Low.Title(freeGb.ToString("N1", CultureInfo.CurrentCulture), drive.Name),
                 Strings.Checks.Disk.Low.Summary,
-                [Strings.Checks.Disk.Low.Free((freeGb).ToString("N1", CultureInfo.CurrentCulture), (drive.TotalSize / 1024d / 1024 / 1024).ToString("N1", CultureInfo.CurrentCulture))],
+                [Strings.Checks.Disk.Low.Free(freeGb.ToString("N1", CultureInfo.CurrentCulture), (drive.TotalSize / 1024d / 1024 / 1024).ToString("N1", CultureInfo.CurrentCulture))],
                 FixIds.ComponentCleanup));
         }
 

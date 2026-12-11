@@ -24,6 +24,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
 {
     private readonly RepairContext _context;
 
+    // Off while the constructor shows the saved choice, which is no change to save or apply.
+    private readonly bool _ready;
+
     [ObservableProperty]
     private PageViewModel? _selectedPage;
 
@@ -51,7 +54,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         Languages = [new LanguageOption(null), .. Localizer.Available.Select(c => new LanguageOption(c.Name))];
         var saved = context.Settings.Current.Language;
-        _selectedLanguage = Languages.FirstOrDefault(l => string.Equals(l.Code, saved, StringComparison.OrdinalIgnoreCase)) ?? Languages[0];
+        SelectedLanguage = Languages.FirstOrDefault(l => string.Equals(l.Code, saved, StringComparison.OrdinalIgnoreCase)) ?? Languages[0];
+        _ready = true;
     }
 
     public string Title { get; } = $"NyxRepair {RepairInfo.Version}";
@@ -79,7 +83,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     partial void OnSelectedLanguageChanged(LanguageOption? value)
     {
         // The combo box can clear its selection for a moment while it is being set up.
-        if (value is null)
+        if (value is null || !_ready)
         {
             return;
         }
