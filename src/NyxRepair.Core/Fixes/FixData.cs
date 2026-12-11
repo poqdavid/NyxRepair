@@ -33,7 +33,7 @@ public sealed record HoldRepair(string DeploymentKey, string MissingValueName, s
 /// </summary>
 public sealed record ManifestNeed(string? Name, string? Hash, IReadOnlyList<string>? Prefixes, string Reason)
 {
-    public string Display => Name ?? (Hash is not null ? $"manifest ending in {Hash}" : $"{Prefixes?.FirstOrDefault()}*");
+    public string Display => Name ?? (Hash is not null ? Strings.Fixes.Manifests.EndingIn(Hash) : $"{Prefixes?.FirstOrDefault()}*");
 
     /// <summary>One key per manifest, whichever way it is known.</summary>
     public string Key => Name ?? Hash ?? string.Join('|', Prefixes ?? Array.Empty<string>());
@@ -63,6 +63,13 @@ public sealed record ServiceDefault(string Name, string DisplayName, int Default
         4 => "Disabled",
         _ => start.ToString(CultureInfo.InvariantCulture),
     };
+
+    /// <summary>
+    /// The start type for people to read, in the language the text is in. <see cref="StartName"/>
+    /// stays English for the log.
+    /// </summary>
+    public static string StartText(int start, bool delayed = false) =>
+        delayed ? Strings.Common.StartType.Delayed(StartName(start)) : Strings.Common.StartType.Name(StartName(start));
 }
 
 public sealed record LanguagePackRemoval(string PackageFullName, string Culture);

@@ -79,12 +79,12 @@ public sealed class SourceProvider(RepairContext context)
         var list = new List<string>(settings.SourcePaths);
         if (settings.UseDownloadedPackages)
         {
-            list.AddRange(DownloadedPackages().Select(p => $"{p} (downloaded)"));
+            list.AddRange(DownloadedPackages().Select(p => Strings.Sources.Describe.Downloaded(p)));
         }
 
         if (settings.UseUpdateDownloadCache)
         {
-            list.Add($"{context.Paths.UpdateDownloads} (Windows Update download cache)");
+            list.Add(Strings.Sources.Describe.DownloadCache(context.Paths.UpdateDownloads));
         }
 
         return list;
@@ -123,7 +123,7 @@ public sealed class SourceProvider(RepairContext context)
             {
                 // Windows Update unpacks the current update's deltas here, which is what proves
                 // a rebuilt checkpoint file is the starting point CBS wants.
-                session.AddRoot(context.Paths.UpdateDownloads, "Windows Update download cache");
+                session.AddRoot(context.Paths.UpdateDownloads, Strings.Sources.Notes.DownloadCache);
                 if (options.MountImages)
                 {
                     await MountUpdateCacheImagesAsync(session, progress, cancellationToken).ConfigureAwait(false);
@@ -132,7 +132,7 @@ public sealed class SourceProvider(RepairContext context)
 
             if (session.Roots.Count == 0)
             {
-                session.AddNote("No sources are configured. Add a folder, a .zip, or download packages on the Sources page.");
+                session.AddNote(Strings.Sources.Notes.None);
             }
 
             return session;
@@ -149,13 +149,13 @@ public sealed class SourceProvider(RepairContext context)
         cancellationToken.ThrowIfCancellationRequested();
         if (Directory.Exists(path))
         {
-            session.AddRoot(path, $"folder {path}");
+            session.AddRoot(path, Strings.Sources.Notes.Folder(path));
             return;
         }
 
         if (!File.Exists(path))
         {
-            session.AddNote($"not found: {path}");
+            session.AddNote(Strings.Sources.Notes.NotFound(path));
             return;
         }
 
@@ -165,10 +165,10 @@ public sealed class SourceProvider(RepairContext context)
             case ".zip":
             {
                 var target = context.Paths.NewWorkDirectory("zip");
-                progress.Report($"Extracting {Path.GetFileName(path)}...");
+                progress.Report(Strings.Sources.Progress.Extracting(Path.GetFileName(path)));
                 await Task.Run(() => ZipFile.ExtractToDirectory(path, target, overwriteFiles: true), cancellationToken).ConfigureAwait(false);
                 session.TrackTemporary(target);
-                session.AddRoot(target, $"zip {path}");
+                session.AddRoot(target, Strings.Sources.Notes.Zip(path));
                 break;
             }
 
@@ -178,11 +178,11 @@ public sealed class SourceProvider(RepairContext context)
                 var expanded = await ExpandPackageAsync(path, progress, cancellationToken).ConfigureAwait(false);
                 if (expanded is null)
                 {
-                    session.AddNote($"could not expand {path}");
+                    session.AddNote(Strings.Sources.Notes.NotExpanded(path));
                     return;
                 }
 
-                session.AddRoot(expanded, $"package {Path.GetFileName(path)}");
+                session.AddRoot(expanded, Strings.Sources.Notes.Package(Path.GetFileName(path)));
                 if (options.MountImages)
                 {
                     foreach (var wim in Directory.EnumerateFiles(expanded, "*.wim", SearchOption.AllDirectories))
@@ -203,7 +203,7 @@ public sealed class SourceProvider(RepairContext context)
                 break;
 
             default:
-                session.AddNote($"skipped {path}: not a folder, .zip, .msu, .cab or .wim");
+                session.AddNote(Strings.Sources.Notes.Skipped(path));
                 break;
         }
     }
@@ -213,12 +213,12 @@ public sealed class SourceProvider(RepairContext context)
         var mount = await _mounter.MountReadOnlyAsync(wim, progress, cancellationToken).ConfigureAwait(false);
         if (mount is null)
         {
-            session.AddNote($"could not mount {wim}");
+            session.AddNote(Strings.Sources.Notes.NotMounted(wim));
             return;
         }
 
         session.TrackMount(mount);
-        session.AddRoot(mount, $"image {Path.GetFileName(wim)}");
+        session.AddRoot(mount, Strings.Sources.Notes.Image(Path.GetFileName(wim)));
     }
 
     private async Task MountUpdateCacheImagesAsync(SourceSession session, IProgress<string> progress, CancellationToken cancellationToken)
@@ -268,7 +268,7 @@ public sealed class SourceProvider(RepairContext context)
         }
 
         Directory.CreateDirectory(target);
-        progress.Report($"Expanding {info.Name} (this can take a few minutes)...");
+        progress.Report(Strings.Sources.Progress.Expanding(info.Name));
         var result = await context.Processes.RunAsync(
             context.Paths.SystemTool("expand.exe"),
             ["-F:*", package, target],

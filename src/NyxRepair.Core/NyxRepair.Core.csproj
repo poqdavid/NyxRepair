@@ -3,11 +3,15 @@
   <PropertyGroup>
     <RootNamespace>NyxRepair.Core</RootNamespace>
     <AssemblyName>NyxRepair.Core</AssemblyName>
+    <!-- English lives in the main assembly, so ResourceManager doesn't look for an "en"
+         satellite before using it. -->
+    <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="System.Diagnostics.EventLog" Version="10.0.*" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.*" />
+    <PackageReference Include="MessageFormat" Version="8.*" />
     <PackageReference Include="Microsoft.Dism" Version="6.*" />
     <PackageReference Include="Serilog" Version="4.*" />
     <PackageReference Include="Serilog.Sinks.File" Version="7.*" />

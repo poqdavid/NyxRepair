@@ -133,7 +133,7 @@ public sealed class RepairEngine
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             _log.Information("{CheckTitle} cancelled", check.Title);
-            return new CheckResult { Check = check, Status = CheckStatus.Cancelled, Message = "Cancelled.", Duration = watch.Elapsed };
+            return new CheckResult { Check = check, Status = CheckStatus.Cancelled, Message = Strings.Engine.Cancelled, Duration = watch.Elapsed };
         }
         catch (Exception ex)
         {
@@ -159,7 +159,7 @@ public sealed class RepairEngine
             CheckResult result;
             if (cancellationToken.IsCancellationRequested)
             {
-                result = new CheckResult { Check = check, Status = CheckStatus.Cancelled, Message = "Cancelled." };
+                result = new CheckResult { Check = check, Status = CheckStatus.Cancelled, Message = Strings.Engine.Cancelled };
             }
             else
             {
@@ -224,7 +224,7 @@ public sealed class RepairEngine
         catch (Exception ex)
         {
             _log.Error(ex, "Planning {FixTitle} failed", fix.Title);
-            return FixPlan.Nothing(fix, $"Working out the fix failed: {ex.Message}");
+            return FixPlan.Nothing(fix, Strings.Engine.Plan.Failed(ex.Message));
         }
     }
 
@@ -237,22 +237,22 @@ public sealed class RepairEngine
 
         if (!plan.CanApply)
         {
-            return FixResult.Failed("There is nothing to apply.");
+            return FixResult.Failed(Strings.Engine.Apply.NothingToApply);
         }
 
         if (plan.FixId != fix.Id)
         {
-            return FixResult.Failed("This plan belongs to a different fix.");
+            return FixResult.Failed(Strings.Engine.Apply.WrongPlan);
         }
 
         if (!Privileges.IsElevated())
         {
-            return FixResult.Failed("Fixes need administrator rights. Run NyxRepair as administrator.");
+            return FixResult.Failed(Strings.Engine.Apply.NeedsAdmin);
         }
 
         if (!await _changeGate.WaitAsync(0, CancellationToken.None).ConfigureAwait(false))
         {
-            return FixResult.Failed("Another change is running. Wait for it to finish.");
+            return FixResult.Failed(Strings.Engine.Busy);
         }
 
         using var scope = LogContext.PushProperty(RepairLogging.FixProperty, fix.Id);
@@ -260,7 +260,7 @@ public sealed class RepairEngine
         {
             if (fix.Risk != FixRisk.Low && Context.Activity.IsTiWorkerRunning())
             {
-                return FixResult.Failed("Windows is servicing right now (TiWorker is running). Wait until it has finished.");
+                return FixResult.Failed(Strings.Engine.Apply.Servicing);
             }
 
             _log.Information("Applying {FixTitle} ({Risk} risk)", fix.Title, fix.Risk);
@@ -283,12 +283,12 @@ public sealed class RepairEngine
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             _log.Warning("{FixTitle} was cancelled", fix.Title);
-            return FixResult.Failed("Cancelled. Anything changed before that is in the history and can be undone there.");
+            return FixResult.Failed(Strings.Engine.Apply.Cancelled);
         }
         catch (Exception ex)
         {
             _log.Error(ex, "{FixTitle} failed", fix.Title);
-            return FixResult.Failed($"{fix.Title} failed: {ex.Message}", "Anything it changed before failing is in the history and can be undone there.");
+            return FixResult.Failed(Strings.Engine.Apply.Failed(fix.Title, ex.Message), Strings.Engine.Apply.FailedHint);
         }
         finally
         {
@@ -305,12 +305,12 @@ public sealed class RepairEngine
 
         if (!Privileges.IsElevated())
         {
-            return FixResult.Failed("Undo needs administrator rights. Run NyxRepair as administrator.");
+            return FixResult.Failed(Strings.Undo.NeedsAdmin);
         }
 
         if (!await _changeGate.WaitAsync(0, CancellationToken.None).ConfigureAwait(false))
         {
-            return FixResult.Failed("Another change is running. Wait for it to finish.");
+            return FixResult.Failed(Strings.Engine.Busy);
         }
 
         using var scope = LogContext.PushProperty(RepairLogging.ChangeProperty, entry.Id);
@@ -322,7 +322,7 @@ public sealed class RepairEngine
         catch (Exception ex)
         {
             _log.Error(ex, "Undo of {ChangeTitle} failed", entry.Title);
-            return FixResult.Failed($"Undo failed: {ex.Message}");
+            return FixResult.Failed(Strings.Undo.Failed(ex.Message));
         }
         finally
         {
@@ -336,7 +336,7 @@ public static class ReportBuilder
     public static string Build(RepairEngine engine, IReadOnlyList<CheckResult> results)
     {
         var text = new StringBuilder();
-        text.AppendLine($"NyxRepair {RepairInfo.Version} report, {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        text.AppendLine(Strings.Report.Header(RepairInfo.Version, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture)));
         text.AppendLine();
         try
         {
@@ -347,7 +347,7 @@ public static class ReportBuilder
         }
         catch (Exception ex)
         {
-            text.AppendLine($"System overview unavailable: {ex.Message}");
+            text.AppendLine(Strings.Report.NoOverview(ex.Message));
         }
 
         foreach (var result in results)
@@ -375,8 +375,8 @@ public static class ReportBuilder
                 if (engine.GetFix(finding.FixId) is { } fix)
                 {
                     text.AppendLine(finding.IsOptional
-                        ? $"    Optional fix available: {fix.Title} (left out of fix all)"
-                        : $"    Fix available: {fix.Title}");
+                        ? "    " + Strings.Report.OptionalFix(fix.Title)
+                        : "    " + Strings.Report.Fix(fix.Title));
                 }
             }
         }
@@ -386,18 +386,18 @@ public static class ReportBuilder
 
     public static string StatusText(CheckStatus status) => status switch
     {
-        CheckStatus.Passed => "OK",
-        CheckStatus.Found => "FOUND",
-        CheckStatus.Failed => "FAILED",
-        CheckStatus.Skipped => "SKIPPED",
-        CheckStatus.Cancelled => "CANCELLED",
-        _ => "NOT RUN",
+        CheckStatus.Passed => Strings.Report.Status.Passed,
+        CheckStatus.Found => Strings.Report.Status.Found,
+        CheckStatus.Failed => Strings.Report.Status.Failed,
+        CheckStatus.Skipped => Strings.Report.Status.Skipped,
+        CheckStatus.Cancelled => Strings.Report.Status.Cancelled,
+        _ => Strings.Report.Status.NotRun,
     };
 
     public static string SeverityText(Severity severity) => severity switch
     {
-        Severity.Error => "ERROR",
-        Severity.Warning => "WARNING",
-        _ => "INFO",
+        Severity.Error => Strings.Report.Severity.Error,
+        Severity.Warning => Strings.Report.Severity.Warning,
+        _ => Strings.Report.Severity.Info,
     };
 }

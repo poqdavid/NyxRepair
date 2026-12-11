@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:NyxRepair.App.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:NyxRepair.App.ViewModels"
              x:Class="NyxRepair.App.Views.HistoryView"
@@ -6,21 +7,21 @@
   <DockPanel>
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,7,18">
       <StackPanel Spacing="4">
-        <TextBlock Text="History" Classes="h1" />
+        <TextBlock Text="{loc:Tr History.Title}" Classes="h1" />
         <TextBlock TextWrapping="Wrap" Classes="secondary"
-                   Text="Every change made here, newest first. Changes that recorded what they did can be undone; tools that only ran a Windows command can't." />
+                   Text="{loc:Tr History.Intro}" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom" Margin="16,0,0,0">
         <Button Command="{Binding OpenBackupsCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <TextBlock Classes="icon small" Text="&#xE838;" />
-            <TextBlock Text="Backups folder" />
+            <TextBlock Text="{loc:Tr History.BackupsFolder}" />
           </StackPanel>
         </Button>
         <Button Command="{Binding RefreshCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <TextBlock Classes="icon small" Text="&#xE72C;" />
-            <TextBlock Text="Refresh" />
+            <TextBlock Text="{loc:Tr Common.Refresh}" />
           </StackPanel>
         </Button>
       </StackPanel>
@@ -32,8 +33,8 @@
           <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Center">
             <TextBlock Classes="icon" FontSize="28" Text="&#xE81C;" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" />
           </Border>
-          <TextBlock Text="Nothing has been changed yet" Classes="h3" HorizontalAlignment="Center" />
-          <TextBlock Text="Fixes and tools you run are recorded here with their backups, so you can see what changed and undo it."
+          <TextBlock Text="{loc:Tr History.EmptyTitle}" Classes="h3" HorizontalAlignment="Center" />
+          <TextBlock Text="{loc:Tr History.EmptyText}"
                      Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420" />
         </StackPanel>
       </Border>
@@ -63,14 +64,14 @@
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Classes="icon small" Text="&#xE7A7;" />
-                        <TextBlock Text="Undo..." />
+                        <TextBlock Text="{loc:Tr History.Undo}" />
                       </StackPanel>
                     </Button>
                     <Button Classes="subtle" Command="{Binding OpenBackupCommand}"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Classes="icon small" Text="&#xE838;" />
-                        <TextBlock Text="Backup" />
+                        <TextBlock Text="{loc:Tr History.Backup}" />
                       </StackPanel>
                     </Button>
                   </StackPanel>

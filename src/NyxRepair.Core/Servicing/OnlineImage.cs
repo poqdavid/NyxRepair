@@ -50,13 +50,13 @@ public static class OnlineImage
 
     public static string StateText(DismPackageFeatureState state) => state switch
     {
-        DismPackageFeatureState.InstallPending => "install pending",
-        DismPackageFeatureState.UninstallPending => "removal pending",
-        DismPackageFeatureState.PartiallyInstalled => "partially installed",
-        DismPackageFeatureState.Staged => "staged",
-        DismPackageFeatureState.Installed => "installed",
-        DismPackageFeatureState.Superseded => "superseded",
-        DismPackageFeatureState.Removed => "removed",
-        _ => "not present",
+        DismPackageFeatureState.InstallPending => Strings.Servicing.PartState.InstallPending,
+        DismPackageFeatureState.UninstallPending => Strings.Servicing.PartState.UninstallPending,
+        DismPackageFeatureState.PartiallyInstalled => Strings.Servicing.PartState.PartiallyInstalled,
+        DismPackageFeatureState.Staged => Strings.Servicing.PartState.Staged,
+        DismPackageFeatureState.Installed => Strings.Servicing.PartState.Installed,
+        DismPackageFeatureState.Superseded => Strings.Servicing.PartState.Superseded,
+        DismPackageFeatureState.Removed => Strings.Servicing.PartState.Removed,
+        _ => Strings.Servicing.PartState.NotPresent,
     };
 }

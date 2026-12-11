@@ -18,9 +18,9 @@ public sealed class CheckpointBaseFix : FixBase
 
     public override string Id => FixIds.CheckpointBase;
 
-    public override string Title => "Rebuild missing checkpoint files";
+    public override string Title => Strings.Fixes.Checkpoint.Title;
 
-    public override string Description => "Rebuilds the checkpoint copies CBS needs from an older copy in WinSxS plus the checkpoint package's own delta. A file is only written when a delta's hash proves it, and it is cross-checked with the current update's delta when the sources have it.";
+    public override string Description => Strings.Fixes.Checkpoint.Description;
 
     public override FixRisk Risk => FixRisk.High;
 
@@ -44,19 +44,19 @@ public sealed class CheckpointBaseFix : FixBase
             }
             else
             {
-                notes.Add($"Skipped {wanted.CheckpointKeyform}\\{wanted.File}: not a component folder name.");
+                notes.Add(Strings.Fixes.Checkpoint.NotAComponent(wanted.CheckpointKeyform, wanted.File));
             }
         }
 
         if (targets.Count == 0)
         {
-            return Nothing("There are no checkpoint files to rebuild.", notes);
+            return Nothing(Strings.Fixes.Checkpoint.Nothing, notes);
         }
 
         var engine = DeltaEngine.Load(context.Paths, context.Log);
         if (!engine.IsAvailable)
         {
-            return Nothing("Neither UpdateCompression.dll nor msdelta.dll could be loaded, so no delta can be applied.");
+            return Nothing(Strings.Fixes.Checkpoint.NoDeltaEngine);
         }
 
         var stems = targets.Select(t => t.Keyform.Stem).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -69,7 +69,7 @@ public sealed class CheckpointBaseFix : FixBase
             }
 
             var index = await Task.Run(() => SourceIndex.Build(session.Roots, k => stems.Contains(k.Stem), includeManifests: false, progress, cancellationToken), cancellationToken).ConfigureAwait(false);
-            notes.Add($"Searched {session.Roots.Count} source location(s), {index.ComponentFolderCount} component folders.");
+            notes.Add(Strings.Fixes.Checkpoint.Searched(session.Roots.Count, index.ComponentFolderCount));
             return await Task.Run(() => Build(context, engine, targets, index, notes, progress, cancellationToken), cancellationToken).ConfigureAwait(false);
         }
     }
@@ -86,13 +86,13 @@ public sealed class CheckpointBaseFix : FixBase
             var keyform = target.Keyform;
             var file = target.File;
             var checkpoint = keyform.Version;
-            progress.Report($"Rebuilding {file} ({keyform.VersionText})");
+            progress.Report(Strings.Fixes.Checkpoint.Progress.Rebuilding(file, keyform.VersionText));
 
             if (!layouts.TryGetValue(keyform.VersionText, out var layout))
             {
                 layout = SampleLayout(context, keyform.VersionText);
                 layouts[keyform.VersionText] = layout;
-                notes.Add($"This PC's {keyform.VersionText} folders keep {(layout.KeepR ? "r\\" : "no r\\")} and {(layout.KeepF ? "f\\" : "no f\\")} next to the file; new folders do the same.");
+                notes.Add(Strings.Fixes.Checkpoint.Layout(keyform.VersionText, layout.KeepR, layout.KeepF));
             }
 
             var available = index.ComponentsByStem.TryGetValue(keyform.Stem, out var found) ? found : new List<SourceComponent>();
@@ -109,34 +109,34 @@ public sealed class CheckpointBaseFix : FixBase
             {
                 if (later.Count == 0)
                 {
-                    notes.Add($"{file}: already in WinSxS, and the sources have no newer delta to check it with.");
+                    notes.Add(Strings.Fixes.Checkpoint.InStore.NoNewerDelta(file));
                     continue;
                 }
 
                 var have = StoreFiles.TryReadAllBytes(targetFile);
                 if (have is null)
                 {
-                    notes.Add($"{file}: already in WinSxS, but it couldn't be read to check it.");
+                    notes.Add(Strings.Fixes.Checkpoint.InStore.Unreadable(file));
                     continue;
                 }
 
                 var confirming = FindConfirming(engine, have, later, file);
                 if (confirming is not null)
                 {
-                    notes.Add($"{file}: already in WinSxS, and the {confirming.Keyform.VersionText} delta applies on top of it. Nothing to do.");
+                    notes.Add(Strings.Fixes.Checkpoint.InStore.Confirmed(file, confirming.Keyform.VersionText));
                     continue;
                 }
 
                 // CBS starts from this copy and fails the same way, so a copy that fails
                 // here is in the way rather than missing.
                 replace = true;
-                notes.Add($"{file}: the copy in WinSxS doesn't take the {later[0].Keyform.VersionText} delta, so it will be rebuilt and replaced.");
+                notes.Add(Strings.Fixes.Checkpoint.InStore.Wrong(file, later[0].Keyform.VersionText));
             }
 
             var bases = BaseCopies(context, keyform, file);
             if (bases.Count == 0)
             {
-                notes.Add($"{file}: WinSxS has no older copy to start from.");
+                notes.Add(Strings.Fixes.Checkpoint.NoOlderCopy(file));
                 continue;
             }
 
@@ -163,7 +163,7 @@ public sealed class CheckpointBaseFix : FixBase
                     var body = raw is null ? null : DeltaEngine.DeltaBody(raw);
                     if (raw is null || body is null)
                     {
-                        notes.Add($"{file}: {kind}\\ in {folder.Path} isn't a delta this tool reads.");
+                        notes.Add(Strings.Fixes.Checkpoint.UnknownDelta(file, kind, folder.Path));
                         continue;
                     }
 
@@ -190,13 +190,13 @@ public sealed class CheckpointBaseFix : FixBase
                             fRaw = raw;
                         }
 
-                        notes.Add($"{file}: built from the checkpoint's {kind}\\ delta, proven by its own hash ({applied.Engine}).");
+                        notes.Add(Strings.Fixes.Checkpoint.Built(file, kind, applied.Engine));
                         break;
                     }
 
                     if (result is null)
                     {
-                        notes.Add($"{file}: {kind}\\ in {folder.Path} doesn't apply with a hash.");
+                        notes.Add(Strings.Fixes.Checkpoint.NoHash(file, kind, folder.Path));
                     }
                 }
 
@@ -215,7 +215,7 @@ public sealed class CheckpointBaseFix : FixBase
 
             if (checkpointDirs.Count == 0)
             {
-                notes.Add($"{file}: the sources have no {keyform.VersionText} folder for this component.");
+                notes.Add(Strings.Fixes.Checkpoint.NoSourceFolder(file, keyform.VersionText));
                 if (later.Count > 0)
                 {
                     // Only a newer delta's hash can prove an older copy unchanged here.
@@ -227,7 +227,7 @@ public sealed class CheckpointBaseFix : FixBase
                 // The checkpoint only carries deltas for files it changed. With none for this
                 // file, its checkpoint copy is an older one, but that stays a guess until a
                 // newer delta confirms it below.
-                notes.Add($"{file}: the checkpoint carries no delta for it, so it may be unchanged since an older version.");
+                notes.Add(Strings.Fixes.Checkpoint.NoCheckpointDelta(file));
                 unproven.AddRange(bases.Select(b => b.Bytes));
             }
 
@@ -253,21 +253,21 @@ public sealed class CheckpointBaseFix : FixBase
 
             if (confirmed is not null)
             {
-                notes.Add($"{file}: the {confirmed.Keyform.VersionText} delta applies on top, so this is the copy CBS starts from.");
+                notes.Add(Strings.Fixes.Checkpoint.CrossChecked(file, confirmed.Keyform.VersionText));
             }
             else if (later.Count > 0 && candidates.Count > 0)
             {
-                notes.Add($"{file}: the {later[0].Keyform.VersionText} delta doesn't apply on top of any rebuilt copy, so none of them is what CBS needs. Nothing will be written for it.");
+                notes.Add(Strings.Fixes.Checkpoint.CrossCheckFailed(file, later[0].Keyform.VersionText));
                 continue;
             }
             else if (later.Count == 0 && result is not null)
             {
-                notes.Add($"{file}: no newer delta in the sources to cross-check with; the checkpoint delta's hash alone proves it.");
+                notes.Add(Strings.Fixes.Checkpoint.NoCrossCheck(file));
             }
 
             if (result is null)
             {
-                notes.Add($"{file}: no proven {keyform.VersionText} copy could be built. Add the checkpoint package (and the current update) as sources.");
+                notes.Add(Strings.Fixes.Checkpoint.NotProven(file, keyform.VersionText));
                 continue;
             }
 
@@ -284,7 +284,7 @@ public sealed class CheckpointBaseFix : FixBase
                 }
                 else
                 {
-                    notes.Add($"{file}: the package's r\\ delta doesn't lead back to an older copy, so it is left out.");
+                    notes.Add(Strings.Fixes.Checkpoint.NoBaseCopy(file));
                 }
             }
 
@@ -312,23 +312,23 @@ public sealed class CheckpointBaseFix : FixBase
         if (items.Count == 0)
         {
             ManifestRestorer.TryDelete(stageRoot);
-            return Nothing("None of the files could be rebuilt and proven.", notes);
+            return Nothing(Strings.Fixes.Checkpoint.NoneRebuilt, notes);
         }
 
-        var steps = new List<string> { "Make sure Windows isn't servicing" };
+        var steps = new List<string> { Strings.Fixes.Checkpoint.Steps.Idle };
         foreach (var item in items)
         {
             var extras = (item.HasR ? " + r\\" : "") + (item.HasF ? " + f\\" : "");
-            steps.Add($"{(item.Replace ? "Replace" : "Write")} {item.Keyform}\\{item.File}{extras} (sha256 {item.Sha256[..16]}...)");
+            steps.Add(Strings.Fixes.Checkpoint.Steps.Write(item.Replace, $"{item.Keyform}\\{item.File}", extras, item.Sha256[..16]));
         }
 
-        steps.Add("Keep any copy being replaced in the backup folder");
-        steps.Add("Give new folders and files the owner and permissions of the older copy CBS made");
+        steps.Add(Strings.Fixes.Checkpoint.Steps.Backup);
+        steps.Add(Strings.Fixes.Checkpoint.Steps.Permissions);
 
-        notes.Insert(0, $"{items.Count} of {targets.Count} files can be rebuilt.");
-        notes.Add("Retry the install that failed straight after, then run DISM ScanHealth. Once it succeeds, Windows uses these copies for later updates, so undo is only for when the install still fails.");
+        notes.Insert(0, Strings.Fixes.Checkpoint.CanRebuild(items.Count, targets.Count));
+        notes.Add(Strings.Fixes.Checkpoint.Retry);
         return Plan(
-            $"{Plural(items.Count, "checkpoint file")} rebuilt and proven, ready to write into WinSxS.",
+            Strings.Fixes.Checkpoint.Summary(items.Count),
             steps,
             notes,
             new State(items, stageRoot));
@@ -346,7 +346,7 @@ public sealed class CheckpointBaseFix : FixBase
         // Not cancelled once started: each item is written and journaled as a whole.
         foreach (var item in state.Items)
         {
-            progress.Report($"Writing {item.File}");
+            progress.Report(Strings.Fixes.Checkpoint.Progress.Writing(item.File));
             try
             {
                 if (await WriteAsync(context, item, entry, problems).ConfigureAwait(false))
@@ -357,7 +357,7 @@ public sealed class CheckpointBaseFix : FixBase
             }
             catch (Exception ex)
             {
-                problems.Add($"{item.File}: {ex.Message}");
+                problems.Add(Strings.Fixes.FileFailed(item.File, ex.Message));
             }
 
             context.Journal.Save(entry);
@@ -366,10 +366,10 @@ public sealed class CheckpointBaseFix : FixBase
         ManifestRestorer.TryDelete(state.StageRoot);
         if (problems.Count > 0)
         {
-            return Partly($"Wrote {done} of {state.Items.Count} files.", entry, problems);
+            return Partly(Strings.Fixes.Checkpoint.Partly(done, state.Items.Count), entry, problems);
         }
 
-        return Succeeded($"Wrote {Plural(done, "checkpoint file")}. Retry the install that failed now.", entry);
+        return Succeeded(Strings.Fixes.Checkpoint.Done(done), entry);
     }
 
     private static async Task<bool> WriteAsync(RepairContext context, Item item, JournalEntry entry, List<string> problems)
@@ -416,7 +416,7 @@ public sealed class CheckpointBaseFix : FixBase
             var backup = Path.Combine(backupDir, Path.GetFileName(rel));
             if (!File.Exists(backup))
             {
-                throw new IOException($"Couldn't keep a copy of {rel} before replacing it, so nothing was replaced.");
+                throw new IOException(Strings.Fixes.Checkpoint.CouldNotKeep(rel));
             }
 
             backups[rel] = backup;
@@ -447,7 +447,7 @@ public sealed class CheckpointBaseFix : FixBase
         var written = StoreFiles.TryReadAllBytes(Path.Combine(item.TargetDir, item.File));
         if (written is null || DeltaEngine.Sha256(written) != item.Sha256)
         {
-            problems.Add($"{item.File}: what is in WinSxS now doesn't match what was built.");
+            problems.Add(Strings.Fixes.Checkpoint.Mismatch(item.File));
             return false;
         }
 
@@ -472,7 +472,7 @@ public sealed class CheckpointBaseFix : FixBase
 
         if (aclFailures > 0)
         {
-            problems.Add($"{item.File}: written, but the owner and permissions of {aclFailures} item(s) couldn't be copied from {item.Template}.");
+            problems.Add(Strings.Fixes.Checkpoint.PermissionsFailed(item.File, aclFailures, item.Template));
         }
 
         return true;

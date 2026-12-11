@@ -108,10 +108,14 @@ hash for what CBS logged. A match that isn't unique is refused rather than guess
   deltas and DISM.
 - `Sources/`: where repairs find files (folders, zips, packages, images, the update cache, UUP dump).
 - `Native/`: the privilege, registry and file calls that work without changing permissions.
+- `Localization/`: `Strings.resx` with every text people see, the generated `Strings` class
+  that reads it, and `Localizer`, which picks the language.
 
 ## Adding a check
 
 1. Derive from `CheckBase` in `Checks/`, give it an `Id`, `Title`, `Description` and `Category`.
+   Its texts go in `Strings.resx` (see [Text and translations](#text-and-translations)); the id
+   and finding keys stay as they are, since they are how a finding is known across scans.
 2. In `RunAsync`, read what you need (use `Task.Run` around slow work), and return findings made
    with `Make(...)`. A finding with a `FixId` and `FixData` can be fixed.
 3. Register it in `RepairEngine.CreateDefault`.
@@ -126,6 +130,43 @@ hash for what CBS logged. A match that isn't unique is refused rather than guess
 3. In `ApplyAsync`, start a journal entry with `context.Journal.Begin`, add an `UndoAction` for
    each change right after making it, and save the entry.
 4. Register it in `RepairEngine.CreateDefault`. Set `IsTool` for tools that don't need a finding.
+
+## Text and translations
+
+Every text people see is in `src/NyxRepair.Core/Localization/Strings.resx`, shared by the app
+and the command line. Code never uses the keys directly: `tools/localization/generate_strings.py`
+turns the file into `Strings.g.cs`, so `Strings.Checks.Disk.Title` is checked by the compiler.
+
+To add or change a text, edit `Strings.resx` and run the script (Python 3, nothing to install):
+
+```powershell
+python tools/localization/generate_strings.py
+```
+
+Keys are dotted, like `Fixes.Holds.Summary`, and become nested classes. A text with no
+arguments is a property; one with arguments is a method, so a missing argument is a build error.
+The texts use [ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/),
+read by [MessageFormat.NET](https://github.com/jeffijoe/messageformat.net):
+
+- `{file}` is an argument, passed by name.
+- `{count, plural, one {# file} other {# files}}` picks the form for the number, by the rules
+  of the language. Arguments used in a plural are numbers in the generated method.
+- `{risk, select, Low {low risk} other {{risk} risk}}` picks a text by value. Yes and no
+  values arrive as `True` and `False`.
+- A quote starts quoted text only before `{`, `}` or, inside a plural, `#`, so "isn't" is fine
+  as it is. Write `'{'` for a brace and `''` for a quote that would start quoting.
+
+Views use `{loc:Tr Scan.Title}` for texts without arguments; a test checks those keys. Numbers
+and dates follow Windows' regional format. The log stays in English, and so does the summary
+that Collect logs writes, since both are for reading alongside each other. When a text is
+missing from a translation, or its pattern doesn't parse, the English one is used.
+
+To translate, copy `Strings.resx` to `Strings.<language>.resx` next to it (like
+`Strings.sv.resx` or `Strings.pt-BR.resx`), translate the values, and run the script, which adds
+the language to the picker. Leave out anything not translated yet. Weblate and Crowdin both read
+`.resx` files, and the comments on the entries say where a text appears or what an argument
+holds. `LocalizationTests` fails if a translation names an argument the English text doesn't
+have, or doesn't parse.
 
 ## Logging
 

@@ -30,7 +30,10 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var window = new MainWindow { DataContext = services.GetRequiredService<MainWindowViewModel>() };
+            // The view model first: making it makes the context, which switches to the saved
+            // language, so the window's text comes up in it from the start.
+            var viewModel = services.GetRequiredService<MainWindowViewModel>();
+            var window = new MainWindow { DataContext = viewModel };
             services.GetRequiredService<StorageService>().Attach(window);
             desktop.MainWindow = window;
             desktop.Exit += (_, e) =>
@@ -48,7 +51,7 @@ public partial class App : Application
             {
                 // Said as soon as the window is up; every check and fix refuses anyway, and
                 // without this the user would only see a page of skipped checks.
-                window.Opened += (_, _) => _ = services.GetRequiredService<IDialogService>().ShowAsync("Wrong build for this PC", bitness);
+                window.Opened += (_, _) => _ = services.GetRequiredService<IDialogService>().ShowAsync(Strings.App.WrongBuild, bitness);
             }
         }
 
@@ -84,8 +87,8 @@ public partial class App : Application
         try
         {
             _services?.GetService<IDialogService>()?.ShowAsync(
-                "Something went wrong",
-                "NyxRepair ran into an error it didn't expect and carried on. The details are in the log, and anything a fix changed is listed on the History page.",
+                Strings.App.Unexpected,
+                Strings.App.UnexpectedText,
                 $"{e.Exception.Message}{Environment.NewLine}{file}");
         }
         catch (Exception)

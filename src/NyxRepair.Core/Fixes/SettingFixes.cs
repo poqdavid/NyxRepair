@@ -26,9 +26,9 @@ public sealed class ClearReofferFix : FixBase
 {
     public override string Id => FixIds.ClearReoffer;
 
-    public override string Title => "Clear the reinstall flag";
+    public override string Title => Strings.Fixes.Flags.Title;
 
-    public override string Description => "Sets LCUReoffer or DeepReoffer back to 0, so Windows Update stops offering the current cumulative update again. Undo puts the old value back.";
+    public override string Description => Strings.Fixes.Flags.Description;
 
     public override FixRisk Risk => FixRisk.Medium;
 
@@ -41,13 +41,13 @@ public sealed class ClearReofferFix : FixBase
             .ToList();
         if (names.Count == 0)
         {
-            return Task.FromResult(Nothing("The flags are already clear."));
+            return Task.FromResult(Nothing(Strings.Fixes.Flags.AlreadyClear));
         }
 
         return Task.FromResult(Plan(
-            $"{string.Join(" and ", names)} will be set to 0.",
-            names.Select(n => $@"Set HKLM\{CbsRegistry.RootKey}\{n} to 0 (written with the restore privilege, because only TrustedInstaller may write there)"),
-            ["Parts added since the last cumulative update stay on their base version until the next one installs."],
+            Strings.Fixes.Flags.Summary(Localizer.JoinAnd(names)),
+            names.Select(n => Strings.Fixes.Flags.Steps.Set(CbsRegistry.RootKey, n)),
+            [Strings.Fixes.Flags.Warning],
             names));
     }
 
@@ -62,8 +62,8 @@ public sealed class ClearReofferFix : FixBase
 
         var stillSet = names.Where(n => context.Cbs.GetFlag(n) is { } v && v != 0).ToList();
         return Task.FromResult(stillSet.Count == 0
-            ? Succeeded($"Cleared {string.Join(" and ", names)}.", entry)
-            : Partly("Some flags didn't read back as 0.", entry, stillSet));
+            ? Succeeded(Strings.Fixes.Flags.Done(Localizer.JoinAnd(names)), entry)
+            : Partly(Strings.Fixes.Flags.NotCleared, entry, stillSet));
     }
 }
 
@@ -71,9 +71,9 @@ public sealed class SetReofferTool : FixBase
 {
     public override string Id => FixIds.SetReoffer;
 
-    public override string Title => "Reinstall the current cumulative update";
+    public override string Title => Strings.Fixes.Reoffer.Title;
 
-    public override string Description => "Sets LCUReoffer, the flag CBS sets itself after a feature or language is added, so the next install of the current cumulative update is a reinstall. Use it when added parts stayed on their base version and Windows Update says everything is up to date.";
+    public override string Description => Strings.Fixes.Reoffer.Description;
 
     public override FixRisk Risk => FixRisk.Medium;
 
@@ -83,13 +83,13 @@ public sealed class SetReofferTool : FixBase
     {
         if (context.Cbs.GetFlag("LCUReoffer") == 1)
         {
-            return Task.FromResult(Nothing("LCUReoffer is already set."));
+            return Task.FromResult(Nothing(Strings.Fixes.Reoffer.AlreadySet));
         }
 
         return Task.FromResult(Plan(
-            "LCUReoffer will be set to 1. Windows Update (or DISM given the update's .msu) then plans the checkpoint and the current update again instead of skipping them as installed.",
-            [$@"Set HKLM\{CbsRegistry.RootKey}\LCUReoffer to 1", "Check for updates in Settings afterwards"],
-            ["CBS clears the flag itself after the reinstall. If the reinstall fails, scan again: the failure is usually one the other checks find."],
+            Strings.Fixes.Reoffer.Summary,
+            [Strings.Fixes.Reoffer.Steps.Set(CbsRegistry.RootKey), Strings.Fixes.Reoffer.Steps.Check],
+            [Strings.Fixes.Reoffer.Warning],
             new object()));
     }
 
@@ -98,8 +98,8 @@ public sealed class SetReofferTool : FixBase
         var entry = context.Journal.Begin(Id, Title);
         RegistryChange.SetDword(context, entry, CbsRegistry.RootKey, "LCUReoffer", 1);
         return Task.FromResult(context.Cbs.GetFlag("LCUReoffer") == 1
-            ? Succeeded("LCUReoffer is set. Check for updates in Settings now.", entry)
-            : Partly("LCUReoffer didn't read back as 1.", entry, []));
+            ? Succeeded(Strings.Fixes.Reoffer.Done, entry)
+            : Partly(Strings.Fixes.Reoffer.NotSet, entry, []));
     }
 }
 
@@ -107,9 +107,9 @@ public sealed class ServiceStartFix : FixBase
 {
     public override string Id => FixIds.ServiceStart;
 
-    public override string Title => "Re-enable update services";
+    public override string Title => Strings.Fixes.Services.Title;
 
-    public override string Description => "Sets disabled update services back to their Windows default start type. Undo disables them again.";
+    public override string Description => Strings.Fixes.Services.Description;
 
     public override FixRisk Risk => FixRisk.Low;
 
@@ -121,13 +121,13 @@ public sealed class ServiceStartFix : FixBase
             .ToList();
         if (services.Count == 0)
         {
-            return Task.FromResult(Nothing("None of these services is disabled any more."));
+            return Task.FromResult(Nothing(Strings.Fixes.Services.NoneDisabled));
         }
 
         return Task.FromResult(Plan(
-            $"{Plural(services.Count, "service")} will be set back to the Windows default.",
-            services.Select(s => $"{s.DisplayName} ({s.Name}): Disabled to {ServiceDefault.StartName(s.DefaultStart)}{(s.DelayedAuto ? " (delayed start)" : "")}"),
-            ["If a tweak tool or a policy disabled them, it may do so again."],
+            Strings.Fixes.Services.Summary(services.Count),
+            services.Select(s => Strings.Fixes.Services.Steps.Set(s.DisplayName, s.Name, ServiceDefault.StartText(4), ServiceDefault.StartText(s.DefaultStart, s.DelayedAuto))),
+            [Strings.Fixes.Services.Warning],
             services));
     }
 
@@ -138,7 +138,7 @@ public sealed class ServiceStartFix : FixBase
         var problems = new List<string>();
         foreach (var service in services)
         {
-            progress.Report($"Setting {service.Name} to {service.ScStartMode}");
+            progress.Report(Strings.Fixes.Services.Progress.Setting(service.Name, service.ScStartMode));
             var result = await context.Processes.RunAsync(context.Paths.SystemTool("sc.exe"), ["config", service.Name, "start=", service.ScStartMode], null, CancellationToken.None).ConfigureAwait(false);
             if (result.Succeeded)
             {
@@ -158,7 +158,7 @@ public sealed class ServiceStartFix : FixBase
                         RegistryChange.SetDword(context, entry, key, "DelayedAutostart", 1);
                     }
 
-                    entry.Notes.Add($"{service.Name}: sc.exe refused ({result.Tail(1)}), so the registry was changed instead. It takes effect after a restart.");
+                    entry.Notes.Add(Strings.Fixes.Services.ScRefused(service.Name, result.Tail(1)));
                 }
                 catch (Exception ex)
                 {
@@ -172,8 +172,8 @@ public sealed class ServiceStartFix : FixBase
 
         context.Journal.Save(entry);
         return problems.Count == 0
-            ? Succeeded($"Re-enabled {Plural(services.Count, "service")}.", entry)
-            : Partly($"Re-enabled {services.Count - problems.Count} of {services.Count} services.", entry, problems);
+            ? Succeeded(Strings.Fixes.Services.Done(services.Count), entry)
+            : Partly(Strings.Fixes.Services.Partly(services.Count - problems.Count, services.Count), entry, problems);
     }
 
     internal static int CurrentStart(string name)
@@ -195,9 +195,9 @@ public sealed class RemoveLanguageExperiencePackFix : FixBase
 {
     public override string Id => FixIds.RemoveLanguageExperiencePack;
 
-    public override string Title => "Remove half installed language experience packs";
+    public override string Title => Strings.Fixes.LanguagePacks.Title;
 
-    public override string Description => "Removes the Store part of a display language whose language pack isn't installed, for all users, so Windows Update stops trying to finish that language with every update.";
+    public override string Description => Strings.Fixes.LanguagePacks.Description;
 
     public override FixRisk Risk => FixRisk.Medium;
 
@@ -206,15 +206,15 @@ public sealed class RemoveLanguageExperiencePackFix : FixBase
         var removals = findings.Items<LanguagePackRemoval>().DistinctBy(r => r.PackageFullName, StringComparer.OrdinalIgnoreCase).ToList();
         if (removals.Count == 0)
         {
-            return Task.FromResult(Nothing("There is nothing to remove."));
+            return Task.FromResult(Nothing(Strings.Fixes.NothingToRemove));
         }
 
         return Task.FromResult(Plan(
-            $"{Plural(removals.Count, "language experience pack")} will be removed for all users.",
-            removals.Select(r => $"Remove {r.PackageFullName} ({r.Culture})"),
+            Strings.Fixes.LanguagePacks.Summary(removals.Count),
+            removals.Select(r => Strings.Fixes.LanguagePacks.Steps.Remove(r.PackageFullName, r.Culture)),
             [
-                "There is no undo here. To have the language, add it again from Settings > Time & language > Language & region, which installs both parts.",
-                "A user who has it as display language goes back to the default language.",
+                Strings.Fixes.LanguagePacks.NoUndo,
+                Strings.Fixes.LanguagePacks.DisplayLanguage,
             ],
             removals));
     }
@@ -226,11 +226,11 @@ public sealed class RemoveLanguageExperiencePackFix : FixBase
         var problems = new List<string>();
         foreach (var removal in removals)
         {
-            progress.Report($"Removing {removal.PackageFullName}");
+            progress.Report(Strings.Fixes.LanguagePacks.Progress.Removing(removal.PackageFullName));
             var result = await PowerShellRunner.RunAsync(context, $"Remove-AppxPackage -AllUsers -Package {PowerShellRunner.Quote(removal.PackageFullName)}", CancellationToken.None).ConfigureAwait(false);
             if (result.Succeeded)
             {
-                entry.Notes.Add($"Removed {removal.PackageFullName}.");
+                entry.Notes.Add(Strings.Fixes.LanguagePacks.Removed(removal.PackageFullName));
                 context.Log.Success("Removed {Package}", removal.PackageFullName);
             }
             else
@@ -241,8 +241,8 @@ public sealed class RemoveLanguageExperiencePackFix : FixBase
 
         context.Journal.Save(entry);
         return problems.Count == 0
-            ? Succeeded($"Removed {Plural(removals.Count, "language experience pack")}.", entry)
-            : Partly($"Removed {removals.Count - problems.Count} of {removals.Count}.", entry, problems);
+            ? Succeeded(Strings.Fixes.LanguagePacks.Done(removals.Count), entry)
+            : Partly(Strings.Fixes.PartlyRemoved(removals.Count - problems.Count, removals.Count), entry, problems);
     }
 }
 
@@ -252,9 +252,9 @@ public sealed class ResetUpdateCacheTool : FixBase
 
     public override string Id => FixIds.ResetUpdateCache;
 
-    public override string Title => "Reset the Windows Update cache";
+    public override string Title => Strings.Fixes.Cache.Title;
 
-    public override string Description => "Stops the update services, renames SoftwareDistribution and catroot2 so Windows builds them fresh, and starts the services again. Helps with damaged downloads and updates stuck at the same percentage.";
+    public override string Description => Strings.Fixes.Cache.Description;
 
     public override FixRisk Risk => FixRisk.Medium;
 
@@ -267,7 +267,7 @@ public sealed class ResetUpdateCacheTool : FixBase
         {
             if (required is not null || context.Cbs.HasSubKey("RebootPending"))
             {
-                return Task.FromResult(Nothing("An update is waiting for a restart. Restart first, or the reset would lose it."));
+                return Task.FromResult(Nothing(Strings.Fixes.Cache.RestartFirst));
             }
         }
 
@@ -275,17 +275,17 @@ public sealed class ResetUpdateCacheTool : FixBase
         var distribution = Path.Combine(context.Paths.Windows, "SoftwareDistribution");
         var catroot = Path.Combine(context.Paths.System32, "catroot2");
         return Task.FromResult(Plan(
-            "The update services are stopped, the two cache folders renamed, and the services started again.",
+            Strings.Fixes.Cache.Summary,
             [
-                $"Stop {string.Join(", ", Services)}",
-                $"Rename {distribution} to SoftwareDistribution.bak-{stamp}",
-                $"Rename {catroot} to catroot2.bak-{stamp}",
-                "Start the services again",
+                Strings.Fixes.Cache.Steps.Stop(string.Join(", ", Services)),
+                Strings.Fixes.Cache.Steps.RenameDistribution(distribution, stamp),
+                Strings.Fixes.Cache.Steps.RenameCatroot(catroot, stamp),
+                Strings.Fixes.Cache.Steps.Start,
             ],
             [
-                "The download cache is also a source for repairs here. Reset after repairs, not before.",
-                "The update history list in Settings starts over; installed updates are unaffected.",
-                "Delete the .bak folders once updates work again.",
+                Strings.Fixes.Cache.SourceNote,
+                Strings.Fixes.Cache.HistoryNote,
+                Strings.Fixes.Cache.DeleteNote,
             ],
             stamp));
     }
@@ -318,12 +318,12 @@ public sealed class ResetUpdateCacheTool : FixBase
                     Exception? last = null;
                     for (var attempt = 0; attempt < 4; attempt++)
                     {
-                        progress.Report("Stopping the update services");
+                        progress.Report(Strings.Fixes.Cache.Progress.Stopping);
                         StopServices(context);
                         try
                         {
                             Directory.Move(folder, renamed);
-                            entry.Notes.Add($"Renamed {folder} to {renamed}. Delete it once updates work again.");
+                            entry.Notes.Add(Strings.Fixes.Cache.Renamed(folder, renamed));
                             last = null;
                             break;
                         }
@@ -341,11 +341,11 @@ public sealed class ResetUpdateCacheTool : FixBase
 
                     if (last is not null)
                     {
-                        problems.Add($"Couldn't rename {folder}: {last.Message}");
+                        problems.Add(Strings.Fixes.Cache.RenameFailed(folder, last.Message));
                     }
                 }
 
-                progress.Report("Starting the update services");
+                progress.Report(Strings.Fixes.Cache.Progress.Starting);
                 foreach (var name in Services)
                 {
                     try
@@ -367,8 +367,8 @@ public sealed class ResetUpdateCacheTool : FixBase
 
         context.Journal.Save(entry);
         return problems.Count == 0
-            ? Succeeded("The Windows Update cache was reset. Check for updates in Settings.", entry, entry.Notes)
-            : Partly("The cache was only partly reset.", entry, problems);
+            ? Succeeded(Strings.Fixes.Cache.Done, entry, entry.Notes)
+            : Partly(Strings.Fixes.Cache.Partly, entry, problems);
     }
 
     private static void StopServices(RepairContext context)

@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:NyxRepair.App.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:NyxRepair.App.ViewModels"
              x:Class="NyxRepair.App.Views.OverviewView"
@@ -7,13 +8,13 @@
     <StackPanel Spacing="22" Margin="0,0,7,12">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Spacing="4">
-          <TextBlock Text="Overview" Classes="h1" />
-          <TextBlock Text="The servicing state of this PC at a glance." Classes="secondary" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Tr Overview.Title}" Classes="h1" />
+          <TextBlock Text="{loc:Tr Overview.Intro}" Classes="secondary" TextWrapping="Wrap" />
         </StackPanel>
         <Button Grid.Column="1" VerticalAlignment="Bottom" Command="{Binding RefreshCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <TextBlock Classes="icon small" Text="&#xE72C;" />
-            <TextBlock Text="Refresh" />
+            <TextBlock Text="{loc:Tr Common.Refresh}" />
           </StackPanel>
         </Button>
       </Grid>
@@ -32,7 +33,7 @@
           <Button Grid.Column="2" Classes="hero" VerticalAlignment="Center" Command="{Binding ScanNowCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <TextBlock Classes="icon small" Text="&#xE721;" />
-              <TextBlock Text="Scan now" />
+              <TextBlock Text="{loc:Tr Overview.ScanNow}" />
             </StackPanel>
           </Button>
         </Grid>
@@ -41,25 +42,25 @@
       <UniformGrid Columns="4" IsVisible="{Binding Scan.HasScanned}">
         <Border Classes="card" Margin="0,0,10,0">
           <StackPanel Spacing="2">
-            <TextBlock Text="Errors" Classes="caption" />
+            <TextBlock Text="{loc:Tr Overview.Errors}" Classes="caption" />
             <TextBlock Text="{Binding Scan.ErrorCount}" FontSize="26" FontWeight="SemiBold" Foreground="#EF4444" />
           </StackPanel>
         </Border>
         <Border Classes="card" Margin="5,0,5,0">
           <StackPanel Spacing="2">
-            <TextBlock Text="Warnings" Classes="caption" />
+            <TextBlock Text="{loc:Tr Overview.Warnings}" Classes="caption" />
             <TextBlock Text="{Binding Scan.WarningCount}" FontSize="26" FontWeight="SemiBold" Foreground="#F59E0B" />
           </StackPanel>
         </Border>
         <Border Classes="card" Margin="5,0,5,0">
           <StackPanel Spacing="2">
-            <TextBlock Text="Notes" Classes="caption" />
+            <TextBlock Text="{loc:Tr Overview.Notes}" Classes="caption" />
             <TextBlock Text="{Binding Scan.NoteCount}" FontSize="26" FontWeight="SemiBold" Foreground="#4C9AFF" />
           </StackPanel>
         </Border>
         <Border Classes="card" Margin="10,0,0,0">
           <StackPanel Spacing="2">
-            <TextBlock Text="Can be fixed here" Classes="caption" />
+            <TextBlock Text="{loc:Tr Overview.Fixable}" Classes="caption" />
             <TextBlock Text="{Binding Scan.FixableCount}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
           </StackPanel>
         </Border>
@@ -67,7 +68,7 @@
 
       <StackPanel Spacing="12">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="This PC" Classes="h3" />
+          <TextBlock Text="{loc:Tr Overview.ThisPc}" Classes="h3" />
           <TextBlock Grid.Column="1" Text="{Binding Updated}" Classes="caption" VerticalAlignment="Center" />
         </Grid>
         <ItemsControl ItemsSource="{Binding Tiles}">
@@ -95,7 +96,7 @@
       </StackPanel>
 
       <StackPanel Spacing="12">
-        <TextBlock Text="Servicing state" Classes="h3" />
+        <TextBlock Text="{loc:Tr Overview.ServicingState}" Classes="h3" />
         <Border Classes="card" Padding="4,4">
           <ItemsControl ItemsSource="{Binding Details}">
             <ItemsControl.ItemTemplate>

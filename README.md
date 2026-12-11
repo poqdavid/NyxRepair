@@ -47,6 +47,7 @@ do first, keeps a backup, and records what it changed so it can be undone.
 - 📋 **Plan before change.** Every fix shows what it will write and where, and refuses to do half a job.
 - ↩️ **Backups and undo.** Every change is journaled as it happens and can be rolled back.
 - 🖥️ **App and command line.** A desktop app (Avalonia, .NET 10) and `nyxrepair-cli` for scripts and remote sessions.
+- 🌐 **Ready for translation.** All the text is in one `.resx` file; see [Text and translations](docs/how-it-works.md#text-and-translations).
 - 🧩 **x64, ARM64 and x86** builds, self-contained or framework-dependent.
 
 ## 📥 Download
@@ -188,7 +189,10 @@ nyxrepair-cli collect-logs
 plan and asking first unless you add `--yes`. `fix all` leaves out optional fixes, the ones that
 remove something that may still be wanted like language features nobody seems to use, unless
 you add `--include-optional`. The app's Select all fixable leaves them unticked the same way.
-Add `--verbose` to any command to see the log as it is written.
+Add `--verbose` to any command to see the log as it is written, and `--lang sv` (any language
+there is a translation for) to show the text in another language than the one picked in the
+app. The app's language picker is at the bottom of the sidebar; the choice is kept in
+`settings.json`, and the log stays in English either way.
 
 > [!NOTE]
 > Run it from an elevated prompt. The app asks for elevation itself.
@@ -210,16 +214,18 @@ The projects build on any OS (`EnableWindowsTargeting`), but the tool only runs 
 | 🧠 `src/NyxRepair.Core` | Checks, fixes, the engine, and everything that reads and writes the store |
 | 🖼️ `src/NyxRepair.App` | The Avalonia app (MVVM with CommunityToolkit.Mvvm) |
 | ⌨️ `src/NyxRepair.Cli` | `nyxrepair-cli` |
-| 🧪 `tests/NyxRepair.Core.Tests` | Parser and naming tests, on synthetic log lines |
+| 🧪 `tests/NyxRepair.Core.Tests` | Parser and naming tests on synthetic log lines, and checks on the texts |
 | 🎨 `tools/icon` | Draws the icon and writes the `.ico` and logos (`pip install cairocffi pillow`) |
+| 🌐 `tools/localization` | Writes `Strings.g.cs` from `Strings.resx` after a text changes |
 
 📖 [docs/how-it-works.md](docs/how-it-works.md) explains the servicing internals the checks and
 fixes are built on, and how to add a check or a fix.
 
 Built with [Avalonia](https://avaloniaui.net),
 [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet),
-[Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime) and
-[Serilog](https://serilog.net).
+[Microsoft.Extensions.DependencyInjection](https://github.com/dotnet/runtime),
+[Serilog](https://serilog.net) and
+[MessageFormat.NET](https://github.com/jeffijoe/messageformat.net).
 
 ## 📜 License
 

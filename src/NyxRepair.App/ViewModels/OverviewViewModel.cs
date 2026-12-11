@@ -8,15 +8,16 @@ public sealed record OverviewRow(string Label, string Value, string Glyph, IBrus
 
 public sealed partial class OverviewViewModel : PageViewModel
 {
-    // The facts people look for first get a tile; the rest go in the list below them.
+    // The facts people look for first get a tile; the rest go in the list below them. Keyed
+    // by the facts' ids, which don't change with the language.
     private static readonly Dictionary<string, string> TileGlyphs = new(StringComparer.Ordinal)
     {
-        ["Windows"] = "\uE770",
-        ["Installed cumulative update"] = "\uE895",
-        ["Checkpoint (staged baseline)"] = "\uE7B8",
-        ["Servicing stack"] = "\uE90F",
-        ["System drive free space"] = "\uEDA2",
-        ["Architecture"] = "\uE950",
+        ["windows"] = "\uE770",
+        ["lcu"] = "\uE895",
+        ["checkpoint"] = "\uE7B8",
+        ["ssu"] = "\uE90F",
+        ["disk"] = "\uEDA2",
+        ["arch"] = "\uE950",
     };
 
     private readonly RepairContext _context;
@@ -36,7 +37,7 @@ public sealed partial class OverviewViewModel : PageViewModel
         scan.PropertyChanged += OnScanChanged;
     }
 
-    public override string Title => "Overview";
+    public override string Title => Strings.Overview.Title;
 
     public override string Glyph => "\uE80F";
 
@@ -51,16 +52,27 @@ public sealed partial class OverviewViewModel : PageViewModel
         : Scan.ErrorCount > 0 || Scan.WarningCount > 0 ? Palette.GlyphWarning : Palette.GlyphCheck;
 
     public string HeroTitle => !Scan.HasScanned
-        ? "Ready to check this PC"
+        ? Strings.Overview.Hero.Ready
         : Scan.ErrorCount > 0
-            ? $"{Scan.ErrorCount} problem{(Scan.ErrorCount == 1 ? "" : "s")} found"
+            ? Strings.Overview.Hero.Problems(Scan.ErrorCount)
             : Scan.WarningCount > 0
-                ? $"{Scan.WarningCount} thing{(Scan.WarningCount == 1 ? "" : "s")} worth a look"
-                : "No problems found";
+                ? Strings.Overview.Hero.WorthALook(Scan.WarningCount)
+                : Strings.Overview.Hero.AllClear;
 
     public string HeroText => !Scan.HasScanned
-        ? "A scan reads the CBS logs and the component store and tells you what it finds. It changes nothing."
+        ? Strings.Overview.Hero.Text
         : Scan.Summary;
+
+    public override void OnLanguageChanged()
+    {
+        base.OnLanguageChanged();
+
+        // The facts' labels and values come from Core in the language at the time.
+        if (_loaded)
+        {
+            RefreshCommand.Execute(null);
+        }
+    }
 
     public override void OnShown()
     {
@@ -84,18 +96,18 @@ public sealed partial class OverviewViewModel : PageViewModel
                 var row = new OverviewRow(
                     item.Label,
                     item.Value,
-                    TileGlyphs.TryGetValue(item.Label, out var glyph) ? glyph : Palette.GlyphInfo,
+                    TileGlyphs.TryGetValue(item.Id, out var glyph) ? glyph : Palette.GlyphInfo,
                     Palette.For(item.Flag),
                     item.Flag is not null);
-                (TileGlyphs.ContainsKey(item.Label) ? Tiles : Details).Add(row);
+                (TileGlyphs.ContainsKey(item.Id) ? Tiles : Details).Add(row);
             }
 
-            Updated = $"Read at {DateTime.Now:HH:mm:ss}";
+            Updated = Strings.Overview.ReadAt((DateTime.Now).ToString("HH:mm:ss", CultureInfo.CurrentCulture));
         }
         catch (Exception ex)
         {
             _context.Log.Error(ex, "Reading the overview failed");
-            Updated = $"Couldn't read everything: {ex.Message}";
+            Updated = Strings.Overview.ReadFailed(ex.Message);
         }
     }
 

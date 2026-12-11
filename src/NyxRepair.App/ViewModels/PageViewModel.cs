@@ -11,4 +11,10 @@ public abstract class PageViewModel : ObservableObject
     public virtual void OnShown()
     {
     }
+
+    /// <summary>
+    /// Called on the UI thread after the language changes. By default every binding to the
+    /// page reads its text again; pages that build text from data redo that too.
+    /// </summary>
+    public virtual void OnLanguageChanged() => OnPropertyChanged(string.Empty);
 }

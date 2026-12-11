@@ -16,7 +16,19 @@ public sealed partial class ActivityService : ObservableObject
     private bool _canCancel;
 
     [ObservableProperty]
-    private string _statusText = "Ready";
+    private string _statusText = Strings.Common.Ready;
+
+    // Whether the status is the idle text, which a change of language redoes. The last
+    // operation's own message is left as it was written.
+    private bool _showsReady = true;
+
+    public void OnLanguageChanged()
+    {
+        if (_showsReady)
+        {
+            StatusText = Strings.Common.Ready;
+        }
+    }
 
     /// <summary>Starts an operation, or returns null when one is running. Call on the UI thread.</summary>
     public Operation? TryBegin(string text, bool cancellable = true)
@@ -30,6 +42,7 @@ public sealed partial class ActivityService : ObservableObject
         IsBusy = true;
         CanCancel = cancellable;
         StatusText = text;
+        _showsReady = false;
         return new Operation(this, _cancellation.Token);
     }
 
@@ -43,7 +56,7 @@ public sealed partial class ActivityService : ObservableObject
 
         _cancellation.Cancel();
         CanCancel = false;
-        StatusText = "Cancelling, finishing the current step...";
+        StatusText = Strings.Common.Cancelling;
     }
 
     private void End(string? text)
@@ -52,7 +65,8 @@ public sealed partial class ActivityService : ObservableObject
         CanCancel = false;
         _cancellation?.Dispose();
         _cancellation = null;
-        StatusText = text ?? "Ready";
+        StatusText = text ?? Strings.Common.Ready;
+        _showsReady = text is null;
     }
 
     public sealed class Operation : IDisposable

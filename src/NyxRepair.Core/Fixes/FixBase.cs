@@ -48,7 +48,5 @@ public abstract class FixBase : IFix
 
     protected T StateOf<T>(FixPlan plan)
         where T : class =>
-        plan.State as T ?? throw new InvalidOperationException($"The plan doesn't belong to {Title}.");
-
-    protected static string Plural(int count, string word) => count == 1 ? $"1 {word}" : $"{count} {word}s";
+        plan.State as T ?? throw new InvalidOperationException(Strings.Fixes.WrongPlan(Title));
 }

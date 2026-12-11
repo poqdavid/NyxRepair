@@ -72,15 +72,16 @@ public static class RepairHost
     /// </summary>
     public static string? BitnessProblem =>
         Environment.Is64BitOperatingSystem && !Environment.Is64BitProcess
-            ? "This is the 32-bit build of NyxRepair and this Windows is 64-bit. Windows shows 32-bit programs a separate System32 folder and registry, so checks would read the wrong things and fixes would write to the wrong places. Use the 64-bit (x64) build on this PC."
+            ? Strings.App.WrongBitness
             : null;
 
     /// <summary>
     /// Builds the shared context and its logger. <paramref name="host"/> names the front end in
-    /// the log ("app" or "cli"), <paramref name="logging"/> adds its own sinks, and a
-    /// <paramref name="dataRoot"/> keeps data somewhere other than ProgramData.
+    /// the log ("app" or "cli"), <paramref name="logging"/> adds its own sinks, a
+    /// <paramref name="dataRoot"/> keeps data somewhere other than ProgramData, and a
+    /// <paramref name="language"/> overrides the one saved in the settings.
     /// </summary>
-    public static RepairContext CreateContext(string host, Action<LoggerConfiguration>? logging = null, string? dataRoot = null)
+    public static RepairContext CreateContext(string host, Action<LoggerConfiguration>? logging = null, string? dataRoot = null, string? language = null)
     {
         var paths = new RepairPaths(dataRoot);
         try
@@ -106,6 +107,12 @@ public static class RepairHost
             Privileges.IsElevated(),
             paths.Root);
         var settings = new SettingsStore(paths, logger);
+        var chosen = language ?? settings.Current.Language;
+        if (!Localizer.Use(chosen))
+        {
+            logger.Warning("{Language} isn't a language .NET knows; using {Fallback}", chosen, Localizer.Language.Name);
+        }
+
         return new RepairContext(paths, logger, settings);
     }
 

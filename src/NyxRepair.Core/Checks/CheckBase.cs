@@ -54,7 +54,7 @@ public abstract class CheckBase : ICheck
 
         if (count > limit)
         {
-            yield return $"... and {count - limit} more";
+            yield return Strings.Checks.MoreLines(count - limit);
         }
     }
 
@@ -63,7 +63,7 @@ public abstract class CheckBase : ICheck
     {
         if (!Privileges.IsElevated())
         {
-            throw new CheckSkippedException("Needs administrator rights.");
+            throw new CheckSkippedException(Strings.Checks.Skipped.NeedsAdmin);
         }
     }
 
@@ -72,7 +72,7 @@ public abstract class CheckBase : ICheck
         // Mid-transaction the records and the files are legitimately out of step for a moment.
         if (context.Activity.IsTiWorkerRunning())
         {
-            throw new CheckSkippedException("Windows is servicing right now (TiWorker is running). Run the scan again when it has finished.");
+            throw new CheckSkippedException(Strings.Checks.Skipped.Servicing);
         }
     }
 
@@ -81,7 +81,7 @@ public abstract class CheckBase : ICheck
         var files = await context.CbsLogs.ResolveAsync(context.Settings.Current.PersistedLogsToRead, cancellationToken).ConfigureAwait(false);
         if (files.Count == 0)
         {
-            throw new CheckSkippedException($"No CBS logs in {context.Paths.CbsLogDirectory}.");
+            throw new CheckSkippedException(Strings.Checks.Skipped.NoCbsLogs(context.Paths.CbsLogDirectory));
         }
 
         return files;

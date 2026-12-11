@@ -20,7 +20,7 @@ public static partial class Dism
                     if (percent.Groups[1].Value != lastPercent)
                     {
                         lastPercent = percent.Groups[1].Value;
-                        progress?.Report($"DISM {lastPercent}%");
+                        progress?.Report(Strings.Servicing.DismProgress(lastPercent));
                     }
 
                     return;

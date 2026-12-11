@@ -4,9 +4,9 @@ public sealed class ReofferFlagsCheck : CheckBase
 {
     public override string Id => "cbs.reoffer";
 
-    public override string Title => "Cumulative update reinstall flags";
+    public override string Title => Strings.Checks.Reoffer.Title;
 
-    public override string Description => "CBS sets LCUReoffer after a feature or language is added, so the next install of the current cumulative update brings it up to date. A reinstall that keeps failing leaves the flag set and the update offered again and again.";
+    public override string Description => Strings.Checks.Reoffer.Description;
 
     public override CheckCategory Category => CheckCategory.ComponentStore;
 
@@ -24,8 +24,8 @@ public sealed class ReofferFlagsCheck : CheckBase
             findings.Add(Make(
                 name,
                 Severity.Info,
-                $"{name} is set: Windows will reinstall the current cumulative update",
-                "That is normal right after adding a feature or language. If the reinstall keeps failing, fix what the other checks find first; clearing the flag stops the reinstall but leaves the added parts on their base version until the next update.",
+                Strings.Checks.Reoffer.Set.Title(name),
+                Strings.Checks.Reoffer.Set.Summary,
                 [$@"HKLM\{CbsRegistry.RootKey}\{name} = {value}"],
                 FixIds.ClearReoffer,
                 new ReofferFlag(name)));
@@ -48,9 +48,9 @@ public sealed class PackageStatesCheck : CheckBase
 
     public override string Id => "cbs.packages";
 
-    public override string Title => "Packages left half done";
+    public override string Title => Strings.Checks.Packages.Title;
 
-    public override string Description => "Lists servicing packages stuck between states (install or uninstall pending, partially installed) and packages whose last operation failed. Packages of Features on Demand and optional features stuck part way are left to Half installed Windows parts, which names them and can fix them.";
+    public override string Description => Strings.Checks.Packages.Description;
 
     public override CheckCategory Category => CheckCategory.ComponentStore;
 
@@ -69,10 +69,10 @@ public sealed class PackageStatesCheck : CheckBase
             findings.Add(Make(
                 name,
                 pending && restartPending ? Severity.Info : Severity.Warning,
-                $"{group.Count()} package{(group.Count() == 1 ? " is" : "s are")} {name.ToLowerInvariant()}",
+                Strings.Checks.Packages.Unfinished.Title(group.Count(), PackageStates.Text(group.Key)),
                 pending && restartPending
-                    ? "A restart is pending and should finish these. Restart, then scan again."
-                    : "These should have finished. A restart usually settles pending ones; partially installed ones are often what the next update trips over.",
+                    ? Strings.Checks.Packages.Unfinished.RestartPending
+                    : Strings.Checks.Packages.Unfinished.Stuck,
                 Limit(group.Select(p => p.Name).OrderBy(n => n, StringComparer.OrdinalIgnoreCase))));
         }
 
@@ -85,8 +85,8 @@ public sealed class PackageStatesCheck : CheckBase
             findings.Add(Make(
                 "last-error",
                 Severity.Info,
-                $"{failed.Count} package{(failed.Count == 1 ? "" : "s")} recorded a failed last operation",
-                "CBS keeps the error of the last thing it tried on each package. Many are old and later retries worked, so these are clues rather than faults.",
+                Strings.Checks.Packages.Failed.Title(failed.Count),
+                Strings.Checks.Packages.Failed.Summary,
                 Limit(failed.Select(p => $"{p.Name}  [{p.StateName}]  {ErrorCatalog.Describe(p.LastError!.Value)}"))));
         }
 
@@ -127,9 +127,9 @@ public sealed partial class FailedTransactionCheck : CheckBase
 {
     public override string Id => "cbs.failed-transaction";
 
-    public override string Title => "Last component store transaction";
+    public override string Title => Strings.Checks.Transaction.Title;
 
-    public override string Description => "Reads the last list of operations CBS handed to CSI from the CBS logs. If that commit failed, every operation is compared with the component store's records to find hold records that are missing (the 0x800736b3 kind of failure).";
+    public override string Description => Strings.Checks.Transaction.Description;
 
     public override CheckCategory Category => CheckCategory.ServicingLogs;
 
@@ -142,7 +142,7 @@ public sealed partial class FailedTransactionCheck : CheckBase
         CsiTransaction? transaction = null;
         foreach (var log in logs)
         {
-            progress.Report($"Reading {Path.GetFileName(log)}");
+            progress.Report(Strings.Common.Reading(Path.GetFileName(log)));
             transaction = await Task.Run(() => CsiTransactionParser.ReadLast(CbsLogs.ReadLines(log), log), cancellationToken).ConfigureAwait(false);
             if (transaction is not null)
             {
@@ -164,39 +164,39 @@ public sealed partial class FailedTransactionCheck : CheckBase
             findings.Add(Make(
                 "incomplete",
                 Severity.Warning,
-                "The last component store transaction failed",
-                "Its operation list couldn't be read completely, so the records can't be compared safely. Collect the logs and look at the failure line.",
+                Strings.Checks.Transaction.Failed.Title,
+                Strings.Checks.Transaction.Failed.Unreadable,
                 details));
             return findings;
         }
 
-        progress.Report("Comparing the operations with the component store records");
+        progress.Report(Strings.Checks.Transaction.Progress.Comparing);
         var analysis = await Task.Run(() => Analyze(context, transaction, cancellationToken), cancellationToken).ConfigureAwait(false);
-        details.Add($"Operations checked against the records: {analysis.Checked}");
+        details.Add(Strings.Checks.Transaction.Checked(analysis.Checked));
 
         if (analysis.Repairs.Count == 0 && analysis.Unfixable.Count == 0 && analysis.NotFound.Count == 0)
         {
             findings.Add(Make(
                 "failed",
                 Severity.Warning,
-                "The last component store transaction failed",
-                (error?.Meaning ?? "CSI refused one of the operations.") + " The hold records it works on are all in place, so the cause is elsewhere: see the other checks and the failure line.",
+                Strings.Checks.Transaction.Failed.Title,
+                Strings.Checks.Transaction.Failed.HoldsInPlace(error?.Meaning ?? Strings.Checks.Transaction.Failed.Refused),
                 details));
             return findings;
         }
 
-        details.AddRange(analysis.Repairs.Select(r => $"Missing {r.MissingValueName} on {r.DeploymentKey}, twin {r.TwinValueName} is there ({r.Reference})"));
-        details.AddRange(analysis.Unfixable.Select(u => $"Missing with nothing to copy from: {u}"));
-        details.AddRange(analysis.NotFound.Select(n => $"No deployment record found: {n}"));
+        details.AddRange(analysis.Repairs.Select(r => Strings.Checks.Transaction.MissingHold(r.MissingValueName, r.DeploymentKey, r.TwinValueName, r.Reference)));
+        details.AddRange(analysis.Unfixable.Select(u => Strings.Checks.Transaction.NothingToCopy(u)));
+        details.AddRange(analysis.NotFound.Select(n => Strings.Checks.Transaction.NoRecord(n)));
 
         var fixable = analysis.Unfixable.Count == 0 && analysis.NotFound.Count == 0;
         findings.Add(Make(
             "holds",
             Severity.Error,
-            $"The last update failed on {analysis.Repairs.Count + analysis.Unfixable.Count + analysis.NotFound.Count} missing deployment record{(analysis.Repairs.Count + analysis.Unfixable.Count + analysis.NotFound.Count == 1 ? "" : "s")}",
+            Strings.Checks.Transaction.Holds.Title(analysis.Repairs.Count + analysis.Unfixable.Count + analysis.NotFound.Count),
             fixable
-                ? "CSI was asked to release holds it has no record of (\"was not pinned by this installer\"). Each missing record has its twin on the same deployment, so it can be put back as an exact copy. Retry the update straight after."
-                : "CSI was asked to release holds it has no record of. Some of them have nothing to rebuild them from, so restoring only the others would still leave the update failing. Nothing is offered as a fix; collect the logs.",
+                ? Strings.Checks.Transaction.Holds.Fixable
+                : Strings.Checks.Transaction.Holds.Unfixable,
             Limit(details),
             fixable ? FixIds.HoldRecords : null,
             fixable ? analysis.Repairs : null));
@@ -207,18 +207,20 @@ public sealed partial class FailedTransactionCheck : CheckBase
     {
         var details = new List<string>
         {
-            $"Log: {Path.GetFileName(transaction.SourceFile)}{(transaction.Time is { } t ? $", {t:yyyy-MM-dd HH:mm:ss}" : "")}",
-            $"Operations read: {transaction.Operations.Count} of {transaction.Expected}",
+            transaction.Time is { } t
+                ? Strings.Checks.Transaction.LogAt(Path.GetFileName(transaction.SourceFile), t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture))
+                : Strings.Checks.Transaction.Log(Path.GetFileName(transaction.SourceFile)),
+            Strings.Checks.Transaction.OperationsRead(transaction.Operations.Count, transaction.Expected),
         };
         if (transaction.FailureLine is { } line)
         {
-            details.Add($"Failure: {line}");
+            details.Add(Strings.Checks.Transaction.FailureLine(line));
         }
 
         var op = transaction.Operations.FirstOrDefault(o => o.Index == transaction.FailedAtIndex);
         if (op is not null)
         {
-            details.Add($"Failed operation: ({op.Index}) {op.Kind} {op.Name} {op.Version} {op.Arch} {op.Culture} for {op.Reference}");
+            details.Add(Strings.Checks.Transaction.FailedOperation(op.Index, op.Kind, op.Name, op.Version, op.Arch, op.Culture, op.Reference));
         }
 
         return details;
@@ -229,7 +231,7 @@ public sealed partial class FailedTransactionCheck : CheckBase
     private static Analysis Analyze(RepairContext context, CsiTransaction transaction, CancellationToken cancellationToken)
     {
         using var hive = ComponentsHive.OpenRead(context.Log);
-        using var deployments = hive.OpenDeployments() ?? throw new InvalidOperationException(@"The COMPONENTS hive has no CanonicalData\Deployments key.");
+        using var deployments = hive.OpenDeployments() ?? throw new InvalidOperationException(Strings.Checks.Records.NoDeploymentsKey);
         var index = DeploymentMarks.IndexByIdentity(deployments, cancellationToken);
 
         var records = new Dictionary<string, DeploymentRecord?>(StringComparer.Ordinal);
@@ -255,7 +257,7 @@ public sealed partial class FailedTransactionCheck : CheckBase
                 continue;
             }
 
-            var what = $"({op.Index}) {op.Kind} {op.Name} {op.Version} {op.Culture} for {op.Reference}";
+            var what = Strings.Checks.Transaction.Operation(op.Index, op.Kind, op.Name, op.Version, op.Culture, op.Reference);
             var key = FindRecordKey(index, op);
             if (key is null)
             {
@@ -325,9 +327,9 @@ public sealed class HydrationFailuresCheck : CheckBase
 {
     public override string Id => "cbs.hydration";
 
-    public override string Title => "Files CBS couldn't build (0x800f0993)";
+    public override string Title => Strings.Checks.Hydration.Title;
 
-    public override string Description => "Finds \"Could not find a path to hydrate\" failures in the CBS logs: files the update ships as a delta from the checkpoint version, where WinSxS has no checkpoint copy to apply it to.";
+    public override string Description => Strings.Checks.Hydration.Description;
 
     public override CheckCategory Category => CheckCategory.ServicingLogs;
 
@@ -338,7 +340,7 @@ public sealed class HydrationFailuresCheck : CheckBase
         var failures = new Dictionary<string, HydrationFailure>(StringComparer.OrdinalIgnoreCase);
         foreach (var log in logs)
         {
-            progress.Report($"Reading {Path.GetFileName(log)}");
+            progress.Report(Strings.Common.Reading(Path.GetFileName(log)));
             await Task.Run(() => HydrationLogParser.Parse(CbsLogs.ReadLines(log), Path.GetFileName(log), failures), cancellationToken).ConfigureAwait(false);
         }
 
@@ -355,10 +357,10 @@ public sealed class HydrationFailuresCheck : CheckBase
             var tried = failure.Tried.Select(t => Keyform.TryParse(t)).OfType<Keyform>().ToList();
             var details = new List<string>
             {
-                $"File: {failure.File}",
-                $"Building: {failure.ComponentName} {failure.Version} ({failure.Arch})",
-                $"CBS tried: {string.Join(", ", failure.Tried)}",
-                $"Last seen: {failure.LastSeen:yyyy-MM-dd HH:mm:ss} in {failure.LastLog} ({failure.Count} time{(failure.Count == 1 ? "" : "s")})",
+                Strings.Checks.Hydration.File(failure.File),
+                Strings.Checks.Hydration.Building(failure.ComponentName, failure.Version, failure.Arch),
+                Strings.Checks.Hydration.Tried(string.Join(", ", failure.Tried)),
+                Strings.Checks.Hydration.LastSeen(failure.LastSeen.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture), failure.LastLog, failure.Count),
             };
 
             if (tried.Count > 0 && IsBuiltNow(context, tried[0], failure))
@@ -377,24 +379,24 @@ public sealed class HydrationFailuresCheck : CheckBase
                 findings.Add(Make(
                     key,
                     Severity.Error,
-                    $"CBS couldn't build {failure.File}",
+                    Strings.Checks.Hydration.Failed.Title(failure.File),
                     checkpoint is null
-                        ? "None of the versions CBS tried names the copy it needs, so there is nothing to rebuild here."
-                        : $"None of the versions CBS tried is the checkpoint ({checkpoint}), so there is nothing to rebuild here.",
+                        ? Strings.Checks.Hydration.Failed.NoTarget
+                        : Strings.Checks.Hydration.Failed.NotCheckpoint(checkpoint),
                     details));
                 continue;
             }
 
             var folder = Path.Combine(context.Paths.WinSxS, target.Name);
             details.Add(Directory.Exists(folder)
-                ? File.Exists(Path.Combine(folder, failure.File)) ? $"WinSxS has {target.Name}\\{failure.File}, but CBS still couldn't use it" : $"WinSxS has the folder {target.Name}, without the file"
-                : $"WinSxS has no {target.Name} folder");
+                ? File.Exists(Path.Combine(folder, failure.File)) ? Strings.Checks.Hydration.Failed.Unusable(target.Name, failure.File) : Strings.Checks.Hydration.Failed.NoFile(target.Name)
+                : Strings.Checks.Hydration.Failed.NoFolder(target.Name));
 
             findings.Add(Make(
                 key,
                 Severity.Error,
-                $"CBS couldn't build {failure.File}",
-                $"The update ships this file as a change from the {target.VersionText} copy, and WinSxS has no usable {target.VersionText} copy. It can be rebuilt from an older copy in WinSxS plus the checkpoint package's own delta, which proves the result by its hash.",
+                Strings.Checks.Hydration.Failed.Title(failure.File),
+                Strings.Checks.Hydration.Failed.Rebuildable(target.VersionText),
                 details,
                 FixIds.CheckpointBase,
                 new HydrationTarget(target.Name, failure.File)));
@@ -422,9 +424,9 @@ public sealed partial class MissingComponentsCheck : CheckBase
 {
     public override string Id => "cbs.missing-manifests";
 
-    public override string Title => "Components CBS couldn't find (0x800f081f)";
+    public override string Title => Strings.Checks.NotFound.Title;
 
-    public override string Description => "Finds \"Could not find ... in package\" errors in the CBS logs and checks whether WinSxS\\Manifests still lacks those components.";
+    public override string Description => Strings.Checks.NotFound.Description;
 
     public override CheckCategory Category => CheckCategory.ServicingLogs;
 
@@ -435,7 +437,7 @@ public sealed partial class MissingComponentsCheck : CheckBase
         var missing = new Dictionary<string, (string Identity, IReadOnlyList<string> Prefixes, DateTime? Last)>(StringComparer.OrdinalIgnoreCase);
         foreach (var log in logs)
         {
-            progress.Report($"Reading {Path.GetFileName(log)}");
+            progress.Report(Strings.Common.Reading(Path.GetFileName(log)));
             await Task.Run(
                 () =>
                 {
@@ -471,7 +473,7 @@ public sealed partial class MissingComponentsCheck : CheckBase
             return findings;
         }
 
-        progress.Report("Checking WinSxS\\Manifests");
+        progress.Report(Strings.Checks.NotFound.Progress.Manifests);
         var catalog = await Task.Run(() => ManifestCatalog.Load(context.Paths, cancellationToken), cancellationToken).ConfigureAwait(false);
         var still = missing.Values
             .Where(m => m.Prefixes.All(prefix => catalog.FindByPrefix(prefix) is null))
@@ -486,9 +488,9 @@ public sealed partial class MissingComponentsCheck : CheckBase
         findings.Add(Make(
             "missing",
             Severity.Warning,
-            $"CBS couldn't find {still.Count} component{(still.Count == 1 ? "" : "s")} it needed, and WinSxS still lacks {(still.Count == 1 ? "it" : "them")}",
-            "An update or feature install needed these manifests and found them neither in the store nor in its download (0x800f081f). They can be put back from a source that has them: the update's own package, or an install image of the same build. Do it right before retrying the install, because cleanup removes manifests nothing holds yet.",
-            Limit(still.Select(m => $"{m.Identity}  ({m.Prefixes[0]}*)").Prepend($"Last logged: {newest:yyyy-MM-dd HH:mm:ss}")),
+            Strings.Checks.NotFound.Missing.Title(still.Count),
+            Strings.Checks.NotFound.Missing.Summary,
+            Limit(still.Select(m => $"{m.Identity}  ({m.Prefixes[0]}*)").Prepend(Strings.Checks.NotFound.LastLogged((newest).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture)))),
             FixIds.RestoreManifests,
             still.Select(m => new ManifestNeed(null, null, m.Prefixes, $"CBS couldn't find {m.Identity}")).ToList()));
         return findings;
@@ -505,9 +507,9 @@ public sealed partial class CbsErrorsCheck : CheckBase
 
     public override string Id => "cbs.errors";
 
-    public override string Title => "Errors in the CBS logs";
+    public override string Title => Strings.Checks.LogErrors.Title;
 
-    public override string Description => $"Counts the error codes CBS and CSI logged in the last {Days} days and explains the ones it knows.";
+    public override string Description => Strings.Checks.LogErrors.Description(Days);
 
     public override CheckCategory Category => CheckCategory.ServicingLogs;
 
@@ -519,7 +521,7 @@ public sealed partial class CbsErrorsCheck : CheckBase
         var codes = new Dictionary<uint, (int Count, DateTime Last, string Line)>();
         foreach (var log in logs)
         {
-            progress.Report($"Reading {Path.GetFileName(log)}");
+            progress.Report(Strings.Common.Reading(Path.GetFileName(log)));
             await Task.Run(
                 () =>
                 {
@@ -561,17 +563,17 @@ public sealed partial class CbsErrorsCheck : CheckBase
         {
             var info = ErrorCatalog.Find(code);
             var line = seen.Line.Length > 400 ? seen.Line[..400] + "..." : seen.Line;
-            var details = new List<string> { $"Last: {seen.Last:yyyy-MM-dd HH:mm:ss}", line };
+            var details = new List<string> { Strings.Checks.LogErrors.Last((seen.Last).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture)), line };
             if (info?.Hint is { } hint)
             {
-                details.Add($"What helps: {hint}");
+                details.Add(Strings.Checks.Failures.Hint(hint));
             }
 
             findings.Add(Make(
                 $"0x{code:X8}",
                 Severity.Info,
-                $"CBS logged {(info is null ? $"0x{code:X8}" : $"0x{code:X8} ({info.Name})")} {seen.Count} time{(seen.Count == 1 ? "" : "s")}",
-                info?.Meaning ?? "Not an error this tool knows. CBS logs many errors it recovers from, so this is a clue rather than a fault.",
+                Strings.Checks.LogErrors.Logged.Title(info is null ? $"0x{code:X8}" : $"0x{code:X8} ({info.Name})", seen.Count),
+                info?.Meaning ?? Strings.Checks.LogErrors.Logged.Unknown,
                 details));
         }
 

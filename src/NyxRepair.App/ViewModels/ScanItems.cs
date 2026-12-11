@@ -5,7 +5,10 @@ namespace NyxRepair.App.ViewModels;
 public sealed partial class CheckItemViewModel(ICheck check) : ObservableObject
 {
     [ObservableProperty]
-    private string _statusText = "Not run";
+    private string _statusText = Strings.Scan.Status.NotRun;
+
+    // Kept so a change of language can redo the status in the new one.
+    private Func<string> _status = () => Strings.Scan.Status.NotRun;
 
     [ObservableProperty]
     private IBrush _statusBrush = Palette.Muted;
@@ -28,26 +31,33 @@ public sealed partial class CheckItemViewModel(ICheck check) : ObservableObject
 
     public string Description => Check.Description;
 
-    public string CategoryText => Check.Category switch
+    public string CategoryText
     {
-        CheckCategory.WindowsUpdate => "Windows Update",
-        CheckCategory.ComponentStore => "Component store",
-        CheckCategory.ServicingLogs => "Servicing logs",
-        CheckCategory.WindowsParts => "Windows parts",
-        _ => "System",
-    } + (Check.IsSlow ? " · slow" : "");
+        get
+        {
+            var category = Check.Category switch
+            {
+                CheckCategory.WindowsUpdate => Strings.Scan.Category.WindowsUpdate,
+                CheckCategory.ComponentStore => Strings.Scan.Category.ComponentStore,
+                CheckCategory.ServicingLogs => Strings.Scan.Category.ServicingLogs,
+                CheckCategory.WindowsParts => Strings.Scan.Category.WindowsParts,
+                _ => Strings.Scan.Category.System,
+            };
+            return Check.IsSlow ? Strings.Scan.Category.Slow(category) : category;
+        }
+    }
 
     public void Reset(bool willRun)
     {
         IsRunning = false;
         Message = null;
-        Set(willRun ? "Waiting" : Check.IsSlow ? "Not run (slow)" : "Not run", Palette.Muted, Palette.MutedSoft, Palette.GlyphDash);
+        Set(() => willRun ? Strings.Scan.Status.Waiting : Check.IsSlow ? Strings.Scan.Status.NotRunSlow : Strings.Scan.Status.NotRun, Palette.Muted, Palette.MutedSoft, Palette.GlyphDash);
     }
 
     public void SetRunning()
     {
         IsRunning = true;
-        Set("Checking", Palette.Accent, Palette.AccentSoft, Palette.GlyphSync);
+        Set(() => Strings.Scan.Status.Checking, Palette.Accent, Palette.AccentSoft, Palette.GlyphSync);
     }
 
     public void SetResult(CheckResult result)
@@ -58,26 +68,34 @@ public sealed partial class CheckItemViewModel(ICheck check) : ObservableObject
         switch (result.Status)
         {
             case CheckStatus.Passed:
-                Set("OK", Palette.Ok, Palette.OkSoft, Palette.GlyphCheck);
+                Set(() => Strings.Scan.Status.Ok, Palette.Ok, Palette.OkSoft, Palette.GlyphCheck);
                 break;
             case CheckStatus.Found:
-                Set($"{result.Findings.Count} found", Palette.For(worst), Palette.SoftFor(worst), Palette.GlyphFor(worst));
+                Set(() => Strings.Scan.Status.Found(result.Findings.Count), Palette.For(worst), Palette.SoftFor(worst), Palette.GlyphFor(worst));
                 break;
             case CheckStatus.Failed:
-                Set("Check failed", Palette.Error, Palette.ErrorSoft, Palette.GlyphCancel);
+                Set(() => Strings.Scan.Status.Failed, Palette.Error, Palette.ErrorSoft, Palette.GlyphCancel);
                 break;
             case CheckStatus.Skipped:
-                Set("Skipped", Palette.Muted, Palette.MutedSoft, Palette.GlyphDash);
+                Set(() => Strings.Scan.Status.Skipped, Palette.Muted, Palette.MutedSoft, Palette.GlyphDash);
                 break;
             default:
-                Set(result.Status == CheckStatus.Cancelled ? "Cancelled" : "Not run", Palette.Muted, Palette.MutedSoft, Palette.GlyphDash);
+                Set(() => result.Status == CheckStatus.Cancelled ? Strings.Scan.Status.Cancelled : Strings.Scan.Status.NotRun, Palette.Muted, Palette.MutedSoft, Palette.GlyphDash);
                 break;
         }
     }
 
-    private void Set(string text, IBrush brush, IBrush soft, string glyph)
+    /// <summary>Redoes the texts after a change of language.</summary>
+    public void Refresh()
     {
-        StatusText = text;
+        StatusText = _status();
+        OnPropertyChanged(string.Empty);
+    }
+
+    private void Set(Func<string> text, IBrush brush, IBrush soft, string glyph)
+    {
+        _status = text;
+        StatusText = text();
         StatusBrush = brush;
         StatusSoftBrush = soft;
         StatusGlyph = glyph;
@@ -114,9 +132,9 @@ public sealed partial class FindingItemViewModel(Finding finding, ICheck check, 
 
     public string SeverityText => Finding.Severity switch
     {
-        Severity.Error => "Error",
-        Severity.Warning => "Warning",
-        _ => "Note",
+        Severity.Error => Strings.Scan.Finding.Error,
+        Severity.Warning => Strings.Scan.Finding.Warning,
+        _ => Strings.Scan.Finding.Note,
     };
 
     public IBrush SeverityBrush => Palette.For(Finding.Severity);
@@ -130,8 +148,8 @@ public sealed partial class FindingItemViewModel(Finding finding, ICheck check, 
     public bool HasFix => Fix is not null;
 
     public string FixText => IsFixed
-        ? "Fixed. Scan again to confirm."
-        : Fix is null ? "No automatic fix" : Fix.Title;
+        ? Strings.Scan.Finding.Fixed
+        : Fix is null ? Strings.Scan.Finding.NoFix : Fix.Title;
 
     public IBrush FixBrush => IsFixed ? Palette.Ok : Fix is null ? Palette.Muted : Palette.Accent;
 
@@ -139,7 +157,7 @@ public sealed partial class FindingItemViewModel(Finding finding, ICheck check, 
 
     public string FixGlyph => IsFixed ? Palette.GlyphCheck : Palette.GlyphRepair;
 
-    public string RiskText => Fix is null ? "" : $"{Fix.Risk} risk";
+    public string RiskText => Fix is null ? "" : Strings.Scan.Finding.Risk(Fix.Risk);
 
     public IBrush RiskBrush => Fix is null ? Palette.Muted : Palette.For(Fix.Risk);
 

@@ -41,7 +41,7 @@ public sealed class ComponentsHive : IDisposable
 
         Mount(log);
         var root = Registry.LocalMachine.OpenSubKey(MountName)
-            ?? throw new InvalidOperationException("The COMPONENTS hive was mounted but can't be opened.");
+            ?? throw new InvalidOperationException(Strings.Servicing.Hive.Unopenable);
         return new ComponentsHive(root, mountedHere: true, writable: false, log);
     }
 
@@ -51,7 +51,7 @@ public sealed class ComponentsHive : IDisposable
         await activity.PrepareExclusiveHiveAccessAsync(cancellationToken).ConfigureAwait(false);
         Mount(log);
         var root = Registry.LocalMachine.OpenSubKey(MountName)
-            ?? throw new InvalidOperationException("The COMPONENTS hive was mounted but can't be opened.");
+            ?? throw new InvalidOperationException(Strings.Servicing.Hive.Unopenable);
         return new ComponentsHive(root, mountedHere: true, writable: true, log);
     }
 
@@ -71,7 +71,7 @@ public sealed class ComponentsHive : IDisposable
         var rc = NativeMethods.RegSaveKeyExW(Root.Handle, file, IntPtr.Zero, NativeMethods.REG_LATEST_FORMAT);
         if (rc != NativeMethods.ERROR_SUCCESS)
         {
-            throw new System.ComponentModel.Win32Exception(rc, $"Could not save the COMPONENTS hive to {file}");
+            throw new System.ComponentModel.Win32Exception(rc, Strings.Servicing.Hive.CouldNotSave(file));
         }
     }
 
@@ -125,7 +125,7 @@ public sealed class ComponentsHive : IDisposable
         var rc = NativeMethods.RegLoadKeyW(NativeMethods.HKEY_LOCAL_MACHINE, MountName, HivePath);
         if (rc != NativeMethods.ERROR_SUCCESS)
         {
-            throw new System.ComponentModel.Win32Exception(rc, $"Could not mount {HivePath}");
+            throw new System.ComponentModel.Win32Exception(rc, Strings.Servicing.Hive.CouldNotMount(HivePath));
         }
 
         log.ForContext<ComponentsHive>().Debug("Mounted the COMPONENTS hive from {HivePath}", HivePath);
@@ -135,7 +135,7 @@ public sealed class ComponentsHive : IDisposable
     {
         if (!IsWritable)
         {
-            throw new InvalidOperationException("The COMPONENTS hive was opened read-only.");
+            throw new InvalidOperationException(Strings.Servicing.Hive.ReadOnly);
         }
     }
 }

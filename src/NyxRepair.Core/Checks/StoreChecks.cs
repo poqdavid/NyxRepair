@@ -13,9 +13,9 @@ public sealed class ComponentRecordsCheck : CheckBase
 
     public override string Id => "store.records";
 
-    public override string Title => "Component store records";
+    public override string Title => Strings.Checks.Records.Title;
 
-    public override string Description => "Compares the deployment and component records in HKLM\\COMPONENTS with each other and with WinSxS\\Manifests: staged marks without their hold, held deployments and component records whose manifest is gone.";
+    public override string Description => Strings.Checks.Records.Description;
 
     public override CheckCategory Category => CheckCategory.ComponentStore;
 
@@ -23,21 +23,21 @@ public sealed class ComponentRecordsCheck : CheckBase
     {
         RequireAdmin();
         RequireServicingIdle(context);
-        progress.Report("Reading WinSxS\\Manifests");
+        progress.Report(Strings.Checks.Records.Progress.Manifests);
         var catalog = await Task.Run(() => ManifestCatalog.Load(context.Paths, cancellationToken), cancellationToken).ConfigureAwait(false);
-        progress.Report("Reading the component store records");
+        progress.Report(Strings.Checks.Records.Progress.Records);
         var scan = await Task.Run(() => Scan(context, catalog, cancellationToken), cancellationToken).ConfigureAwait(false);
 
         var findings = new List<Finding>();
-        var counts = $"Deployment records: {scan.Deployments}, component records: {scan.Components}, manifests: {catalog.Count}";
+        var counts = Strings.Checks.Records.Counts(scan.Deployments, scan.Components, catalog.Count);
 
         if (scan.StagedWithoutHold.Count > 0)
         {
             findings.Add(Make(
                 "staged-without-hold",
                 Severity.Error,
-                $"{scan.StagedWithoutHold.Count} deployment{Plural(scan.StagedWithoutHold.Count)} staged without the hold that goes with it",
-                "CSI refuses to release a hold it has no record of, so the next update that removes this content fails with 0x800736b3. The staged mark carries the same data the hold needs, so each hold can be put back as an exact copy.",
+                Strings.Checks.Records.StagedWithoutHold.Title(scan.StagedWithoutHold.Count),
+                Strings.Checks.Records.StagedWithoutHold.Summary,
                 Limit(scan.StagedWithoutHold.Select(r => $"{r.DeploymentKey}  {r.Reference}  [CBS: {scan.StateOf(r.Reference)}]")).Prepend(counts),
                 FixIds.HoldRecords,
                 scan.StagedWithoutHold));
@@ -48,8 +48,8 @@ public sealed class ComponentRecordsCheck : CheckBase
             findings.Add(Make(
                 "held-without-manifest",
                 Severity.Error,
-                $"{scan.HeldWithoutManifest.Count} held deployment{Plural(scan.HeldWithoutManifest.Count)} with no manifest",
-                "Packages still hold these deployments but their manifests are gone from WinSxS\\Manifests. CSI logs them as CorruptManifest and updates that touch them fail with 0x80073712 or 0x80073701. They can be put back from a source that has them.",
+                Strings.Checks.Records.HeldWithoutManifest.Title(scan.HeldWithoutManifest.Count),
+                Strings.Checks.Records.HeldWithoutManifest.Summary,
                 Limit(scan.HeldWithoutManifestDetails).Prepend(counts),
                 FixIds.RestoreManifests,
                 scan.HeldWithoutManifest));
@@ -60,8 +60,8 @@ public sealed class ComponentRecordsCheck : CheckBase
             findings.Add(Make(
                 "component-without-manifest",
                 Severity.Warning,
-                $"{scan.ComponentsWithoutManifest.Count} component record{Plural(scan.ComponentsWithoutManifest.Count)} with no manifest",
-                "The store has a record for these components but not their manifests. They can be put back from a source that has them.",
+                Strings.Checks.Records.ComponentWithoutManifest.Title(scan.ComponentsWithoutManifest.Count),
+                Strings.Checks.Records.ComponentWithoutManifest.Summary,
                 Limit(scan.ComponentsWithoutManifest.Select(n => n.Name!)).Prepend(counts),
                 FixIds.RestoreManifests,
                 scan.ComponentsWithoutManifest));
@@ -72,12 +72,12 @@ public sealed class ComponentRecordsCheck : CheckBase
             var byState = scan.HoldWithoutStaged
                 .GroupBy(h => h.State)
                 .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
-                .Select(g => $"Package {g.Key}: {g.Count()}");
+                .Select(g => Strings.Checks.Records.HoldWithoutStaged.ByState(g.Key, g.Count()));
             findings.Add(Make(
                 "hold-without-staged",
                 Severity.Warning,
-                $"{scan.HoldWithoutStaged.Count} hold{Plural(scan.HoldWithoutStaged.Count)} without a staged or installed mark",
-                "Not a known fault on its own, but worth a look when an update fails: a package CBS still has placed these holds and nothing marks the content staged or installed.",
+                Strings.Checks.Records.HoldWithoutStaged.Title(scan.HoldWithoutStaged.Count),
+                Strings.Checks.Records.HoldWithoutStaged.Summary,
                 byState.Concat(Limit(scan.HoldWithoutStaged.Select(h => h.Line)))));
         }
 
@@ -87,19 +87,17 @@ public sealed class ComponentRecordsCheck : CheckBase
             findings.Add(Make(
                 "leftovers",
                 Severity.Info,
-                $"{leftovers} leftover record{Plural(leftovers)} from removed packages",
-                "Packages CBS has since removed left these behind. Nothing will ever ask to release them, so they are harmless.",
+                Strings.Checks.Records.Leftovers.Title(leftovers),
+                Strings.Checks.Records.Leftovers.Summary,
                 [
-                    $"Holds without a staged mark: {scan.LeftoverHolds}",
-                    $"Staged marks without a hold: {scan.LeftoverStaged}",
-                    $"Deployments without a manifest: {scan.LeftoverWithoutManifest}",
+                    Strings.Checks.Records.Leftovers.Holds(scan.LeftoverHolds),
+                    Strings.Checks.Records.Leftovers.Staged(scan.LeftoverStaged),
+                    Strings.Checks.Records.Leftovers.Manifests(scan.LeftoverWithoutManifest),
                 ]));
         }
 
         return findings;
     }
-
-    private static string Plural(int count) => count == 1 ? "" : "s";
 
     private sealed record HoldLine(string Line, string State);
 
@@ -152,7 +150,7 @@ public sealed class ComponentRecordsCheck : CheckBase
 
         var result = new ScanResult(StateOf);
         using var hive = ComponentsHive.OpenRead(context.Log);
-        using (var deployments = hive.OpenDeployments() ?? throw new InvalidOperationException(@"The COMPONENTS hive has no CanonicalData\Deployments key."))
+        using (var deployments = hive.OpenDeployments() ?? throw new InvalidOperationException(Strings.Checks.Records.NoDeploymentsKey))
         {
             foreach (var name in deployments.GetSubKeyNames())
             {
@@ -218,13 +216,13 @@ public sealed class ComponentRecordsCheck : CheckBase
                     else
                     {
                         result.HeldWithoutManifest.Add(new ManifestNeed(null, hash, null, $"deployment {name} is held but has no manifest"));
-                        result.HeldWithoutManifestDetails.Add($"{name}  {record.AllMarks.Count()} marks, first: {first.Reference}  [CBS: {StateOf(first.Reference)}]");
+                        result.HeldWithoutManifestDetails.Add(Strings.Checks.Records.HeldWithoutManifest.Line(name, record.AllMarks.Count(), first.Reference, StateOf(first.Reference)));
                     }
                 }
             }
         }
 
-        using (var components = hive.OpenComponents() ?? throw new InvalidOperationException(@"The COMPONENTS hive has no DerivedData\Components key."))
+        using (var components = hive.OpenComponents() ?? throw new InvalidOperationException(Strings.Checks.Records.NoComponentsKey))
         {
             foreach (var name in components.GetSubKeyNames())
             {

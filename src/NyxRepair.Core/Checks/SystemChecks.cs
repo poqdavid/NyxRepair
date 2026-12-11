@@ -4,9 +4,9 @@ public sealed class PendingRestartCheck : CheckBase
 {
     public override string Id => "system.reboot";
 
-    public override string Title => "Pending restart";
+    public override string Title => Strings.Checks.Restart.Title;
 
-    public override string Description => "Looks for servicing work Windows has queued for the next restart. Updates and repairs started before that restart can fail or be undone by it.";
+    public override string Description => Strings.Checks.Restart.Description;
 
     public override CheckCategory Category => CheckCategory.System;
 
@@ -17,24 +17,24 @@ public sealed class PendingRestartCheck : CheckBase
 
         if (context.Cbs.HasSubKey("RebootPending"))
         {
-            signals.Add("Component Based Servicing has RebootPending set.");
+            signals.Add(Strings.Checks.Restart.RebootPending);
         }
 
         if (context.Cbs.HasSubKey("PackagesPending"))
         {
-            signals.Add("Component Based Servicing has packages waiting for the restart (PackagesPending).");
+            signals.Add(Strings.Checks.Restart.PackagesPending);
         }
 
         if (File.Exists(Path.Combine(context.Paths.WinSxS, "pending.xml")))
         {
-            signals.Add(@"WinSxS\pending.xml exists: file operations are queued for the restart.");
+            signals.Add(Strings.Checks.Restart.PendingXml);
         }
 
         using (var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"))
         {
             if (key is not null)
             {
-                signals.Add("Windows Update is waiting for a restart (RebootRequired).");
+                signals.Add(Strings.Checks.Restart.RebootRequired);
             }
         }
 
@@ -43,8 +43,8 @@ public sealed class PendingRestartCheck : CheckBase
             findings.Add(Make(
                 "pending",
                 Severity.Warning,
-                "A restart is pending",
-                "Windows has servicing work queued for the next restart. Restart before installing updates or applying fixes here, so they start from a settled store.",
+                Strings.Checks.Restart.Pending.Title,
+                Strings.Checks.Restart.Pending.Summary,
                 signals));
         }
 
@@ -57,8 +57,8 @@ public sealed class PendingRestartCheck : CheckBase
                 findings.Add(Make(
                     "file-renames",
                     Severity.Info,
-                    $"{Math.Max(1, count)} file operations are queued for the next restart",
-                    "Installers and security software queue these all the time, so on their own they are normal. They are worth a restart before a large update.",
+                    Strings.Checks.Restart.Renames.Title(Math.Max(1, count)),
+                    Strings.Checks.Restart.Renames.Summary,
                     Limit(renames.Where(r => r.Length > 0).Select(r => r.TrimStart('\\', '?', '!')), 20)));
             }
         }
@@ -74,9 +74,9 @@ public sealed class SystemDriveSpaceCheck : CheckBase
 
     public override string Id => "system.disk";
 
-    public override string Title => "Free space on the system drive";
+    public override string Title => Strings.Checks.Disk.Title;
 
-    public override string Description => "Cumulative and feature updates need several gigabytes to unpack and stage. Low space fails them with 0x80070070 or leaves them half done.";
+    public override string Description => Strings.Checks.Disk.Description;
 
     public override CheckCategory Category => CheckCategory.System;
 
@@ -90,9 +90,9 @@ public sealed class SystemDriveSpaceCheck : CheckBase
             findings.Add(Make(
                 "low",
                 freeGb < ErrorBelowGb ? Severity.Error : Severity.Warning,
-                $"Only {freeGb:N1} GB free on {drive.Name}",
-                "Updates need room to unpack. Clean up the component store, empty the Downloads folder and the recycle bin, or run Disk Cleanup's system files option.",
-                [$"Free: {freeGb:N1} GB of {drive.TotalSize / 1024d / 1024 / 1024:N1} GB"],
+                Strings.Checks.Disk.Low.Title((freeGb).ToString("N1", CultureInfo.CurrentCulture), drive.Name),
+                Strings.Checks.Disk.Low.Summary,
+                [Strings.Checks.Disk.Low.Free((freeGb).ToString("N1", CultureInfo.CurrentCulture), (drive.TotalSize / 1024d / 1024 / 1024).ToString("N1", CultureInfo.CurrentCulture))],
                 FixIds.ComponentCleanup));
         }
 
@@ -106,9 +106,9 @@ public sealed class EfiPartitionCheck : CheckBase
 
     public override string Id => "system.esp";
 
-    public override string Title => "Free space on the EFI system partition";
+    public override string Title => Strings.Checks.Esp.Title;
 
-    public override string Description => "Updates write boot files to the EFI system partition. When it is nearly full they fail late with 0x800f0922 and roll back.";
+    public override string Description => Strings.Checks.Esp.Description;
 
     public override CheckCategory Category => CheckCategory.System;
 
@@ -123,7 +123,7 @@ public sealed class EfiPartitionCheck : CheckBase
 
         if (volumes.Count == 0)
         {
-            throw new CheckSkippedException("No EFI system partition found (a BIOS/MBR install has none).");
+            throw new CheckSkippedException(Strings.Checks.Esp.None);
         }
 
         var findings = new List<Finding>();
@@ -131,7 +131,11 @@ public sealed class EfiPartitionCheck : CheckBase
         {
             var free = PowerShellRunner.Number(volume, "Free") ?? 0;
             var size = PowerShellRunner.Number(volume, "Size") ?? 0;
-            var where = $"disk {PowerShellRunner.Number(volume, "Disk")}, partition {PowerShellRunner.Number(volume, "Partition")}";
+            var disk = PowerShellRunner.Number(volume, "Disk");
+            var partition = PowerShellRunner.Number(volume, "Partition");
+
+            // The finding key, so it stays the same whatever language the text is in.
+            var where = $"disk {disk}, partition {partition}";
             if (free >= WarnBelowBytes)
             {
                 continue;
@@ -140,9 +144,9 @@ public sealed class EfiPartitionCheck : CheckBase
             findings.Add(Make(
                 where,
                 Severity.Warning,
-                $"The EFI system partition has only {free / 1024d / 1024:N1} MB free",
-                "Updates that write boot files fail with 0x800f0922 when this partition is nearly full. Old boot files from other systems or vendor tools are the usual cause. Cleaning it needs care, so this tool only reports it.",
-                [$"{where}: {free / 1024d / 1024:N1} MB free of {size / 1024d / 1024:N0} MB"]));
+                Strings.Checks.Esp.Low.Title((free / 1024d / 1024).ToString("N1", CultureInfo.CurrentCulture)),
+                Strings.Checks.Esp.Low.Summary,
+                [Strings.Checks.Esp.Low.Free(Strings.Checks.Esp.Place(disk, partition), (free / 1024d / 1024).ToString("N1", CultureInfo.CurrentCulture), (size / 1024d / 1024).ToString("N0", CultureInfo.CurrentCulture))]));
         }
 
         return findings;

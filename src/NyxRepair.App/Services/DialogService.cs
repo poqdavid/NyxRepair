@@ -2,7 +2,8 @@ namespace NyxRepair.App.Services;
 
 public interface IDialogService
 {
-    Task<bool> ConfirmAsync(string title, string message, string? details = null, string confirmText = "OK", string cancelText = "Cancel");
+    /// <summary>Asks a question. The buttons say OK and Cancel unless told otherwise; an empty cancel text hides that button.</summary>
+    Task<bool> ConfirmAsync(string title, string message, string? details = null, string? confirmText = null, string? cancelText = null);
 
     Task ShowAsync(string title, string message, string? details = null);
 }
@@ -29,18 +30,23 @@ public sealed partial class DialogViewModel : ObservableObject, IDialogService
     private string? _details;
 
     [ObservableProperty]
-    private string _confirmText = "OK";
+    private string _confirmText = "";
 
     [ObservableProperty]
-    private string _cancelText = "Cancel";
+    private string _cancelText = "";
 
     [ObservableProperty]
     private bool _showCancel;
 
     public bool HasDetails => !string.IsNullOrWhiteSpace(Details);
 
-    public Task<bool> ConfirmAsync(string title, string message, string? details = null, string confirmText = "OK", string cancelText = "Cancel")
+    public Task<bool> ConfirmAsync(string title, string message, string? details = null, string? confirmText = null, string? cancelText = null)
     {
+        // Looked up per question rather than as parameter defaults, so the buttons follow the
+        // language chosen while the app is open.
+        confirmText ??= Strings.Common.Ok;
+        cancelText ??= Strings.Common.Cancel;
+
         // A new question answers an open one with "no" rather than leaving it waiting forever.
         _pending?.TrySetResult(false);
         _pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -55,7 +61,7 @@ public sealed partial class DialogViewModel : ObservableObject, IDialogService
     }
 
     public Task ShowAsync(string title, string message, string? details = null) =>
-        ConfirmAsync(title, message, details, "Close", "");
+        ConfirmAsync(title, message, details, Strings.Common.Close, "");
 
     [RelayCommand]
     private void Confirm() => Close(true);

@@ -27,7 +27,7 @@ public sealed partial class LogViewModel : PageViewModel
         }
     }
 
-    public override string Title => "Log";
+    public override string Title => Strings.Log.Title;
 
     public override string Glyph => "";
 

@@ -4,7 +4,7 @@ using Serilog;
 namespace NyxRepair.Core.Servicing;
 
 public sealed class ServicingBusyException()
-    : Exception("Windows is servicing right now (TiWorker is running). Wait until it has finished and try again.");
+    : Exception(Strings.Servicing.Busy);
 
 /// <summary>
 /// Knows whether Windows' own servicing is busy. A running TiWorker keeps its own copy of the
@@ -94,7 +94,7 @@ public sealed class ServicingActivity(ILogger log)
 
             if (DateTime.UtcNow > deadline)
             {
-                throw new InvalidOperationException("The component store stayed loaded after stopping TrustedInstaller. Restart Windows and try again before anything else runs.");
+                throw new InvalidOperationException(Strings.Servicing.StoreStayedLoaded);
             }
 
             await Task.Delay(1000, cancellationToken).ConfigureAwait(false);

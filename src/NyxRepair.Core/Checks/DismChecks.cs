@@ -6,9 +6,9 @@ public sealed class ImageMountsCheck : CheckBase
 {
     public override string Id => "dism.mounts";
 
-    public override string Title => "Leftover image mounts";
+    public override string Title => Strings.Checks.Mounts.Title;
 
-    public override string Description => "Lists WIM images DISM still has mounted. A mount left broken by a crash or a restart blocks later mounts and servicing operations.";
+    public override string Description => Strings.Checks.Mounts.Description;
 
     public override CheckCategory Category => CheckCategory.System;
 
@@ -24,8 +24,8 @@ public sealed class ImageMountsCheck : CheckBase
             findings.Add(Make(
                 "broken",
                 Severity.Warning,
-                $"{broken.Count} image mount{(broken.Count == 1 ? " is" : "s are")} broken",
-                "DISM can't use these any more and they block mounting the same images again. Cleaning up discards them; nothing in them is kept.",
+                Strings.Checks.Mounts.Broken.Title(broken.Count),
+                Strings.Checks.Mounts.Broken.Summary,
                 Limit(broken.Select(m => $"{m.MountDir}  [{m.Status}]  {m.ImageFile}")),
                 FixIds.CleanupMounts));
         }
@@ -38,8 +38,8 @@ public sealed class ImageMountsCheck : CheckBase
             findings.Add(Make(
                 "leftover",
                 Severity.Info,
-                $"{ours.Count} image{(ours.Count == 1 ? "" : "s")} NyxRepair mounted {(ours.Count == 1 ? "is" : "are")} still mounted",
-                "Left behind by a run that was interrupted. They are read-only and can be discarded.",
+                Strings.Checks.Mounts.Ours.Title(ours.Count),
+                Strings.Checks.Mounts.Ours.Summary,
                 Limit(ours.Select(m => $"{m.MountDir}  {m.ImageFile}")),
                 FixIds.CleanupMounts));
         }
@@ -52,7 +52,7 @@ public sealed class ImageMountsCheck : CheckBase
         var result = await Dism.RunAsync(context, ["/Get-MountedImageInfo"], null, cancellationToken).ConfigureAwait(false);
         if (!result.Succeeded)
         {
-            throw new InvalidOperationException($"DISM failed with exit code {result.ExitCode}: {result.Tail(3)}");
+            throw new InvalidOperationException(Strings.Common.DismFailed(result.ExitCode, result.Tail(3)));
         }
 
         return Parse(result.Output);
@@ -115,9 +115,9 @@ public sealed class ScanHealthCheck : CheckBase
 {
     public override string Id => "dism.scanhealth";
 
-    public override string Title => "DISM ScanHealth";
+    public override string Title => Strings.Checks.ScanHealth.Title;
 
-    public override string Description => "Has DISM check every file and manifest in the component store against its hash. Takes several minutes.";
+    public override string Description => Strings.Checks.ScanHealth.Description;
 
     public override CheckCategory Category => CheckCategory.ComponentStore;
 
@@ -140,17 +140,17 @@ public sealed class ScanHealthCheck : CheckBase
         var notRepairable = output.Contains("not repairable", StringComparison.OrdinalIgnoreCase);
         if (!repairable && !notRepairable)
         {
-            throw new InvalidOperationException($"DISM ScanHealth didn't finish (exit code {result.ExitCode}): {result.Tail(3)}");
+            throw new InvalidOperationException(Strings.Checks.ScanHealth.NotFinished(result.ExitCode, result.Tail(3)));
         }
 
         var corrupt = await Task.Run(() => CorruptionLines(context, started), cancellationToken).ConfigureAwait(false);
         findings.Add(Make(
             repairable ? "repairable" : "not-repairable",
             Severity.Error,
-            repairable ? "DISM found corruption it can repair" : "DISM found corruption it can't repair",
+            repairable ? Strings.Checks.ScanHealth.Repairable.Title : Strings.Checks.ScanHealth.NotRepairable.Title,
             repairable
-                ? "RestoreHealth downloads good copies from Windows Update. The checks above may name a cause worth fixing first, because RestoreHealth fails on the same missing checkpoint files updates do."
-                : "The store is damaged beyond what DISM repairs from Windows Update. The other checks may still fix the cause; otherwise a repair install (in-place upgrade, keeping files and apps) rebuilds it.",
+                ? Strings.Checks.ScanHealth.Repairable.Summary
+                : Strings.Checks.ScanHealth.NotRepairable.Summary,
             Limit(corrupt),
             repairable ? FixIds.RestoreHealth : null));
         return findings;
@@ -189,9 +189,9 @@ public sealed class AnalyzeComponentStoreCheck : CheckBase
 {
     public override string Id => "dism.analyze";
 
-    public override string Title => "Component store size";
+    public override string Title => Strings.Checks.StoreSize.Title;
 
-    public override string Description => "Has DISM measure the component store and say whether a cleanup would free space. Takes a few minutes.";
+    public override string Description => Strings.Checks.StoreSize.Description;
 
     public override CheckCategory Category => CheckCategory.ComponentStore;
 
@@ -203,7 +203,7 @@ public sealed class AnalyzeComponentStoreCheck : CheckBase
         var result = await Dism.RunAsync(context, ["/Online", "/Cleanup-Image", "/AnalyzeComponentStore"], progress, cancellationToken).ConfigureAwait(false);
         if (!result.Succeeded)
         {
-            throw new InvalidOperationException($"DISM failed with exit code {result.ExitCode}: {result.Tail(3)}");
+            throw new InvalidOperationException(Strings.Common.DismFailed(result.ExitCode, result.Tail(3)));
         }
 
         var findings = new List<Finding>();
@@ -228,8 +228,8 @@ public sealed class AnalyzeComponentStoreCheck : CheckBase
         findings.Add(Make(
             "cleanup",
             Severity.Info,
-            "A component store cleanup would free space",
-            "Superseded component versions can be removed. Cleanup keeps installed updates uninstallable (it doesn't reset the base).",
+            Strings.Checks.StoreSize.Cleanup.Title,
+            Strings.Checks.StoreSize.Cleanup.Summary,
             details,
             FixIds.ComponentCleanup));
         return findings;

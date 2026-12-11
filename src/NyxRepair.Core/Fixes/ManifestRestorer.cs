@@ -46,20 +46,20 @@ public static class ManifestRestorer
 
             if (catalog.Contains(name))
             {
-                notes.Add($"{name}: already in the store.");
+                notes.Add(Strings.Fixes.Manifests.InStore(name));
                 continue;
             }
 
             var bytes = StoreFiles.TryReadAllBytes(source);
             if (bytes is null)
             {
-                notes.Add($"{name}: couldn't read {source}.");
+                notes.Add(Strings.Fixes.Manifests.Unreadable(name, source));
                 continue;
             }
 
             if (!LooksLikeManifest(bytes))
             {
-                notes.Add($"{name}: {source} doesn't look like a manifest, skipped.");
+                notes.Add(Strings.Fixes.Manifests.NotAManifest(name, source));
                 continue;
             }
 
@@ -73,8 +73,8 @@ public static class ManifestRestorer
 
     public static IEnumerable<string> Steps(ManifestStage stage)
     {
-        yield return $"Copy {stage.Items.Count} manifest{(stage.Items.Count == 1 ? "" : "s")} into WinSxS\\Manifests with backup rights (robocopy /B), so the folder's permissions stay untouched";
-        yield return "Give each one the owner and permissions of a manifest CBS made, so TrustedInstaller owns it like the rest";
+        yield return Strings.Fixes.Manifests.Steps.Copy(stage.Items.Count);
+        yield return Strings.Fixes.Manifests.Steps.Permissions;
         foreach (var item in stage.Items.Take(40))
         {
             yield return $"  {item.Name}";
@@ -82,7 +82,7 @@ public static class ManifestRestorer
 
         if (stage.Items.Count > 40)
         {
-            yield return $"  ... and {stage.Items.Count - 40} more";
+            yield return "  " + Strings.Checks.MoreLines(stage.Items.Count - 40);
         }
     }
 
@@ -99,7 +99,7 @@ public static class ManifestRestorer
             // Anything Windows put there since the plan stays as Windows put it.
             if (File.Exists(Path.Combine(context.Paths.Manifests, item.Name + ".manifest")))
             {
-                entry.Notes.Add($"{item.Name} was in the store already.");
+                entry.Notes.Add(Strings.Fixes.Manifests.AlreadyThere(item.Name));
                 File.Delete(item.StagedFile);
                 continue;
             }
@@ -113,7 +113,7 @@ public static class ManifestRestorer
         }
 
         Privileges.EnableStoreAccess();
-        progress.Report($"Copying {pending.Count} manifests into WinSxS\\Manifests");
+        progress.Report(Strings.Fixes.Manifests.Progress.Copying(pending.Count));
 
         // Not cancelled: a copy stopped halfway leaves files the journal doesn't know about.
         await StoreFiles.CopyIntoAsync(context.Processes, context.Paths, stage.Folder, context.Paths.Manifests, ["*.manifest"], recurse: false, CancellationToken.None).ConfigureAwait(false);
@@ -124,7 +124,7 @@ public static class ManifestRestorer
             var target = Path.Combine(context.Paths.Manifests, item.Name + ".manifest");
             if (!File.Exists(target))
             {
-                problems.Add($"{item.Name}: the copy didn't arrive.");
+                problems.Add(Strings.Fixes.Manifests.NotArrived(item.Name));
                 continue;
             }
 
@@ -141,7 +141,7 @@ public static class ManifestRestorer
             }
             catch (Exception ex)
             {
-                problems.Add($"{item.Name}: written, but the owner and permissions couldn't be copied ({ex.Message}).");
+                problems.Add(Strings.Fixes.Manifests.PermissionsFailed(item.Name, ex.Message));
             }
         }
 
@@ -181,16 +181,16 @@ public static class ManifestRestorer
         }
     }
 
-    public const string NoSources = "There are no sources to look in. Add a folder, a .zip, an .msu or a .wim on the Sources page, or download the update packages there.";
+    public static string NoSources => Strings.Fixes.Manifests.NoSources;
 }
 
 public sealed class RestoreManifestsFix : FixBase
 {
     public override string Id => FixIds.RestoreManifests;
 
-    public override string Title => "Restore missing manifests";
+    public override string Title => Strings.Fixes.Manifests.Restore.Title;
 
-    public override string Description => "Copies the missing manifests from your sources (update packages, install images, folders) into WinSxS\\Manifests, with the owner and permissions CBS gives its own.";
+    public override string Description => Strings.Fixes.Manifests.Restore.Description;
 
     public override FixRisk Risk => FixRisk.Medium;
 
@@ -199,15 +199,15 @@ public sealed class RestoreManifestsFix : FixBase
         var needs = findings.Items<ManifestNeed>().DistinctBy(n => n.Key, StringComparer.OrdinalIgnoreCase).ToList();
         if (needs.Count == 0)
         {
-            return Nothing("No missing manifests were found.");
+            return Nothing(Strings.Fixes.Manifests.Restore.NoneMissing);
         }
 
-        progress.Report("Reading WinSxS\\Manifests");
+        progress.Report(Strings.Checks.Records.Progress.Manifests);
         var catalog = await Task.Run(() => ManifestCatalog.Load(context.Paths, cancellationToken), cancellationToken).ConfigureAwait(false);
         var open = needs.Where(n => !IsPresent(catalog, n)).ToList();
         if (open.Count == 0)
         {
-            return Nothing("All of them are in the store now.");
+            return Nothing(Strings.Fixes.Manifests.Restore.AllThere);
         }
 
         var (session, index) = await ManifestRestorer.OpenSourcesAsync(context, progress, cancellationToken).ConfigureAwait(false);
@@ -226,7 +226,7 @@ public sealed class RestoreManifestsFix : FixBase
                 var names = candidates.Select(p => Path.GetFileNameWithoutExtension(p)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                 if (names.Count == 0)
                 {
-                    notes.Add($"{need.Display}: not in the sources.");
+                    notes.Add(Strings.Fixes.Manifests.NotInSources(need.Display));
                     continue;
                 }
 
@@ -234,7 +234,7 @@ public sealed class RestoreManifestsFix : FixBase
                 // unique is a guess, and a guessed manifest is worse than a missing one.
                 if (names.Count > 1)
                 {
-                    notes.Add($"{need.Display}: the sources have {names.Count} different manifests that could be it ({string.Join(", ", names.Take(3))}), so none is used.");
+                    notes.Add(Strings.Fixes.Manifests.Ambiguous(need.Display, names.Count, string.Join(", ", names.Take(3))));
                     continue;
                 }
 
@@ -245,13 +245,13 @@ public sealed class RestoreManifestsFix : FixBase
             if (stage.Items.Count == 0)
             {
                 ManifestRestorer.TryDelete(stage.Folder);
-                return Nothing("None of the missing manifests are in the sources.", notes.Concat(session.Notes));
+                return Nothing(Strings.Fixes.Manifests.Restore.NoneInSources, notes.Concat(session.Notes));
             }
 
             return Plan(
-                $"{stage.Items.Count} of {open.Count} missing manifests were found in the sources and are ready to copy.",
+                Strings.Fixes.Manifests.Restore.Found(stage.Items.Count, open.Count),
                 ManifestRestorer.Steps(stage),
-                notes.Append("Retry the install that failed right after: cleanup removes manifests nothing holds yet."),
+                notes.Append(Strings.Fixes.Manifests.Restore.Retry),
                 stage);
         }
     }
@@ -263,10 +263,10 @@ public sealed class RestoreManifestsFix : FixBase
         var (written, problems) = await ManifestRestorer.ApplyAsync(context, stage, entry, progress).ConfigureAwait(false);
         if (problems.Count > 0)
         {
-            return Partly($"Restored {written} of {stage.Items.Count} manifests.", entry, problems);
+            return Partly(Strings.Fixes.Manifests.Partly(written, stage.Items.Count), entry, problems);
         }
 
-        return Succeeded($"Restored {Plural(written, "manifest")}. Retry the install that failed now.", entry);
+        return Succeeded(Strings.Fixes.Manifests.Restore.Done(written), entry);
     }
 
     private static bool IsPresent(ManifestCatalog catalog, ManifestNeed need)
@@ -317,9 +317,9 @@ public sealed class CheckpointManifestsTool : FixBase
 {
     public override string Id => FixIds.CheckpointManifests;
 
-    public override string Title => "Restore checkpoint manifests";
+    public override string Title => Strings.Fixes.Manifests.Checkpoint.Title;
 
-    public override string Description => "Copies the checkpoint package's manifests into WinSxS\\Manifests for components the store has only at older versions. Needs the checkpoint package as a source. Run it right before retrying the update, because cleanup removes manifests nothing holds yet.";
+    public override string Description => Strings.Fixes.Manifests.Checkpoint.Description;
 
     public override FixRisk Risk => FixRisk.Medium;
 
@@ -330,10 +330,10 @@ public sealed class CheckpointManifestsTool : FixBase
         var version = context.Cbs.GetCheckpointComponentVersion();
         if (version is null || Keyform.TryVersion(version) is not { } checkpoint)
         {
-            return Nothing("No checkpoint cumulative update is staged on this PC, so there is no checkpoint version to restore.");
+            return Nothing(Strings.Fixes.Manifests.Checkpoint.NoCheckpoint);
         }
 
-        progress.Report("Reading WinSxS\\Manifests");
+        progress.Report(Strings.Checks.Records.Progress.Manifests);
         var catalog = await Task.Run(() => ManifestCatalog.Load(context.Paths, cancellationToken), cancellationToken).ConfigureAwait(false);
 
         var (session, index) = await ManifestRestorer.OpenSourcesAsync(context, progress, cancellationToken).ConfigureAwait(false);
@@ -382,28 +382,28 @@ public sealed class CheckpointManifestsTool : FixBase
 
             var notes = new List<string>
             {
-                $"{version} manifests in the sources: {seen}",
-                $"  for components not on this PC: {notInStore}",
-                $"  with no older version in the store: {noOlder}",
-                $"  already in the store: {already}",
+                Strings.Fixes.Manifests.Checkpoint.Seen(version, seen),
+                "  " + Strings.Fixes.Manifests.Checkpoint.NotInStore(notInStore),
+                "  " + Strings.Fixes.Manifests.Checkpoint.NoOlder(noOlder),
+                "  " + Strings.Fixes.Manifests.Checkpoint.Already(already),
             };
 
             if (seen == 0)
             {
-                return Nothing($"The sources have no {version} manifests. Add the checkpoint package (the smaller .msu of the cumulative update, or its .wim) on the Sources page.", notes.Concat(session.Notes));
+                return Nothing(Strings.Fixes.Manifests.Checkpoint.NoneInSources(version), notes.Concat(session.Notes));
             }
 
             var stage = await Task.Run(() => ManifestRestorer.Stage(context, catalog, picks, notes, cancellationToken), cancellationToken).ConfigureAwait(false);
             if (stage.Items.Count == 0)
             {
                 ManifestRestorer.TryDelete(stage.Folder);
-                return Nothing("The store has every checkpoint manifest it needs.", notes);
+                return Nothing(Strings.Fixes.Manifests.Checkpoint.NoneMissing, notes);
             }
 
             return Plan(
-                $"{stage.Items.Count} {version} manifests are missing for components the store has at an older version.",
+                Strings.Fixes.Manifests.Checkpoint.Found(stage.Items.Count, version),
                 ManifestRestorer.Steps(stage),
-                notes.Append("Retry the update right after: cleanup removes manifests nothing holds yet."),
+                notes.Append(Strings.Fixes.Manifests.Checkpoint.Retry),
                 stage);
         }
     }
@@ -415,9 +415,9 @@ public sealed class CheckpointManifestsTool : FixBase
         var (written, problems) = await ManifestRestorer.ApplyAsync(context, stage, entry, progress).ConfigureAwait(false);
         if (problems.Count > 0)
         {
-            return Partly($"Restored {written} of {stage.Items.Count} manifests.", entry, problems);
+            return Partly(Strings.Fixes.Manifests.Partly(written, stage.Items.Count), entry, problems);
         }
 
-        return Succeeded($"Restored {Plural(written, "manifest")}. Retry the update now.", entry);
+        return Succeeded(Strings.Fixes.Manifests.Checkpoint.Done(written), entry);
     }
 }

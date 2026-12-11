@@ -28,7 +28,7 @@ public sealed class SourceIndex
         var index = new SourceIndex();
         foreach (var root in roots)
         {
-            progress?.Report($"Indexing {root}");
+            progress?.Report(Strings.Sources.Progress.Indexing(root));
             var stack = new Stack<string>();
             stack.Push(root);
             while (stack.Count > 0)

@@ -15,7 +15,7 @@ public static class BackupRegistry
             var rc = NativeMethods.RegSetValueExW(key, name, 0, (int)kind, data, data.Length);
             if (rc != NativeMethods.ERROR_SUCCESS)
             {
-                throw new System.ComponentModel.Win32Exception(rc, $"Could not write {name} in HKLM\\{subKey}");
+                throw new System.ComponentModel.Win32Exception(rc, Strings.Common.Registry.CouldNotWrite(name, subKey));
             }
         }
         finally
@@ -41,7 +41,7 @@ public static class BackupRegistry
 
             if (rc != NativeMethods.ERROR_SUCCESS)
             {
-                throw new System.ComponentModel.Win32Exception(rc, $"Could not delete {name} in HKLM\\{subKey}");
+                throw new System.ComponentModel.Win32Exception(rc, Strings.Common.Registry.CouldNotDelete(name, subKey));
             }
 
             return true;
@@ -81,7 +81,7 @@ public static class BackupRegistry
         {
             if (existing is null)
             {
-                throw new InvalidOperationException($"HKLM\\{subKey} does not exist.");
+                throw new InvalidOperationException(Strings.Common.Registry.Missing(subKey));
             }
         }
 
@@ -98,7 +98,7 @@ public static class BackupRegistry
             out _);
         if (rc != NativeMethods.ERROR_SUCCESS)
         {
-            throw new System.ComponentModel.Win32Exception(rc, $"Could not open HKLM\\{subKey} for writing");
+            throw new System.ComponentModel.Win32Exception(rc, Strings.Common.Registry.CouldNotOpen(subKey));
         }
 
         return key;

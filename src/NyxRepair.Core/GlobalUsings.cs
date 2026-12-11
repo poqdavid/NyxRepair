@@ -4,6 +4,7 @@ global using System.Text;
 global using System.Text.RegularExpressions;
 global using Microsoft.Win32;
 global using NyxRepair.Core.Infrastructure;
+global using NyxRepair.Core.Localization;
 global using NyxRepair.Core.Model;
 global using NyxRepair.Core.Native;
 global using NyxRepair.Core.Servicing;

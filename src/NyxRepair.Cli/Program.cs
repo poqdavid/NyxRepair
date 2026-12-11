@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using NyxRepair.Core;
 using NyxRepair.Core.Engine;
 using NyxRepair.Core.Fixes;
 using NyxRepair.Core.Infrastructure;
+using NyxRepair.Core.Localization;
 using NyxRepair.Core.Model;
 using NyxRepair.Core.Native;
 using Serilog;
@@ -24,9 +26,21 @@ internal static class Program
             {
                 e.Cancel = true;
                 cancel.Cancel();
-                Console.Error.WriteLine("Cancelling, finishing the current step...");
+                Console.Error.WriteLine(Strings.Common.Cancelling);
             }
         };
+
+        // The language comes first, so even a complaint about the other options is in it.
+        var language = Options.FindLanguage(args);
+        if (language is null || !Localizer.Use(language))
+        {
+            Localizer.Use(SettingsStore.SavedLanguage());
+            if (language is not null)
+            {
+                Console.Error.WriteLine(Strings.Cli.UnknownLanguage(language, Localizer.Language.Name));
+                language = null;
+            }
+        }
 
         Options options;
         try
@@ -36,7 +50,7 @@ internal static class Program
         catch (ArgumentException ex)
         {
             Console.Error.WriteLine(ex.Message);
-            Console.Error.WriteLine("Run \"nyxrepair-cli help\" for the commands.");
+            Console.Error.WriteLine(Strings.Cli.RunHelp);
             return 64;
         }
 
@@ -62,11 +76,11 @@ internal static class Program
         try
         {
             Action<LoggerConfiguration>? logging = options.Verbose ? LogToConsole : null;
-            context = RepairHost.CreateContext("cli", logging);
+            context = RepairHost.CreateContext("cli", logging, language: language);
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"Error: could not set up NyxRepair's data folder: {ex.Message}");
+            Console.Error.WriteLine(Strings.Cli.DataFolderFailed(ex.Message));
             return 1;
         }
 
@@ -94,13 +108,13 @@ internal static class Program
             catch (OperationCanceledException)
             {
                 log.Information("{Command} was cancelled", options.Command);
-                Console.Error.WriteLine("Cancelled.");
+                Console.Error.WriteLine(Strings.Engine.Cancelled);
                 return 130;
             }
             catch (Exception ex)
             {
                 log.Error(ex, "{Command} failed", options.Command);
-                Console.Error.WriteLine($"Error: {ex.Message}");
+                Console.Error.WriteLine(Strings.Cli.Error(ex.Message));
                 return 1;
             }
         }
@@ -110,48 +124,16 @@ internal static class Program
     private static void LogToConsole(LoggerConfiguration logging) =>
         logging.WriteTo.Console(
             outputTemplate: RepairLogging.ConsoleTemplate,
-            formatProvider: System.Globalization.CultureInfo.InvariantCulture,
+            formatProvider: CultureInfo.InvariantCulture,
             standardErrorFromLevel: LogEventLevel.Verbose);
 
     private static int Unknown(string command)
     {
-        Console.Error.WriteLine($"Unknown command \"{command}\". Run \"nyxrepair-cli help\" for the commands.");
+        Console.Error.WriteLine(Strings.Cli.UnknownCommand(command));
         return 64;
     }
 
-    private static void PrintHelp()
-    {
-        Console.WriteLine($"""
-            NyxRepair {RepairInfo.Version}: finds and fixes what breaks Windows updates.
-
-            Usage: nyxrepair-cli <command> [options]
-
-              scan [--slow] [--json] [--out <file>]
-                  Runs the checks. --slow adds the DISM checks (several minutes).
-                  Findings are numbered for "fix". Exit code 2 means errors or warnings.
-              fix <number...|all> [--slow] [--yes] [--include-optional]
-                  Scans, then fixes the numbered findings (or all fixable ones). Each fix
-                  shows its plan and asks first, unless --yes is given. "all" leaves out
-                  optional fixes, which remove things that may still be wanted, unless
-                  --include-optional is given.
-              tools
-                  Lists the tools (things to run on purpose, not tied to a finding).
-              tool <id> [--yes]
-                  Runs a tool, like "tool component-cleanup".
-              history
-                  Lists the changes made so far.
-              undo <id> [--yes]
-                  Undoes a change from the history (the first characters of its id are enough).
-              collect-logs
-                  Zips the servicing logs to the desktop.
-              version
-
-            Add --verbose (-v) to any command to see the log as it is written, on stderr.
-            The log is also kept in %ProgramData%\NyxRepair\logs, one file a day.
-
-            Most commands need an elevated (administrator) prompt.
-            """);
-    }
+    private static void PrintHelp() => Console.WriteLine(Strings.Cli.Help(RepairInfo.Version));
 }
 
 internal sealed class Options
@@ -171,6 +153,20 @@ internal sealed class Options
     public bool IncludeOptional { get; private set; }
 
     public string? Out { get; private set; }
+
+    /// <summary>The value of --lang, read before everything else so errors come in that language.</summary>
+    public static string? FindLanguage(string[] args)
+    {
+        for (var i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i].Equals("--lang", StringComparison.OrdinalIgnoreCase))
+            {
+                return args[i + 1];
+            }
+        }
+
+        return null;
+    }
 
     public static Options Parse(string[] args)
     {
@@ -200,15 +196,24 @@ internal sealed class Options
                 case "--out":
                     if (i + 1 >= args.Length)
                     {
-                        throw new ArgumentException("--out needs a file name.");
+                        throw new ArgumentException(Strings.Cli.OutNeedsFile);
                     }
 
                     options.Out = args[++i];
                     break;
+                case "--lang":
+                    if (i + 1 >= args.Length)
+                    {
+                        throw new ArgumentException(Strings.Cli.LangNeedsValue);
+                    }
+
+                    // Already applied by Main; skipped here so it isn't taken as the command.
+                    i++;
+                    break;
                 default:
                     if (arg.StartsWith("--", StringComparison.Ordinal))
                     {
-                        throw new ArgumentException($"Unknown option {arg}.");
+                        throw new ArgumentException(Strings.Cli.UnknownOption(arg));
                     }
 
                     if (options.Command is null)
@@ -242,7 +247,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
         if (options.Out is { } file)
         {
             await File.WriteAllTextAsync(file, engine.Context.LastScanReport ?? "", cancellationToken).ConfigureAwait(false);
-            Console.Error.WriteLine($"Report saved to {file}");
+            Console.Error.WriteLine(Strings.Cli.ReportSaved(file));
         }
 
         if (options.Json)
@@ -284,7 +289,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
 
         if (options.Arguments.Count == 0)
         {
-            Console.Error.WriteLine("Say which findings to fix: \"nyxrepair-cli fix 2 5\" or \"nyxrepair-cli fix all\". \"nyxrepair-cli scan\" numbers them.");
+            Console.Error.WriteLine(Strings.Cli.SayWhichFindings);
             return 64;
         }
 
@@ -300,13 +305,13 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
             var leftOut = fixable.Where(p => p.Value.IsOptional && !options.IncludeOptional).ToList();
             if (leftOut.Count > 0)
             {
-                Console.WriteLine($"Left out {(leftOut.Count == 1 ? "1 optional fix" : $"{leftOut.Count} optional fixes")}, which remove things that may still be wanted:");
+                Console.WriteLine(Strings.Cli.LeftOut(leftOut.Count));
                 foreach (var (number, finding) in leftOut)
                 {
                     Console.WriteLine($"  #{number} {finding.Title}");
                 }
 
-                Console.WriteLine($"To fix {(leftOut.Count == 1 ? "it" : "them")} too, add --include-optional, or give {(leftOut.Count == 1 ? "its number" : "their numbers")}.");
+                Console.WriteLine(Strings.Cli.LeftOutHow(leftOut.Count));
             }
         }
         else
@@ -315,13 +320,13 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
             {
                 if (!int.TryParse(argument, out var number) || !byNumber.TryGetValue(number, out var finding))
                 {
-                    Console.Error.WriteLine($"There is no finding {argument}. Run \"nyxrepair-cli scan\" to see the numbers.");
+                    Console.Error.WriteLine(Strings.Cli.NoSuchFinding(argument));
                     return 64;
                 }
 
                 if (!finding.IsFixable)
                 {
-                    Console.Error.WriteLine($"#{number} ({finding.Title}) has no automatic fix.");
+                    Console.Error.WriteLine(Strings.Cli.NoAutomaticFix(number, finding.Title));
                     continue;
                 }
 
@@ -331,7 +336,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
 
         if (chosen.Count == 0)
         {
-            Console.WriteLine("Nothing to fix.");
+            Console.WriteLine(Strings.Cli.NothingToFix);
             return 0;
         }
 
@@ -347,7 +352,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
             }
 
             Console.WriteLine();
-            Console.WriteLine($"{fix.Title}, for:");
+            Console.WriteLine(Strings.Cli.FixFor(fix.Title));
             foreach (var finding in group)
             {
                 Console.WriteLine($"  #{numbers[finding]} {finding.Title}");
@@ -366,7 +371,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
     {
         foreach (var tool in engine.Tools)
         {
-            Console.WriteLine($"{ShortId(tool.Id),-22} {tool.Title} ({tool.Risk.ToString().ToLowerInvariant()} risk)");
+            Console.WriteLine($"{ShortId(tool.Id),-22} {Strings.Cli.ToolLine(tool.Title, tool.Risk)}");
             Console.WriteLine($"{"",-22} {tool.Description}");
             Console.WriteLine();
         }
@@ -378,7 +383,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
     {
         if (options.Arguments.Count == 0)
         {
-            Console.Error.WriteLine("Say which tool: \"nyxrepair-cli tools\" lists them.");
+            Console.Error.WriteLine(Strings.Cli.SayWhichTool);
             return 64;
         }
 
@@ -390,7 +395,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
         var tool = engine.Tools.FirstOrDefault(t => t.Id.Equals(id, StringComparison.OrdinalIgnoreCase) || ShortId(t.Id).Equals(id, StringComparison.OrdinalIgnoreCase));
         if (tool is null)
         {
-            Console.Error.WriteLine($"There is no tool \"{id}\". \"nyxrepair-cli tools\" lists them.");
+            Console.Error.WriteLine(Strings.Cli.NoSuchTool(id));
             return 64;
         }
 
@@ -408,13 +413,15 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
         var entries = engine.Context.Journal.Load().OrderByDescending(e => e.AppliedAt).ToList();
         if (entries.Count == 0)
         {
-            Console.WriteLine("Nothing has been changed yet.");
+            Console.WriteLine(Strings.Cli.NothingChanged);
             return 0;
         }
 
         foreach (var entry in entries)
         {
-            var status = entry.UndoneAt is { } undone ? $"undone {undone:yyyy-MM-dd HH:mm}" : entry.CanUndo ? $"{entry.Actions.Count} change(s), can be undone" : "no undo";
+            var status = entry.UndoneAt is { } undone
+                ? Strings.Cli.Undone(undone.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture))
+                : entry.CanUndo ? Strings.History.CanUndo(entry.Actions.Count) : Strings.Cli.NoUndo;
             Console.WriteLine($"{entry.Id.ToString("N")[..8]}  {entry.AppliedAt:yyyy-MM-dd HH:mm}  {entry.Title}  [{status}]");
             foreach (var note in entry.Notes)
             {
@@ -429,7 +436,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
     {
         if (options.Arguments.Count == 0)
         {
-            Console.Error.WriteLine("Say which change: \"nyxrepair-cli history\" lists them with their ids.");
+            Console.Error.WriteLine(Strings.Cli.SayWhichChange);
             return 64;
         }
 
@@ -444,18 +451,18 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
             .ToList();
         if (matches.Count != 1)
         {
-            Console.Error.WriteLine(matches.Count == 0 ? $"No change has an id starting with {prefix}." : $"More than one change has an id starting with {prefix}; give more of it.");
+            Console.Error.WriteLine(matches.Count == 0 ? Strings.Cli.NoSuchChange(prefix) : Strings.Cli.AmbiguousChange(prefix));
             return 64;
         }
 
         var entry = matches[0];
-        Console.WriteLine($"Undo {entry.Title} from {entry.AppliedAt:yyyy-MM-dd HH:mm}:");
+        Console.WriteLine(Strings.Cli.UndoHeader(entry.Title, entry.AppliedAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture)));
         foreach (var action in entry.Actions)
         {
             Console.WriteLine($"  {action.Kind}: {action.Path}{(action.Name is null ? "" : $" ({action.Name})")}");
         }
 
-        if (!options.Yes && !Confirm("Undo this?"))
+        if (!options.Yes && !Confirm(Strings.Cli.ConfirmUndo))
         {
             return 0;
         }
@@ -501,8 +508,8 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
             return true;
         }
 
-        Console.WriteLine($"  Risk: {fix.Risk}");
-        Console.WriteLine("  Steps:");
+        Console.WriteLine("  " + Strings.Fixes.Workflow.Risk(fix.Risk));
+        Console.WriteLine("  " + Strings.Cli.Steps);
         foreach (var step in plan.Steps)
         {
             Console.WriteLine($"    {step}");
@@ -510,16 +517,16 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
 
         if (plan.Warnings.Count > 0)
         {
-            Console.WriteLine("  Good to know:");
+            Console.WriteLine("  " + Strings.Fixes.Workflow.Warnings);
             foreach (var warning in plan.Warnings)
             {
                 Console.WriteLine($"    {warning}");
             }
         }
 
-        if (confirm && !options.Yes && !Confirm("Apply?"))
+        if (confirm && !options.Yes && !Confirm(Strings.Cli.ConfirmApply))
         {
-            Console.WriteLine("  Skipped.");
+            Console.WriteLine("  " + Strings.Cli.Skipped);
             return true;
         }
 
@@ -549,14 +556,14 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
 
                 if (finding.Details.Count > 12)
                 {
-                    Console.WriteLine($"         ... {finding.Details.Count - 12} more lines in the report (--out)");
+                    Console.WriteLine("         " + Strings.Cli.MoreLines(finding.Details.Count - 12));
                 }
 
                 if (finding.FixId is { } fixId)
                 {
-                    Console.WriteLine(finding.IsOptional
-                        ? $"       Optional fix: nyxrepair-cli fix {numbers[finding]}   ({fixId}). \"fix all\" leaves it out without --include-optional."
-                        : $"       Fixable: nyxrepair-cli fix {numbers[finding]}   ({fixId})");
+                    Console.WriteLine("       " + (finding.IsOptional
+                        ? Strings.Cli.OptionalFix(numbers[finding], fixId)
+                        : Strings.Cli.Fixable(numbers[finding], fixId)));
                 }
             }
         }
@@ -564,7 +571,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
 
     private static void PrintResult(FixResult result)
     {
-        Console.WriteLine(result.Success ? $"  Done: {result.Message}" : $"  Not finished: {result.Message}");
+        Console.WriteLine("  " + (result.Success ? Strings.Cli.Done(result.Message) : Strings.Cli.NotFinished(result.Message)));
         foreach (var detail in result.Details)
         {
             Console.WriteLine($"    {detail}");
@@ -575,13 +582,16 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
     {
         if (Console.IsInputRedirected)
         {
-            Console.Error.WriteLine("  No console to ask on; add --yes to apply without asking.");
+            Console.Error.WriteLine("  " + Strings.Cli.NoConsole);
             return false;
         }
 
-        Console.Write($"  {question} [y/N] ");
-        var answer = Console.ReadLine();
-        return answer is not null && (answer.Trim().Equals("y", StringComparison.OrdinalIgnoreCase) || answer.Trim().Equals("yes", StringComparison.OrdinalIgnoreCase));
+        Console.Write($"  {question} {Strings.Cli.ConfirmChoices} ");
+        var answer = Console.ReadLine()?.Trim();
+
+        // English answers always count, so a script that types "y" works in any language.
+        var yes = Strings.Cli.YesAnswers.Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Append("y").Append("yes");
+        return answer is not null && yes.Contains(answer, StringComparer.CurrentCultureIgnoreCase);
     }
 
     private static string ShortId(string id) => id.StartsWith("tool.", StringComparison.Ordinal) ? id["tool.".Length..] : id;
@@ -590,7 +600,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
     {
         if (!Privileges.IsElevated())
         {
-            Console.Error.WriteLine("Not running as administrator: most checks will be skipped. Run from an elevated prompt.");
+            Console.Error.WriteLine(Strings.Cli.NotElevated);
         }
     }
 
@@ -601,7 +611,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
             return true;
         }
 
-        Console.Error.WriteLine("This needs an elevated (administrator) prompt.");
+        Console.Error.WriteLine(Strings.Cli.NeedsElevation);
         return false;
     }
 }

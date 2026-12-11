@@ -71,7 +71,7 @@ public static class StoreFiles
             IntPtr.Zero);
         if (handle.IsInvalid)
         {
-            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), $"Could not delete {path}");
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), Strings.Common.CouldNotDeleteFile(path));
         }
     }
 
@@ -102,7 +102,7 @@ public static class StoreFiles
             IntPtr.Zero);
         if (handle.IsInvalid)
         {
-            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), $"Could not delete folder {path}");
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), Strings.Common.CouldNotDeleteFolder(path));
         }
 
         return true;
@@ -140,7 +140,7 @@ public static class StoreFiles
         // Robocopy uses exit codes below 8 for the different kinds of success.
         if (result.ExitCode >= 8)
         {
-            throw new IOException($"robocopy failed with exit code {result.ExitCode}: {result.Tail()}");
+            throw new IOException(Strings.Common.RobocopyFailed(result.ExitCode, result.Tail()));
         }
     }
 }

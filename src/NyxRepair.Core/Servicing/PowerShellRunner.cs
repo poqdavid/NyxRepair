@@ -28,7 +28,7 @@ public static class PowerShellRunner
         var result = await RunAsync(context, $"@({pipeline}) | ConvertTo-Json -Depth 4 -Compress", cancellationToken).ConfigureAwait(false);
         if (!result.Succeeded)
         {
-            throw new InvalidOperationException($"PowerShell failed (exit code {result.ExitCode}): {result.Tail(3)}");
+            throw new InvalidOperationException(Strings.Servicing.PowerShellFailed(result.ExitCode, result.Tail(3)));
         }
 
         // Anything a cmdlet writes to stderr lands in the same output, before the JSON.

@@ -6,7 +6,7 @@ public sealed class ImageMounter(RepairContext context)
     public async Task<string?> MountReadOnlyAsync(string wimFile, IProgress<string>? progress, CancellationToken cancellationToken)
     {
         var mountDir = context.Paths.NewWorkDirectory("mount");
-        progress?.Report($"Mounting {Path.GetFileName(wimFile)} read-only (this can take a few minutes)...");
+        progress?.Report(Strings.Sources.Progress.Mounting(Path.GetFileName(wimFile)));
         var result = await context.Processes.RunAsync(
             context.Paths.SystemTool("dism.exe"),
             ["/English", "/Mount-Image", $"/ImageFile:{wimFile}", "/Index:1", $"/MountDir:{mountDir}", "/ReadOnly"],

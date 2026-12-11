@@ -5,6 +5,12 @@ namespace NyxRepair.Core.Infrastructure;
 
 public sealed class RepairSettings
 {
+    /// <summary>
+    /// The language NyxRepair shows its text in, like "sv" or "pt-BR". Empty follows Windows'
+    /// display language. Logs stay in English whatever this says.
+    /// </summary>
+    public string? Language { get; set; }
+
     /// <summary>Folders, .zip, .msu, .cab or .wim files to look in for manifests and component files.</summary>
     public List<string> SourcePaths { get; set; } = [];
 
@@ -39,6 +45,31 @@ public sealed class SettingsStore
     }
 
     public RepairSettings Current { get; private set; }
+
+    /// <summary>
+    /// The language saved in settings.json, read without a context, for the command line's
+    /// help text. Looks where <see cref="RepairHost.CreateContext"/> would keep the data.
+    /// </summary>
+    public static string? SavedLanguage()
+    {
+        foreach (var root in new[] { null, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NyxRepair") })
+        {
+            try
+            {
+                var file = new RepairPaths(root).SettingsFile;
+                if (File.Exists(file))
+                {
+                    return JsonSerializer.Deserialize<RepairSettings>(File.ReadAllText(file))?.Language;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                // Help in Windows' language is fine when the settings can't be read.
+            }
+        }
+
+        return null;
+    }
 
     public event Action? Changed;
 
@@ -75,7 +106,11 @@ public sealed class SettingsStore
     {
         try
         {
-            File.WriteAllText(_paths.SettingsFile, JsonSerializer.Serialize(Current, JsonOptions));
+            // Written next to the old file and swapped in, so a crash or a full disk mid-write
+            // leaves the previous settings rather than half a file.
+            var temporary = _paths.SettingsFile + ".tmp";
+            File.WriteAllText(temporary, JsonSerializer.Serialize(Current, JsonOptions));
+            File.Move(temporary, _paths.SettingsFile, overwrite: true);
         }
         catch (Exception ex)
         {

@@ -71,23 +71,17 @@ public static class WindowsParts
 
     public static string DescribeCulture(string culture)
     {
-        try
-        {
-            return $"{CultureInfo.GetCultureInfo(culture).EnglishName} ({culture})";
-        }
-        catch (CultureNotFoundException)
-        {
-            return culture;
-        }
+        var name = Localizer.LanguageName(culture);
+        return name.Equals(culture, StringComparison.OrdinalIgnoreCase) ? culture : $"{name} ({culture})";
     }
 
     public static string DescribeLanguageFeature(string feature) => feature.ToLowerInvariant() switch
     {
-        "basic" => "typing and spell checking",
-        "handwriting" => "handwriting",
-        "ocr" => "text recognition (OCR)",
-        "speech" => "speech recognition",
-        "texttospeech" => "text-to-speech",
+        "basic" => Strings.Servicing.LanguageFeature.Basic,
+        "handwriting" => Strings.Servicing.LanguageFeature.Handwriting,
+        "ocr" => Strings.Servicing.LanguageFeature.Ocr,
+        "speech" => Strings.Servicing.LanguageFeature.Speech,
+        "texttospeech" => Strings.Servicing.LanguageFeature.TextToSpeech,
         _ => feature,
     };
 

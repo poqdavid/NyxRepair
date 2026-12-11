@@ -11,8 +11,8 @@ public sealed partial class JournalItemViewModel(JournalEntry entry, Func<Journa
     public bool CanUndo => Entry.CanUndo;
 
     public string StatusText => Entry.UndoneAt is { } undone
-        ? $"Undone {undone:yyyy-MM-dd HH:mm}"
-        : Entry.Actions.Count > 0 ? $"{Entry.Actions.Count} change(s), can be undone" : "No undo for this one";
+        ? Strings.History.UndoneAt(undone.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture))
+        : Entry.Actions.Count > 0 ? Strings.History.CanUndo(Entry.Actions.Count) : Strings.History.NoUndo;
 
     public string StatusGlyph => Entry.UndoneAt is not null ? Palette.GlyphUndo : Entry.Actions.Count > 0 ? Palette.GlyphCheck : Palette.GlyphRepair;
 
@@ -58,7 +58,7 @@ public sealed partial class HistoryViewModel : PageViewModel
         Refresh();
     }
 
-    public override string Title => "History";
+    public override string Title => Strings.History.Title;
 
     public override string Glyph => "\uE81C";
 
@@ -67,6 +67,12 @@ public sealed partial class HistoryViewModel : PageViewModel
     public ObservableCollection<JournalItemViewModel> Entries { get; } = [];
 
     public override void OnShown() => Refresh();
+
+    public override void OnLanguageChanged()
+    {
+        base.OnLanguageChanged();
+        Refresh();
+    }
 
     [RelayCommand]
     private void Refresh()
@@ -86,15 +92,15 @@ public sealed partial class HistoryViewModel : PageViewModel
     private async Task UndoAsync(JournalItemViewModel item)
     {
         var actions = string.Join(Environment.NewLine, item.Entry.Actions.Select(a => $"• {a.Kind}: {a.Path}{(a.Name is null ? "" : $" ({a.Name})")}"));
-        if (!await _dialogs.ConfirmAsync($"Undo {item.Title}?", $"Puts back what this change did on {item.When}.", actions, "Undo", "Cancel"))
+        if (!await _dialogs.ConfirmAsync(Strings.History.UndoQuestion(item.Title), Strings.History.UndoText(item.When), actions, Strings.History.UndoButton, Strings.Common.Cancel))
         {
             return;
         }
 
-        using var operation = Activity.TryBegin($"Undoing {item.Title}", cancellable: false);
+        using var operation = Activity.TryBegin(Strings.History.Undoing(item.Title), cancellable: false);
         if (operation is null)
         {
-            await _dialogs.ShowAsync("Busy", "Something else is running. Wait for it to finish.");
+            await _dialogs.ShowAsync(Strings.Common.Busy, Strings.Common.BusyNoCancel);
             return;
         }
 
@@ -102,12 +108,12 @@ public sealed partial class HistoryViewModel : PageViewModel
         {
             var result = await _engine.UndoAsync(item.Entry, operation.Progress, operation.Token);
             operation.EndText = result.Message;
-            await _dialogs.ShowAsync(result.Success ? "Undone" : "Undo not finished", result.Message, string.Join(Environment.NewLine, result.Details));
+            await _dialogs.ShowAsync(result.Success ? Strings.History.Undone : Strings.History.UndoNotFinished, result.Message, string.Join(Environment.NewLine, result.Details));
         }
         catch (Exception ex)
         {
-            operation.EndText = "Undo failed";
-            await _dialogs.ShowAsync("Undo failed", ex.Message);
+            operation.EndText = Strings.History.UndoFailed;
+            await _dialogs.ShowAsync(Strings.History.UndoFailed, ex.Message);
         }
 
         Refresh();

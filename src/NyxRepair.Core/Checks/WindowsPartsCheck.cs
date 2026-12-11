@@ -9,13 +9,13 @@ namespace NyxRepair.Core.Checks;
 /// </summary>
 public sealed class WindowsPartsCheck : CheckBase
 {
-    private const string InstallFromSettings = "It can be added again from Settings, which installs it whole.";
+    private static string InstallFromSettings => Strings.Checks.Parts.InstallFromSettings;
 
     public override string Id => "parts.half-installed";
 
-    public override string Title => "Half installed Windows parts";
+    public override string Title => Strings.Checks.Parts.Title;
 
-    public override string Description => "Finds parts of Windows that are only half there: display languages without their language pack or basic features, language features left behind, Features on Demand and optional features stuck part way, and Store or built-in apps missing their files or a package they need. Windows Update tends to retry unfinished parts with every update, and can fail on them.";
+    public override string Description => Strings.Checks.Parts.Description;
 
     public override CheckCategory Category => CheckCategory.WindowsParts;
 
@@ -32,10 +32,10 @@ public sealed class WindowsPartsCheck : CheckBase
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         // Each source is read on its own, so one that can't be read still leaves the rest.
-        progress.Report("Listing Store and built-in apps");
-        var apps = await TryReadAsync(context, findings, "apps", "Store and built-in apps", () => ReadAppsAsync(context, cancellationToken)).ConfigureAwait(false);
-        progress.Report("Listing Features on Demand and optional features");
-        var image = await TryReadAsync(context, findings, "image", "Features on Demand and optional features", () => ReadImageAsync(cancellationToken)).ConfigureAwait(false);
+        progress.Report(Strings.Checks.Parts.Progress.Apps);
+        var apps = await TryReadAsync(context, findings, "apps", Strings.Sources.Apps, () => ReadAppsAsync(context, cancellationToken)).ConfigureAwait(false);
+        progress.Report(Strings.Checks.Parts.Progress.Image);
+        var image = await TryReadAsync(context, findings, "image", Strings.Sources.Image, () => ReadImageAsync(cancellationToken)).ConfigureAwait(false);
 
         if (apps is not null)
         {
@@ -51,7 +51,7 @@ public sealed class WindowsPartsCheck : CheckBase
 
         if (apps is not null)
         {
-            progress.Report("Reading app manifests");
+            progress.Report(Strings.Checks.Parts.Progress.Manifests);
             findings.AddRange(await Task.Run(() => BrokenApps(apps).ToList(), cancellationToken).ConfigureAwait(false));
         }
 
@@ -116,8 +116,8 @@ public sealed class WindowsPartsCheck : CheckBase
             findings.Add(Make(
                 $"unreadable:{key}",
                 Severity.Info,
-                $"Could not read {what}",
-                "That part of the check was skipped; the rest ran. The log has the details.",
+                Strings.Checks.Parts.Unreadable.Title(what),
+                Strings.Checks.Parts.Unreadable.Summary,
                 [ex.Message]));
             return null;
         }
@@ -205,9 +205,9 @@ public sealed class WindowsPartsCheck : CheckBase
             yield return Make(
                 $"lxp:{culture}",
                 Severity.Warning,
-                $"{WindowsParts.DescribeCulture(culture)} is only half installed",
-                "Its language experience pack is installed but the language pack isn't. Windows Update keeps trying to add the language pack with each update, and when that fails it takes the update down with it. Removing the experience pack stops that; the language can be added again properly from Settings.",
-                [$"Package: {lxp.FullName}", "Language pack installed: no"],
+                Strings.Checks.Parts.HalfLanguage.Title(WindowsParts.DescribeCulture(culture)),
+                Strings.Checks.Parts.HalfLanguage.Summary,
+                [Strings.Checks.Parts.HalfLanguage.Package(lxp.FullName), Strings.Checks.Parts.HalfLanguage.NoLanguagePack],
                 FixIds.RemoveLanguageExperiencePack,
                 new LanguagePackRemoval(lxp.FullName, culture));
         }
@@ -229,13 +229,13 @@ public sealed class WindowsPartsCheck : CheckBase
             yield return Make(
                 $"language-halfway:{group.Key}",
                 waitForRestart ? Severity.Info : Severity.Warning,
-                $"{WindowsParts.DescribeCulture(group.Key)}: {string.Join(", ", items.Select(x => WindowsParts.DescribeLanguageFeature(x.Parsed.Feature)))} stuck part way",
+                Strings.Checks.Parts.StuckLanguageFeatures.Title(WindowsParts.DescribeCulture(group.Key), string.Join(", ", items.Select(x => WindowsParts.DescribeLanguageFeature(x.Parsed.Feature)))),
                 waitForRestart
-                    ? "A restart is pending and should finish these. Restart, then scan again."
-                    : $"These language features started installing or uninstalling and never finished, and Windows Update tends to retry them with every update. Removing them clears that. {InstallFromSettings}",
-                items.Select(x => $"{x.Parsed.Name}: {OnlineImage.StateText(x.Part.State)}"),
+                    ? Strings.Checks.Parts.RestartPending.Many
+                    : Strings.Checks.Parts.StuckLanguageFeatures.Summary(InstallFromSettings),
+                items.Select(x => Strings.Checks.Parts.PartState(x.Parsed.Name, OnlineImage.StateText(x.Part.State))),
                 waitForRestart ? null : FixIds.RemoveCapabilities,
-                waitForRestart ? null : items.Select(x => new CapabilityRemoval(x.Parsed.Name, $"{WindowsParts.DescribeLanguageFeature(x.Parsed.Feature)} for {WindowsParts.DescribeCulture(x.Parsed.Culture)}")).ToList());
+                waitForRestart ? null : items.Select(x => new CapabilityRemoval(x.Parsed.Name, Strings.Checks.Parts.LanguageFeatureFor(WindowsParts.DescribeLanguageFeature(x.Parsed.Feature), WindowsParts.DescribeCulture(x.Parsed.Culture)))).ToList());
         }
 
         // Left behind needs the full list of languages in use, which includes the experience
@@ -251,11 +251,11 @@ public sealed class WindowsPartsCheck : CheckBase
                 yield return Make(
                     $"language-left:{group.Key}",
                     Severity.Info,
-                    $"{WindowsParts.DescribeCulture(group.Key)} features are installed without the language",
-                    "No signed-in user has this language in their list and its language pack isn't installed, so these were probably left behind when the language was removed. They are updated with every cumulative update but do no harm. Remove them if nobody uses them, such as a voice for reading another language aloud. Users who aren't signed in can't be checked.",
+                    Strings.Checks.Parts.LeftoverLanguageFeatures.Title(WindowsParts.DescribeCulture(group.Key)),
+                    Strings.Checks.Parts.LeftoverLanguageFeatures.Summary,
                     items.Select(x => x.Parsed.Name),
                     FixIds.RemoveCapabilities,
-                    items.Select(x => new CapabilityRemoval(x.Parsed.Name, $"{WindowsParts.DescribeLanguageFeature(x.Parsed.Feature)} for {WindowsParts.DescribeCulture(x.Parsed.Culture)}")).ToList(),
+                    items.Select(x => new CapabilityRemoval(x.Parsed.Name, Strings.Checks.Parts.LanguageFeatureFor(WindowsParts.DescribeLanguageFeature(x.Parsed.Feature), WindowsParts.DescribeCulture(x.Parsed.Culture)))).ToList(),
                     optional: true);
             }
         }
@@ -277,11 +277,11 @@ public sealed class WindowsPartsCheck : CheckBase
             yield return Make(
                 $"language-basics:{culture}",
                 Severity.Info,
-                $"{WindowsParts.DescribeCulture(culture)} is missing typing and spell checking",
-                "The language pack is installed but the language's basic features aren't. Settings shows the language as incomplete and Windows may keep trying to add them. Installing them downloads them from Windows Update.",
-                [$"{basic.Name}: {OnlineImage.StateText(basics[0].Part.State)}"],
+                Strings.Checks.Parts.MissingBasics.Title(WindowsParts.DescribeCulture(culture)),
+                Strings.Checks.Parts.MissingBasics.Summary,
+                [Strings.Checks.Parts.PartState(basic.Name, OnlineImage.StateText(basics[0].Part.State))],
                 FixIds.AddLanguageBasics,
-                new CapabilityInstall(basic.Name, $"typing and spell checking for {WindowsParts.DescribeCulture(culture)}"));
+                new CapabilityInstall(basic.Name, Strings.Checks.Parts.MissingBasics.Install(WindowsParts.DescribeCulture(culture))));
         }
     }
 
@@ -295,11 +295,11 @@ public sealed class WindowsPartsCheck : CheckBase
             yield return Make(
                 $"capability:{part.Name}",
                 waitForRestart ? Severity.Info : Severity.Warning,
-                $"{part.Display} is {OnlineImage.StateText(part.State)}",
+                Strings.Checks.Parts.PartIs(part.Display, OnlineImage.StateText(part.State)),
                 waitForRestart
-                    ? "A restart is pending and should finish this. Restart, then scan again."
-                    : $"This Feature on Demand started installing or uninstalling and never finished, and Windows Update tends to retry it with every update. Removing it clears that. {InstallFromSettings}",
-                [$"Capability: {part.Name}", $"State: {OnlineImage.StateText(part.State)}"],
+                    ? Strings.Checks.Parts.RestartPending.One
+                    : Strings.Checks.Parts.StuckCapability.Summary(InstallFromSettings),
+                [Strings.Checks.Parts.Capability(part.Name), Strings.Checks.Parts.State(OnlineImage.StateText(part.State))],
                 waitForRestart ? null : FixIds.RemoveCapabilities,
                 waitForRestart ? null : new CapabilityRemoval(part.Name, part.Display));
         }
@@ -313,19 +313,19 @@ public sealed class WindowsPartsCheck : CheckBase
             var enable = part.State != DismPackageFeatureState.UninstallPending;
             var stateText = part.State switch
             {
-                DismPackageFeatureState.InstallPending => "enable pending",
-                DismPackageFeatureState.UninstallPending => "disable pending",
-                _ => "partly enabled",
+                DismPackageFeatureState.InstallPending => Strings.Checks.Parts.FeatureState.EnablePending,
+                DismPackageFeatureState.UninstallPending => Strings.Checks.Parts.FeatureState.DisablePending,
+                _ => Strings.Checks.Parts.FeatureState.PartlyEnabled,
             };
             var waitForRestart = restartPending && part.State != DismPackageFeatureState.PartiallyInstalled;
             yield return Make(
                 $"feature:{part.Name}",
                 waitForRestart ? Severity.Info : Severity.Warning,
-                $"{part.Display} is {stateText}",
+                Strings.Checks.Parts.PartIs(part.Display, stateText),
                 waitForRestart
-                    ? "A restart is pending and should finish this. Restart, then scan again."
-                    : $"This optional feature was being {(enable ? "enabled" : "disabled")} and no restart is pending to finish it, so the change is stuck. Running the {(enable ? "enable" : "disable")} again and restarting finishes it.",
-                [$"Feature: {part.Name}", $"State: {stateText}"],
+                    ? Strings.Checks.Parts.RestartPending.One
+                    : Strings.Checks.Parts.StuckFeature.Summary(enable),
+                [Strings.Checks.Parts.Feature(part.Name), Strings.Checks.Parts.State(stateText)],
                 waitForRestart ? null : FixIds.FinishFeatureChanges,
                 waitForRestart ? null : new FeatureChange(part.Name, part.Display, enable));
         }
@@ -347,7 +347,7 @@ public sealed class WindowsPartsCheck : CheckBase
             }
 
             var problems = WindowsParts.MissingPartStatuses(app.Status)
-                .Select(s => s.Equals("Modified", StringComparison.OrdinalIgnoreCase) ? "files changed or missing" : "a package it needs is unusable")
+                .Select(s => s.Equals("Modified", StringComparison.OrdinalIgnoreCase) ? Strings.Checks.Parts.Apps.Modified : Strings.Checks.Parts.Apps.DependencyUnusable)
                 .ToList();
             var manifest = Path.Combine(app.InstallLocation!, "AppxManifest.xml");
             try
@@ -356,7 +356,9 @@ public sealed class WindowsPartsCheck : CheckBase
                 {
                     if (!WindowsParts.IsSatisfied(dependency, apps))
                     {
-                        problems.Add($"needs {dependency.Name}{(dependency.MinVersion is { } v ? $" {v} or later" : "")}, which isn't installed");
+                        problems.Add(dependency.MinVersion is { } v
+                            ? Strings.Checks.Parts.Apps.NeedsVersion(dependency.Name, v)
+                            : Strings.Checks.Parts.Apps.Needs(dependency.Name));
                     }
                 }
             }
@@ -376,8 +378,8 @@ public sealed class WindowsPartsCheck : CheckBase
             yield return Make(
                 "apps:broken",
                 Severity.Warning,
-                $"{broken.Count} app{(broken.Count == 1 ? " is" : "s are")} missing parts",
-                "These apps are registered but missing files or a package they depend on, so they may not start or update. Registering an app again from its own folder repairs a broken registration and picks up a dependency that is on the PC but not registered. If that isn't enough, reinstall the app from the Microsoft Store; the Repair the component store tool restores the files of apps that come with Windows.",
+                Strings.Checks.Parts.Apps.Broken.Title(broken.Count),
+                Strings.Checks.Parts.Apps.Broken.Summary,
                 broken.Select(b => $"{b.App.Name}: {string.Join("; ", b.Problems)}"),
                 FixIds.ReregisterApps,
                 broken.Select(b => new AppReregistration(b.App.FullName, b.App.Name, b.Manifest)).ToList());
@@ -388,8 +390,8 @@ public sealed class WindowsPartsCheck : CheckBase
             yield return Make(
                 "apps:gone",
                 Severity.Warning,
-                $"{gone.Count} app{(gone.Count == 1 ? " is" : "s are")} registered but {(gone.Count == 1 ? "its folder is" : "their folders are")} gone",
-                "Windows still lists these apps but their files have been deleted, so they can't start or update. Reinstall them from the Microsoft Store; for apps that come with Windows, the Repair the component store tool restores them.",
+                Strings.Checks.Parts.Apps.Gone.Title(gone.Count),
+                Strings.Checks.Parts.Apps.Gone.Summary,
                 gone.Select(a => $"{a.Name}: {a.InstallLocation}"));
         }
     }

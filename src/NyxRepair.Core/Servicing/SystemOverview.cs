@@ -1,12 +1,25 @@
 namespace NyxRepair.Core.Servicing;
 
-public sealed record OverviewItem(string Label, string Value, Severity? Flag = null);
+/// <summary>
+/// One fact on the overview. <paramref name="Id"/> is the same in every language, so the app
+/// can tell which facts get a tile without reading the label.
+/// </summary>
+public sealed record OverviewItem(string Id, string Label, string Value, Severity? Flag = null);
 
 /// <summary>The facts about this PC's servicing state that the overview page shows.</summary>
 public static class SystemOverview
 {
-    /// <summary>Like "Windows 11 Professional 26H2, build 26320.10137".</summary>
+    /// <summary>
+    /// Like "Windows 11 Professional 26H2, build 26320.10137", always in English: the log's
+    /// first line uses it, and logs stay English.
+    /// </summary>
     public static string DescribeWindows()
+    {
+        var (name, build) = ReadWindowsVersion();
+        return $"{name}, build {build}";
+    }
+
+    private static (string Name, string Build) ReadWindowsVersion()
     {
         using var nt = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
         var build = nt?.GetValue("CurrentBuild") as string ?? "?";
@@ -16,67 +29,84 @@ public static class SystemOverview
 
         // The registry still says "Windows 10" on Windows 11, so the build decides.
         var product = int.TryParse(build, out var b) && b >= 22000 ? "Windows 11" : "Windows 10";
-        return $"{product} {edition} {display}, build {build}.{ubr}".Replace("  ", " ");
+        return ($"{product} {edition} {display}".Replace("  ", " ").TrimEnd(), $"{build}.{ubr}");
     }
 
     public static IReadOnlyList<OverviewItem> Collect(RepairContext context)
     {
         var items = new List<OverviewItem>();
 
-        void Add(string label, Func<string> value, Func<string, Severity?>? flag = null)
+        void Add(string id, string label, Func<(string Text, Severity? Flag)> read)
         {
             try
             {
-                var text = value();
-                items.Add(new OverviewItem(label, text, flag?.Invoke(text)));
+                var (text, flag) = read();
+                items.Add(new OverviewItem(id, label, text, flag));
             }
             catch (Exception ex)
             {
-                items.Add(new OverviewItem(label, $"could not read: {ex.Message}", Severity.Warning));
+                items.Add(new OverviewItem(id, label, Strings.Overview.Values.CouldNotRead(ex.Message), Severity.Warning));
             }
         }
 
-        Add("Windows", DescribeWindows);
+        // Flags come from the facts themselves, never from the text, which is translated.
+        static (string, Severity?) Plain(string text) => (text, null);
+        static string YesNo(bool value) => value ? Strings.Overview.Values.Yes : Strings.Overview.Values.No;
 
-        Add("Insider channel", () =>
+        Add("windows", Strings.Overview.Rows.Windows, () =>
+        {
+            var (name, build) = ReadWindowsVersion();
+            return Plain(Strings.Overview.Values.Windows(name, build));
+        });
+
+        Add("insider", Strings.Overview.Rows.Insider, () =>
         {
             using var selection = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\WindowsSelfHost\UI\Selection");
             using var applicability = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\WindowsSelfHost\Applicability");
             var branch = selection?.GetValue("UIBranch") as string ?? applicability?.GetValue("BranchName") as string;
-            return string.IsNullOrEmpty(branch) ? "not enrolled" : branch;
+            return Plain(string.IsNullOrEmpty(branch) ? Strings.Overview.Values.NotEnrolled : branch);
         });
 
         var rollups = context.Cbs.GetRollups();
-        Add("Installed cumulative update", () => rollups.Installed?.Version ?? "none found");
-        Add("Checkpoint (staged baseline)", () =>
-            rollups.Checkpoints.Count == 0 ? "none" : string.Join(", ", rollups.Checkpoints.Select(c => c.Version)));
-        Add("Servicing stack", () => NewestServicingStack(context.Paths) ?? "unknown");
-        Add("Architecture", () => ComponentNames.OsArch == ComponentNames.ProcessArch
-                ? ComponentNames.OsArch
-                : $"{ComponentNames.OsArch} Windows, {ComponentNames.ProcessArch} build",
-            v => v.Contains("build", StringComparison.Ordinal) ? Severity.Warning : null);
+        Add("lcu", Strings.Overview.Rows.InstalledUpdate, () => Plain(rollups.Installed?.Version ?? Strings.Overview.Values.NoneFound));
+        Add("checkpoint", Strings.Overview.Rows.Checkpoint, () =>
+            Plain(rollups.Checkpoints.Count == 0 ? Strings.Overview.Values.None : string.Join(", ", rollups.Checkpoints.Select(c => c.Version))));
+        Add("ssu", Strings.Overview.Rows.ServicingStack, () => Plain(NewestServicingStack(context.Paths) ?? Strings.Overview.Values.Unknown));
+        Add("arch", Strings.Overview.Rows.Architecture, () => ComponentNames.OsArch == ComponentNames.ProcessArch
+            ? Plain(ComponentNames.OsArch)
+            : (Strings.Overview.Values.MixedArchitecture(ComponentNames.OsArch, ComponentNames.ProcessArch), Severity.Warning));
 
-        Add("Reinstall flag (LCUReoffer)", () => FlagText(context.Cbs.GetFlag("LCUReoffer")), v => v.StartsWith("set", StringComparison.Ordinal) ? Severity.Warning : null);
-        Add("Repair reinstall flag (DeepReoffer)", () => FlagText(context.Cbs.GetFlag("DeepReoffer")), v => v.StartsWith("set", StringComparison.Ordinal) ? Severity.Warning : null);
-        Add("Restart pending for servicing", () => context.Cbs.HasSubKey("RebootPending") ? "yes" : "no", v => v == "yes" ? Severity.Warning : null);
-        Add("TiWorker (servicing) running", () => context.Activity.IsTiWorkerRunning() ? "yes" : "no");
-        Add("TrustedInstaller service", () => context.Activity.TrustedInstallerState());
-        Add("System drive free space", () =>
+        Add("lcureoffer", Strings.Overview.Rows.Reoffer, () => Flag(context.Cbs.GetFlag("LCUReoffer")));
+        Add("deepreoffer", Strings.Overview.Rows.DeepReoffer, () => Flag(context.Cbs.GetFlag("DeepReoffer")));
+        Add("rebootpending", Strings.Overview.Rows.RestartPending, () =>
+        {
+            var pending = context.Cbs.HasSubKey("RebootPending");
+            return (YesNo(pending), pending ? Severity.Warning : null);
+        });
+        Add("tiworker", Strings.Overview.Rows.TiWorker, () => Plain(YesNo(context.Activity.IsTiWorkerRunning())));
+        Add("trustedinstaller", Strings.Overview.Rows.TrustedInstaller, () => Plain(context.Activity.TrustedInstallerState()));
+        Add("disk", Strings.Overview.Rows.FreeSpace, () =>
         {
             var drive = new DriveInfo(Path.GetPathRoot(context.Paths.Windows) ?? "C:\\");
-            return $"{drive.AvailableFreeSpace / 1024d / 1024 / 1024:N1} GB of {drive.TotalSize / 1024d / 1024 / 1024:N1} GB";
+            return Plain(Strings.Overview.Values.FreeSpace(
+                (drive.AvailableFreeSpace / 1024d / 1024 / 1024).ToString("N1", CultureInfo.CurrentCulture),
+                (drive.TotalSize / 1024d / 1024 / 1024).ToString("N1", CultureInfo.CurrentCulture)));
         });
-        Add("Running as administrator", () => Privileges.IsElevated() ? "yes" : "no", v => v == "no" ? Severity.Error : null);
-        Add("Data folder", () => context.Paths.Root);
+        Add("elevated", Strings.Overview.Rows.Elevated, () =>
+        {
+            var elevated = Privileges.IsElevated();
+            return (YesNo(elevated), elevated ? null : Severity.Error);
+        });
+        Add("data", Strings.Overview.Rows.DataFolder, () => Plain(context.Paths.Root));
 
         return items;
     }
 
-    private static string FlagText(uint? value) => value switch
+    private static (string, Severity?) Flag(uint? value) => value switch
     {
-        null => "not set",
-        0 => "0 (off)",
-        _ => $"set ({value})",
+        null => (Strings.Overview.Values.FlagNotSet, null),
+        0 => (Strings.Overview.Values.FlagOff, null),
+        _ => (Strings.Overview.Values.FlagSet(value), Severity.Warning),
     };
 
     public static string? NewestServicingStack(RepairPaths paths)

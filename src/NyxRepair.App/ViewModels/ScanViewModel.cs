@@ -11,7 +11,7 @@ public sealed partial class ScanViewModel : PageViewModel
     private bool _includeSlow;
 
     [ObservableProperty]
-    private string _summary = "Not scanned yet. The quick checks take under a minute; the slow ones run DISM and take several minutes more.";
+    private string _summary = Strings.Scan.NotScanned;
 
     [ObservableProperty]
     private bool _hasFindings;
@@ -20,15 +20,19 @@ public sealed partial class ScanViewModel : PageViewModel
     private bool _hasScanned;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ErrorChip))]
     private int _errorCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WarningChip))]
     private int _warningCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NoteChip))]
     private int _noteCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FixableChip))]
     private int _fixableCount;
 
     public ScanViewModel(RepairEngine engine, ActivityService activity, FixWorkflow workflow, IDialogService dialogs, StorageService storage)
@@ -46,11 +50,34 @@ public sealed partial class ScanViewModel : PageViewModel
         }
     }
 
-    public override string Title => "Scan";
+    public override string Title => Strings.Scan.Title;
+
+    public override void OnLanguageChanged()
+    {
+        base.OnLanguageChanged();
+        foreach (var check in Checks)
+        {
+            check.Refresh();
+        }
+
+        // A summary of results stays in the language the scan ran in, like the findings.
+        if (!HasScanned)
+        {
+            Summary = Strings.Scan.NotScanned;
+        }
+    }
 
     public override string Glyph => "\uE721";
 
     public ActivityService Activity { get; }
+
+    public string ErrorChip => Strings.Scan.Chips.Errors(ErrorCount);
+
+    public string WarningChip => Strings.Scan.Chips.Warnings(WarningCount);
+
+    public string NoteChip => Strings.Scan.Chips.Notes(NoteCount);
+
+    public string FixableChip => Strings.Scan.Chips.Fixable(FixableCount);
 
     public ObservableCollection<CheckItemViewModel> Checks { get; } = [];
 
@@ -59,10 +86,10 @@ public sealed partial class ScanViewModel : PageViewModel
     [RelayCommand]
     private async Task ScanAsync()
     {
-        using var operation = Activity.TryBegin("Scanning");
+        using var operation = Activity.TryBegin(Strings.Scan.Scanning);
         if (operation is null)
         {
-            await _dialogs.ShowAsync("Busy", "Something else is running. Wait for it to finish, or cancel it in the status bar.");
+            await _dialogs.ShowAsync(Strings.Common.Busy, Strings.Common.BusyText);
             return;
         }
 
@@ -88,9 +115,9 @@ public sealed partial class ScanViewModel : PageViewModel
                 }
 
                 item.SetRunning();
-                operation.Report($"Checking: {item.Title}");
+                operation.Report(Strings.Scan.Progress.Checking(item.Title));
                 var title = item.Title;
-                var progress = new Progress<string>(message => operation.Report($"{title}: {message}"));
+                var progress = new Progress<string>(message => operation.Report(Strings.Common.Step(title, message)));
                 var result = await _engine.RunCheckAsync(item.Check, progress, operation.Token);
                 item.SetResult(result);
                 results.Add(result);
@@ -118,13 +145,13 @@ public sealed partial class ScanViewModel : PageViewModel
             _engine.Context.LastScanReport = await Task.Run(() => ReportBuilder.Build(_engine, results));
             _engine.LogScanFinished(results, operation.Token.IsCancellationRequested);
             Summary = Summarise(found, results, operation.Token.IsCancellationRequested);
-            operation.EndText = operation.Token.IsCancellationRequested ? "Scan cancelled" : "Scan finished";
+            operation.EndText = operation.Token.IsCancellationRequested ? Strings.Scan.Cancelled : Strings.Scan.Finished;
         }
         catch (Exception ex)
         {
             _engine.Context.Log.Error(ex, "The scan failed");
-            operation.EndText = "Scan failed";
-            await _dialogs.ShowAsync("The scan failed", ex.Message);
+            operation.EndText = Strings.Scan.Failed;
+            await _dialogs.ShowAsync(Strings.Scan.FailedTitle, ex.Message);
         }
     }
 
@@ -134,14 +161,14 @@ public sealed partial class ScanViewModel : PageViewModel
         var selected = Findings.Where(f => f.IsSelected && f.IsFixable).ToList();
         if (selected.Count == 0)
         {
-            await _dialogs.ShowAsync("Nothing selected", "Tick the findings to fix first. Only findings with a fix can be ticked.");
+            await _dialogs.ShowAsync(Strings.Scan.NothingSelected, Strings.Scan.NothingSelectedText);
             return;
         }
 
-        using var operation = Activity.TryBegin("Fixing");
+        using var operation = Activity.TryBegin(Strings.Scan.Fixing);
         if (operation is null)
         {
-            await _dialogs.ShowAsync("Busy", "Something else is running. Wait for it to finish, or cancel it in the status bar.");
+            await _dialogs.ShowAsync(Strings.Common.Busy, Strings.Common.BusyText);
             return;
         }
 
@@ -170,17 +197,17 @@ public sealed partial class ScanViewModel : PageViewModel
             }
 
             UpdateCounts();
-            operation.EndText = applied > 0 ? "Fixes applied. Scan again to confirm." : "Nothing was changed";
+            operation.EndText = applied > 0 ? Strings.Scan.FixesApplied : Strings.Common.NothingChanged;
         }
         catch (OperationCanceledException)
         {
-            operation.EndText = "Cancelled";
+            operation.EndText = Strings.Common.Cancelled;
         }
         catch (Exception ex)
         {
             _engine.Context.Log.Error(ex, "Fixing failed");
-            operation.EndText = "Fixing failed";
-            await _dialogs.ShowAsync("Fixing failed", ex.Message);
+            operation.EndText = Strings.Scan.FixingFailed;
+            await _dialogs.ShowAsync(Strings.Scan.FixingFailed, ex.Message);
         }
     }
 
@@ -196,8 +223,8 @@ public sealed partial class ScanViewModel : PageViewModel
         if (optional > 0)
         {
             await _dialogs.ShowAsync(
-                "Optional fixes left unticked",
-                $"{(optional == 1 ? "1 finding has" : $"{optional} findings have")} a fix that removes something that may still be wanted, like language features nobody seems to use. They are marked Optional. Tick them yourself if you want them fixed too.");
+                Strings.Scan.OptionalLeftOut,
+                Strings.Scan.OptionalLeftOutText(optional));
         }
     }
 
@@ -218,22 +245,22 @@ public sealed partial class ScanViewModel : PageViewModel
             var report = _engine.Context.LastScanReport;
             if (report is null)
             {
-                await _dialogs.ShowAsync("No report yet", "Run a scan first.");
+                await _dialogs.ShowAsync(Strings.Scan.NoReport, Strings.Scan.NoReportText);
                 return;
             }
 
-            var path = await _storage.SaveFileAsync("Save the scan report", $"nyxrepair-report-{DateTime.Now:yyyyMMdd-HHmm}.txt");
+            var path = await _storage.SaveFileAsync(Strings.Scan.SaveReportTitle, $"nyxrepair-report-{DateTime.Now:yyyyMMdd-HHmm}.txt");
             if (path is null)
             {
                 return;
             }
 
             await File.WriteAllTextAsync(path, report);
-            Activity.StatusText = $"Saved the report to {path}";
+            Activity.StatusText = Strings.Scan.ReportSaved(path);
         }
         catch (Exception ex)
         {
-            await _dialogs.ShowAsync("Couldn't save the report", ex.Message);
+            await _dialogs.ShowAsync(Strings.Scan.ReportNotSaved, ex.Message);
         }
     }
 
@@ -255,18 +282,18 @@ public sealed partial class ScanViewModel : PageViewModel
         var skipped = results.Count(r => r.Status == CheckStatus.Skipped);
 
         var text = found.Count == 0
-            ? "Nothing found."
-            : $"{errors} error{(errors == 1 ? "" : "s")}, {warnings} warning{(warnings == 1 ? "" : "s")}, {infos} note{(infos == 1 ? "" : "s")}. {fixable} can be fixed here.";
+            ? Strings.Scan.Summary.NothingFound
+            : Strings.Scan.Summary.Counts(errors, warnings, infos, fixable);
         if (failed > 0)
         {
-            text += $" {failed} check{(failed == 1 ? "" : "s")} couldn't run; see the Log page.";
+            text += " " + Strings.Scan.Summary.Failed(failed);
         }
 
         if (skipped > 0)
         {
-            text += $" {skipped} skipped.";
+            text += " " + Strings.Scan.Summary.Skipped(skipped);
         }
 
-        return cancelled ? "Cancelled. " + text : text;
+        return cancelled ? Strings.Scan.Summary.Cancelled(text) : text;
     }
 }

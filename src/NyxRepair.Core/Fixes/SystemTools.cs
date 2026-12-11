@@ -5,19 +5,20 @@ namespace NyxRepair.Core.Fixes;
 /// <summary>A DISM command offered as a tool. These change Windows but have no undo.</summary>
 public sealed class DismTool(
     string id,
-    string title,
-    string description,
+    Func<string> title,
+    Func<string> description,
     FixRisk risk,
     string[] arguments,
-    string[] steps,
-    string[] warnings,
+    Func<string[]> steps,
+    Func<string[]> warnings,
     bool cancellable) : FixBase
 {
     public override string Id => id;
 
-    public override string Title => title;
+    // The texts are read when shown, not when the tool is made, so they follow a change of language.
+    public override string Title => title();
 
-    public override string Description => description;
+    public override string Description => description();
 
     public override FixRisk Risk => risk;
 
@@ -25,13 +26,13 @@ public sealed class DismTool(
 
     public override Task<FixPlan> PlanAsync(RepairContext context, IReadOnlyList<Finding> findings, IProgress<string> progress, CancellationToken cancellationToken)
     {
-        var allWarnings = warnings.ToList();
+        var allWarnings = warnings().ToList();
         if (!cancellable)
         {
-            allWarnings.Add("Once started this can't be cancelled, because stopping DISM halfway can leave the store worse off.");
+            allWarnings.Add(Strings.Fixes.Tools.Dism.NotCancellable);
         }
 
-        return Task.FromResult(Plan(description, steps.Append($"dism {string.Join(' ', arguments)}"), allWarnings, arguments));
+        return Task.FromResult(Plan(Description, steps().Append($"dism {string.Join(' ', arguments)}"), allWarnings, arguments));
     }
 
     public override async Task<FixResult> ApplyAsync(RepairContext context, FixPlan plan, IProgress<string> progress, CancellationToken cancellationToken)
@@ -39,37 +40,37 @@ public sealed class DismTool(
         var args = StateOf<string[]>(plan);
         var entry = context.Journal.Begin(Id, Title);
         var result = await Dism.RunAsync(context, args, progress, cancellable ? cancellationToken : CancellationToken.None).ConfigureAwait(false);
-        entry.Notes.Add($"dism {string.Join(' ', args)} exited with {result.ExitCode}.");
+        entry.Notes.Add(Strings.Fixes.Tools.Dism.Note(string.Join(' ', args), result.ExitCode));
         context.Journal.Save(entry);
 
         // 3010 is "succeeded, restart needed".
         if (result.ExitCode is 0 or 3010)
         {
-            var restart = result.ExitCode == 3010 ? " Restart Windows to finish." : "";
-            return Succeeded($"{Title} finished.{restart}", entry, [result.Tail(4)]);
+            var done = result.ExitCode == 3010 ? Strings.Fixes.Tools.Dism.DoneRestart(Title) : Strings.Fixes.Tools.Dism.Done(Title);
+            return Succeeded(done, entry, [result.Tail(4)]);
         }
 
-        return Partly($"DISM failed with exit code {result.ExitCode} ({ErrorCatalog.Describe(unchecked((uint)result.ExitCode))}).", entry, [result.Tail(6)]);
+        return Partly(Strings.Common.DismFailedCode(result.ExitCode, ErrorCatalog.Describe(unchecked((uint)result.ExitCode))), entry, [result.Tail(6)]);
     }
 
     public static DismTool ComponentCleanup() => new(
         FixIds.ComponentCleanup,
-        "Clean up the component store",
-        "Removes superseded component versions with DISM StartComponentCleanup. Installed updates stay uninstallable, because the base isn't reset.",
+        () => Strings.Fixes.Tools.Cleanup.Title,
+        () => Strings.Fixes.Tools.Cleanup.Description,
         FixRisk.Low,
         ["/Online", "/Cleanup-Image", "/StartComponentCleanup"],
-        ["Run DISM's component cleanup (without /ResetBase)"],
-        ["Don't run it between restoring checkpoint files or manifests and retrying the update: cleanup removes copies nothing holds yet."],
+        () => [Strings.Fixes.Tools.Cleanup.Step],
+        () => [Strings.Fixes.Tools.Cleanup.Warning],
         cancellable: false);
 
     public static DismTool RestoreHealth() => new(
         FixIds.RestoreHealth,
-        "Repair the component store (DISM RestoreHealth)",
-        "Has DISM replace damaged files in the component store with good copies from Windows Update.",
+        () => Strings.Fixes.Tools.RestoreHealth.Title,
+        () => Strings.Fixes.Tools.RestoreHealth.Description,
         FixRisk.Low,
         ["/Online", "/Cleanup-Image", "/RestoreHealth"],
-        ["Run DISM RestoreHealth, which downloads what it needs from Windows Update"],
-        ["Takes 10 to 30 minutes. If it fails with 0x800f081f, the source it needs is missing: the scan's other checks usually say which."],
+        () => [Strings.Fixes.Tools.RestoreHealth.Step],
+        () => [Strings.Fixes.Tools.RestoreHealth.Warning],
         cancellable: false);
 }
 
@@ -77,9 +78,9 @@ public sealed class CleanupMountsTool : FixBase
 {
     public override string Id => FixIds.CleanupMounts;
 
-    public override string Title => "Clean up image mounts";
+    public override string Title => Strings.Fixes.Tools.Mounts.Title;
 
-    public override string Description => "Discards images NyxRepair left mounted and has DISM clean up broken mount points.";
+    public override string Description => Strings.Fixes.Tools.Mounts.Description;
 
     public override FixRisk Risk => FixRisk.Low;
 
@@ -89,12 +90,12 @@ public sealed class CleanupMountsTool : FixBase
     {
         var mounts = await ImageMountsCheck.ReadAsync(context, cancellationToken).ConfigureAwait(false);
         var ours = mounts.Where(m => IsOurs(context, m)).Select(m => m.MountDir).ToList();
-        var steps = ours.Select(d => $"Discard the image mounted at {d}").ToList();
-        steps.Add("Run DISM /Cleanup-Mountpoints");
+        var steps = ours.Select(d => Strings.Fixes.Tools.Mounts.Steps.Discard(d)).ToList();
+        steps.Add(Strings.Fixes.Tools.Mounts.Steps.Cleanup);
         return Plan(
-            ours.Count == 0 ? "DISM cleans up broken mount points." : $"{Plural(ours.Count, "leftover mount")} will be discarded and DISM cleans up broken mount points.",
+            ours.Count == 0 ? Strings.Fixes.Tools.Mounts.Summary.None : Strings.Fixes.Tools.Mounts.Summary.Ours(ours.Count),
             steps,
-            ["Images mounted read-write by other tools are left alone, apart from broken ones."],
+            [Strings.Fixes.Tools.Mounts.Warning],
             ours);
     }
 
@@ -118,9 +119,9 @@ public sealed class CleanupMountsTool : FixBase
             problems.Add($"Cleanup-Mountpoints: {cleanup.Tail(2)}");
         }
 
-        entry.Notes.Add($"Discarded {ours.Count} mount(s) and cleaned up mount points.");
+        entry.Notes.Add(Strings.Fixes.Tools.Mounts.Note(ours.Count));
         context.Journal.Save(entry);
-        return problems.Count == 0 ? Succeeded("Image mounts are cleaned up.", entry) : Partly("Some mounts couldn't be cleaned up. A restart and running this again usually helps.", entry, problems);
+        return problems.Count == 0 ? Succeeded(Strings.Fixes.Tools.Mounts.Done, entry) : Partly(Strings.Fixes.Tools.Mounts.Partly, entry, problems);
     }
 
     private static bool IsOurs(RepairContext context, MountedImage mount)
@@ -135,9 +136,9 @@ public sealed partial class SystemFileCheckTool : FixBase
 {
     public override string Id => FixIds.SystemFileCheck;
 
-    public override string Title => "Check system files (sfc /scannow)";
+    public override string Title => Strings.Fixes.Tools.Sfc.Title;
 
-    public override string Description => "Has System File Checker compare the protected Windows files with the component store and repair the ones that differ. Run it after the component store is healthy, since that is where it takes its copies from.";
+    public override string Description => Strings.Fixes.Tools.Sfc.Description;
 
     public override FixRisk Risk => FixRisk.Low;
 
@@ -145,9 +146,9 @@ public sealed partial class SystemFileCheckTool : FixBase
 
     public override Task<FixPlan> PlanAsync(RepairContext context, IReadOnlyList<Finding> findings, IProgress<string> progress, CancellationToken cancellationToken) =>
         Task.FromResult(Plan(
-            "System File Checker scans every protected file. It takes 10 to 20 minutes.",
-            ["Run sfc /scannow", "Details go to CBS.log, marked [SR]"],
-            ["Once started this can't be cancelled, because stopping it halfway can leave a repair unfinished."],
+            Strings.Fixes.Tools.Sfc.Summary,
+            [Strings.Fixes.Tools.Sfc.Steps.Run, Strings.Fixes.Tools.Sfc.Steps.Log],
+            [Strings.Fixes.Tools.Sfc.Warning],
             new object()));
 
     public override async Task<FixResult> ApplyAsync(RepairContext context, FixPlan plan, IProgress<string> progress, CancellationToken cancellationToken)
@@ -199,9 +200,9 @@ public sealed class CollectLogsTool : FixBase
 
     public override string Id => FixIds.CollectLogs;
 
-    public override string Title => "Collect logs";
+    public override string Title => Strings.Fixes.Tools.Logs.Title;
 
-    public override string Description => "Zips CBS and DISM logs, setup logs, the update event logs, the last scan report and a summary of the servicing state to the desktop. Changes nothing.";
+    public override string Description => Strings.Fixes.Tools.Logs.Description;
 
     public override FixRisk Risk => FixRisk.Low;
 
@@ -211,15 +212,15 @@ public sealed class CollectLogsTool : FixBase
     {
         var zip = Path.Combine(context.Paths.Desktop, $"NyxRepair-logs-{DateTime.Now:yyyyMMdd-HHmmss}.zip");
         return Task.FromResult(Plan(
-            $"Everything goes into {zip}.",
+            Strings.Fixes.Tools.Logs.Summary(zip),
             [
-                "CBS.log and the newest rolled over CBS logs",
-                "dism.log, Panther and MoSetup setup logs",
-                "System, Application, Setup and Windows Update event logs",
-                "NyxRepair's own log, undo journal and last scan report",
-                "A summary of the CBS flags, rollups and package states",
+                Strings.Fixes.Tools.Logs.Steps.Cbs,
+                Strings.Fixes.Tools.Logs.Steps.Setup,
+                Strings.Fixes.Tools.Logs.Steps.Events,
+                Strings.Fixes.Tools.Logs.Steps.Own,
+                Strings.Fixes.Tools.Logs.Steps.State,
             ],
-            ["The logs name your PC, its updates and installed features. Look through them before posting them publicly."],
+            [Strings.Fixes.Tools.Logs.Warning],
             zip));
     }
 
@@ -237,7 +238,7 @@ public sealed class CollectLogsTool : FixBase
             throw;
         }
 
-        return Succeeded($"Saved {zipPath}", details: errors.Prepend(zipPath));
+        return Succeeded(Strings.Fixes.Tools.Logs.Saved(zipPath), details: errors.Prepend(zipPath));
     }
 
     private static async Task CollectAsync(RepairContext context, string zipPath, List<string> errors, IProgress<string> progress, CancellationToken cancellationToken)
@@ -247,7 +248,7 @@ public sealed class CollectLogsTool : FixBase
         {
             using var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
 
-            progress.Report("Adding CBS logs");
+            progress.Report(Strings.Fixes.Tools.Logs.Progress.Cbs);
             foreach (var log in await context.CbsLogs.ResolveAsync(5, cancellationToken).ConfigureAwait(false))
             {
                 AddFile(zip, log, "cbs/" + Path.GetFileName(log), errors);
@@ -255,7 +256,7 @@ public sealed class CollectLogsTool : FixBase
 
             AddFile(zip, context.Paths.DismLog, "dism/dism.log", errors);
 
-            progress.Report("Adding setup logs");
+            progress.Report(Strings.Fixes.Tools.Logs.Progress.Setup);
             var systemDrive = Path.GetPathRoot(context.Paths.Windows) ?? "C:\\";
             foreach (var (folder, name) in new[]
             {
@@ -275,7 +276,7 @@ public sealed class CollectLogsTool : FixBase
                 }
             }
 
-            progress.Report("Adding NyxRepair's own files");
+            progress.Report(Strings.Fixes.Tools.Logs.Progress.Own);
 
             // The newest week of logs covers the failure being reported; all 31 kept files
             // could make the zip too big to attach to a forum post.
@@ -291,13 +292,14 @@ public sealed class CollectLogsTool : FixBase
             }
 
             AddFile(zip, context.Paths.JournalFile, "nyxrepair/journal.json", errors);
-            AddText(zip, "scan-report.txt", context.LastScanReport ?? "No scan was run in this session.");
-            AddText(zip, "servicing-state.txt", ServicingState(context));
+            AddText(zip, "scan-report.txt", context.LastScanReport ?? Strings.Fixes.Tools.Logs.NoScan);
+            // In English, like the log it is read alongside, whatever language NyxRepair shows.
+            AddText(zip, "servicing-state.txt", Localizer.InEnglish(() => ServicingState(context)));
 
             foreach (var (log, file) in EventLogs)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                progress.Report($"Exporting the {log} event log");
+                progress.Report(Strings.Fixes.Tools.Logs.Progress.Events(log));
                 var target = Path.Combine(temp, file);
                 var result = await context.Processes.RunAsync(context.Paths.SystemTool("wevtutil.exe"), ["epl", log, target, "/ow:true"], null, cancellationToken).ConfigureAwait(false);
                 if (result.Succeeded && File.Exists(target))
@@ -306,7 +308,7 @@ public sealed class CollectLogsTool : FixBase
                 }
                 else
                 {
-                    errors.Add($"Event log {log}: {result.Tail(1)}");
+                    errors.Add(Strings.Fixes.Tools.Logs.EventLogFailed(log, result.Tail(1)));
                 }
             }
 
@@ -353,7 +355,7 @@ public sealed class CollectLogsTool : FixBase
 
             if (new FileInfo(path).Length > MaxFileBytes)
             {
-                errors.Add($"{path}: larger than {MaxFileBytes / 1024 / 1024} MB, left out.");
+                errors.Add(Strings.Fixes.Tools.Logs.TooLarge(path, MaxFileBytes / 1024 / 1024));
                 return;
             }
 

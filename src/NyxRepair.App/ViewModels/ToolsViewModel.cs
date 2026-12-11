@@ -25,11 +25,14 @@ public sealed partial class ToolItemViewModel(IFix tool, Func<ToolItemViewModel,
 
     public string Glyph => Glyphs.TryGetValue(Tool.Id, out var glyph) ? glyph : Palette.GlyphRepair;
 
-    public string RiskText => $"{Tool.Risk} risk";
+    public string RiskText => Strings.Scan.Finding.Risk(Tool.Risk);
 
     public IBrush RiskBrush => Palette.For(Tool.Risk);
 
     public IBrush RiskSoftBrush => Palette.SoftFor(Tool.Risk);
+
+    /// <summary>Redoes the texts after a change of language.</summary>
+    public void Refresh() => OnPropertyChanged(string.Empty);
 
     [RelayCommand]
     private Task RunAsync() => run(this);
@@ -53,7 +56,16 @@ public sealed partial class ToolsViewModel : PageViewModel
         }
     }
 
-    public override string Title => "Tools";
+    public override string Title => Strings.Tools.Title;
+
+    public override void OnLanguageChanged()
+    {
+        base.OnLanguageChanged();
+        foreach (var tool in Tools)
+        {
+            tool.Refresh();
+        }
+    }
 
     public override string Glyph => "\uE90F";
 
@@ -66,24 +78,24 @@ public sealed partial class ToolsViewModel : PageViewModel
         using var operation = Activity.TryBegin(item.Title);
         if (operation is null)
         {
-            await _dialogs.ShowAsync("Busy", "Something else is running. Wait for it to finish, or cancel it in the status bar.");
+            await _dialogs.ShowAsync(Strings.Common.Busy, Strings.Common.BusyText);
             return;
         }
 
         try
         {
             var result = await _workflow.RunAsync(item.Tool, Array.Empty<Finding>(), operation);
-            operation.EndText = result is null ? "Nothing was changed" : result.Message;
+            operation.EndText = result is null ? Strings.Common.NothingChanged : result.Message;
         }
         catch (OperationCanceledException)
         {
-            operation.EndText = "Cancelled";
+            operation.EndText = Strings.Common.Cancelled;
         }
         catch (Exception ex)
         {
             _context.Log.Error(ex, "{ToolTitle} failed", item.Title);
-            operation.EndText = $"{item.Title} failed";
-            await _dialogs.ShowAsync($"{item.Title} failed", ex.Message);
+            operation.EndText = Strings.Tools.Failed(item.Title);
+            await _dialogs.ShowAsync(Strings.Tools.Failed(item.Title), ex.Message);
         }
     }
 }

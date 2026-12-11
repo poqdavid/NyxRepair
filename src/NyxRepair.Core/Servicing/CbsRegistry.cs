@@ -29,6 +29,9 @@ public static class PackageStates
         Permanent => "Permanent",
         _ => $"0x{state:x}",
     };
+
+    /// <summary>The state for people to read, in the language the text is in. <see cref="Name"/> is CBS's own.</summary>
+    public static string Text(int state) => Strings.Servicing.PackageState(Name(state).Replace(" ", "", StringComparison.Ordinal));
 }
 
 public sealed record CbsPackage(string Name, int State, uint? LastError, string? InstallClient)

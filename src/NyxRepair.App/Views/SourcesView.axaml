@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:NyxRepair.App.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:NyxRepair.App.ViewModels"
              xmlns:sources="using:NyxRepair.Core.Sources"
@@ -8,9 +9,9 @@
   <ScrollViewer>
     <StackPanel Spacing="16" Margin="0,0,7,12">
       <StackPanel Spacing="4" Margin="0,0,0,2">
-        <TextBlock Text="Sources" Classes="h1" />
+        <TextBlock Text="{loc:Tr Sources.Title}" Classes="h1" />
         <TextBlock TextWrapping="Wrap" Classes="secondary"
-                   Text="Where repairs look for manifests and component files that WinSxS has lost: update packages (.msu, .cab), their images (.wim), install images, or folders and .zip files with extracted packages. Nothing from Microsoft ships with this tool; it uses your files or downloads them from Microsoft's servers." />
+                   Text="{loc:Tr Sources.Intro}" />
       </StackPanel>
 
       <Border Classes="card" Padding="20,18">
@@ -20,8 +21,8 @@
               <TextBlock Classes="icon" Text="&#xE8B7;" />
             </Border>
             <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="Your sources" Classes="h3" />
-              <TextBlock Text="Folders, packages and images to take missing files from." Classes="caption" />
+              <TextBlock Text="{loc:Tr Sources.YourSources}" Classes="h3" />
+              <TextBlock Text="{loc:Tr Sources.YourSourcesText}" Classes="caption" />
             </StackPanel>
           </Grid>
           <Border Classes="inset" Padding="4">
@@ -32,26 +33,26 @@
             <Button Command="{Binding AddFolderCommand}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Classes="icon small" Text="&#xE8F4;" />
-                <TextBlock Text="Add folder..." />
+                <TextBlock Text="{loc:Tr Sources.AddFolder}" />
               </StackPanel>
             </Button>
             <Button Command="{Binding AddFileCommand}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Classes="icon small" Text="&#xE8E5;" />
-                <TextBlock Text="Add files..." />
+                <TextBlock Text="{loc:Tr Sources.AddFiles}" />
               </StackPanel>
             </Button>
             <Button Classes="subtle" Command="{Binding RemoveSourceCommand}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Classes="icon small" Text="&#xE74D;" />
-                <TextBlock Text="Remove" />
+                <TextBlock Text="{loc:Tr Common.Remove}" />
               </StackPanel>
             </Button>
           </StackPanel>
           <StackPanel Spacing="2">
-            <CheckBox Content="Also look in what Windows Update already downloaded (SoftwareDistribution\Download)"
+            <CheckBox Content="{loc:Tr Sources.UseDownloadCache}"
                       IsChecked="{Binding UseUpdateDownloadCache}" />
-            <CheckBox Content="Also look in packages downloaded below"
+            <CheckBox Content="{loc:Tr Sources.UseDownloaded}"
                       IsChecked="{Binding UseDownloadedPackages}" />
           </StackPanel>
         </StackPanel>
@@ -64,21 +65,21 @@
               <TextBlock Classes="icon" Text="&#xE896;" />
             </Border>
             <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="Download update packages" Classes="h3" />
-              <TextBlock Text="Listed by UUP dump, downloaded straight from Microsoft." Classes="caption" />
+              <TextBlock Text="{loc:Tr Sources.DownloadTitle}" Classes="h3" />
+              <TextBlock Text="{loc:Tr Sources.DownloadSubtitle}" Classes="caption" />
             </StackPanel>
           </Grid>
           <TextBlock TextWrapping="Wrap" Classes="secondary"
-                     Text="UUP dump lists the files Microsoft's update servers hand out for each build, with direct links to Microsoft. Search for this PC's build, pick its newest cumulative update, and download its packages. Each file is checked against the SHA-1 UUP dump lists." />
+                     Text="{loc:Tr Sources.DownloadText}" />
           <Grid ColumnDefinitions="*,Auto,Auto,Auto">
-            <TextBox Grid.Column="0" Text="{Binding SearchText}" Watermark="Build number or name, like 26100" />
-            <TextBox Grid.Column="1" Text="{Binding Language}" Width="90" Margin="8,0,0,0" ToolTip.Tip="Language code, like en-us" />
-            <TextBox Grid.Column="2" Text="{Binding Edition}" Width="120" Margin="8,0,0,0" ToolTip.Tip="Edition, like professional or core" />
+            <TextBox Grid.Column="0" Text="{Binding SearchText}" Watermark="{loc:Tr Sources.SearchWatermark}" />
+            <TextBox Grid.Column="1" Text="{Binding Language}" Width="90" Margin="8,0,0,0" ToolTip.Tip="{loc:Tr Sources.LanguageTip}" />
+            <TextBox Grid.Column="2" Text="{Binding Edition}" Width="120" Margin="8,0,0,0" ToolTip.Tip="{loc:Tr Sources.EditionTip}" />
             <Button Grid.Column="3" Classes="accent" Command="{Binding SearchCommand}" Margin="8,0,0,0"
                     IsEnabled="{Binding !Activity.IsBusy}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Classes="icon small" Text="&#xE721;" />
-                <TextBlock Text="Search" />
+                <TextBlock Text="{loc:Tr Sources.Search}" />
               </StackPanel>
             </Button>
           </Grid>
@@ -103,13 +104,13 @@
             <Button Command="{Binding ListPackagesCommand}" IsEnabled="{Binding !Activity.IsBusy}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Classes="icon small" Text="&#xE8FD;" />
-                <TextBlock Text="List update packages" />
+                <TextBlock Text="{loc:Tr Sources.ListPackages}" />
               </StackPanel>
             </Button>
             <Button Classes="accent" Command="{Binding DownloadCommand}" IsEnabled="{Binding !Activity.IsBusy}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Classes="icon small" Text="&#xE896;" />
-                <TextBlock Text="Download selected" />
+                <TextBlock Text="{loc:Tr Sources.DownloadSelected}" />
               </StackPanel>
             </Button>
           </StackPanel>
@@ -136,7 +137,7 @@
               <TextBlock Classes="icon" Text="&#xE7B8;" />
             </Border>
             <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="Downloaded packages" Classes="h3" />
+              <TextBlock Text="{loc:Tr Sources.Downloaded}" Classes="h3" />
               <SelectableTextBlock Text="{Binding DataFolder}" Classes="mono" Foreground="{DynamicResource TextSecondaryBrush}" />
             </StackPanel>
           </Grid>
@@ -156,13 +157,13 @@
             <Button Command="{Binding OpenDataFolderCommand}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Classes="icon small" Text="&#xE838;" />
-                <TextBlock Text="Open folder" />
+                <TextBlock Text="{loc:Tr Common.OpenFolder}" />
               </StackPanel>
             </Button>
             <Button Classes="subtle" Command="{Binding ClearExpandedCommand}" IsEnabled="{Binding !Activity.IsBusy}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Classes="icon small" Text="&#xE74D;" />
-                <TextBlock Text="Delete expanded copies..." />
+                <TextBlock Text="{loc:Tr Sources.DeleteExpanded}" />
               </StackPanel>
             </Button>
           </StackPanel>

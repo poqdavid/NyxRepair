@@ -1,0 +1,2589 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Log.Title" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="Log.DebugShown" xml:space="preserve">
+    <value>Debug lines shown</value>
+  </data>
+  <data name="Log.ShowDebug" xml:space="preserve">
+    <value>Show debug lines</value>
+  </data>
+  <data name="Common.OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Log.ClearView" xml:space="preserve">
+    <value>Clear view</value>
+  </data>
+  <data name="History.Title" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="History.Intro" xml:space="preserve">
+    <value>Every change made here, newest first. Changes that recorded what they did can be undone; tools that only ran a Windows command can't.</value>
+  </data>
+  <data name="History.BackupsFolder" xml:space="preserve">
+    <value>Backups folder</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="History.EmptyTitle" xml:space="preserve">
+    <value>Nothing has been changed yet</value>
+  </data>
+  <data name="History.EmptyText" xml:space="preserve">
+    <value>Fixes and tools you run are recorded here with their backups, so you can see what changed and undo it.</value>
+  </data>
+  <data name="History.Undo" xml:space="preserve">
+    <value>Undo...</value>
+  </data>
+  <data name="History.Backup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Overview.Title" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Overview.Intro" xml:space="preserve">
+    <value>The servicing state of this PC at a glance.</value>
+  </data>
+  <data name="Overview.ScanNow" xml:space="preserve">
+    <value>Scan now</value>
+  </data>
+  <data name="Overview.Errors" xml:space="preserve">
+    <value>Errors</value>
+  </data>
+  <data name="Overview.Warnings" xml:space="preserve">
+    <value>Warnings</value>
+  </data>
+  <data name="Overview.Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Overview.Fixable" xml:space="preserve">
+    <value>Can be fixed here</value>
+  </data>
+  <data name="Overview.ThisPc" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="Overview.ServicingState" xml:space="preserve">
+    <value>Servicing state</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Scan.Title" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="Scan.SlowIncluded" xml:space="preserve">
+    <value>Slow checks included</value>
+  </data>
+  <data name="Scan.IncludeSlow" xml:space="preserve">
+    <value>Include slow checks (DISM)</value>
+  </data>
+  <data name="Scan.SaveReportTip" xml:space="preserve">
+    <value>Save the report as a text file</value>
+  </data>
+  <data name="Scan.SaveReport" xml:space="preserve">
+    <value>Save report</value>
+  </data>
+  <data name="Scan.ChecksHeader" xml:space="preserve">
+    <value>CHECKS</value>
+  </data>
+  <data name="Scan.Findings" xml:space="preserve">
+    <value>Findings</value>
+  </data>
+  <data name="Scan.SelectAllFixable" xml:space="preserve">
+    <value>Select all fixable</value>
+  </data>
+  <data name="Scan.Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Scan.FixSelected" xml:space="preserve">
+    <value>Fix selected</value>
+  </data>
+  <data name="Scan.EmptyTitle" xml:space="preserve">
+    <value>Nothing to show yet</value>
+  </data>
+  <data name="Scan.EmptyText" xml:space="preserve">
+    <value>Findings appear here as the checks run. Each one says what it means, and the ones with a fix can be ticked and fixed together.</value>
+  </data>
+  <data name="Scan.OptionalTip" xml:space="preserve">
+    <value>Select all fixable leaves this out. Tick it yourself if you want it.</value>
+  </data>
+  <data name="Scan.Optional" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="Scan.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Sources.Title" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="Sources.Intro" xml:space="preserve">
+    <value>Where repairs look for manifests and component files that WinSxS has lost: update packages (.msu, .cab), their images (.wim), install images, or folders and .zip files with extracted packages. Nothing from Microsoft ships with this tool; it uses your files or downloads them from Microsoft's servers.</value>
+  </data>
+  <data name="Sources.YourSources" xml:space="preserve">
+    <value>Your sources</value>
+  </data>
+  <data name="Sources.YourSourcesText" xml:space="preserve">
+    <value>Folders, packages and images to take missing files from.</value>
+  </data>
+  <data name="Sources.AddFolder" xml:space="preserve">
+    <value>Add folder...</value>
+  </data>
+  <data name="Sources.AddFiles" xml:space="preserve">
+    <value>Add files...</value>
+  </data>
+  <data name="Common.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Sources.UseDownloadCache" xml:space="preserve">
+    <value>Also look in what Windows Update already downloaded (SoftwareDistribution\Download)</value>
+  </data>
+  <data name="Sources.UseDownloaded" xml:space="preserve">
+    <value>Also look in packages downloaded below</value>
+  </data>
+  <data name="Sources.DownloadTitle" xml:space="preserve">
+    <value>Download update packages</value>
+  </data>
+  <data name="Sources.DownloadSubtitle" xml:space="preserve">
+    <value>Listed by UUP dump, downloaded straight from Microsoft.</value>
+  </data>
+  <data name="Sources.DownloadText" xml:space="preserve">
+    <value>UUP dump lists the files Microsoft's update servers hand out for each build, with direct links to Microsoft. Search for this PC's build, pick its newest cumulative update, and download its packages. Each file is checked against the SHA-1 UUP dump lists.</value>
+  </data>
+  <data name="Sources.SearchWatermark" xml:space="preserve">
+    <value>Build number or name, like 26100</value>
+  </data>
+  <data name="Sources.LanguageTip" xml:space="preserve">
+    <value>Language code, like en-us</value>
+  </data>
+  <data name="Sources.EditionTip" xml:space="preserve">
+    <value>Edition, like professional or core</value>
+  </data>
+  <data name="Sources.Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Sources.ListPackages" xml:space="preserve">
+    <value>List update packages</value>
+  </data>
+  <data name="Sources.DownloadSelected" xml:space="preserve">
+    <value>Download selected</value>
+  </data>
+  <data name="Sources.Downloaded" xml:space="preserve">
+    <value>Downloaded packages</value>
+  </data>
+  <data name="Sources.DeleteExpanded" xml:space="preserve">
+    <value>Delete expanded copies...</value>
+  </data>
+  <data name="Tools.Title" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="Tools.Intro" xml:space="preserve">
+    <value>Things to run on purpose rather than because the scan found something. Each one shows exactly what it will do before it does it.</value>
+  </data>
+  <data name="Tools.Run" xml:space="preserve">
+    <value>Run...</value>
+  </data>
+  <data name="Scan.Status.NotRun" xml:space="preserve">
+    <value>Not run</value>
+  </data>
+  <data name="Scan.Status.Waiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Scan.Status.NotRunSlow" xml:space="preserve">
+    <value>Not run (slow)</value>
+  </data>
+  <data name="Scan.Status.Checking" xml:space="preserve">
+    <value>Checking</value>
+  </data>
+  <data name="Scan.Status.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Scan.Status.Found" xml:space="preserve">
+    <value>{count} found</value>
+  </data>
+  <data name="Scan.Status.Failed" xml:space="preserve">
+    <value>Check failed</value>
+  </data>
+  <data name="Scan.Status.Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="Scan.Status.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Scan.Category.WindowsUpdate" xml:space="preserve">
+    <value>Windows Update</value>
+  </data>
+  <data name="Scan.Category.ComponentStore" xml:space="preserve">
+    <value>Component store</value>
+  </data>
+  <data name="Scan.Category.ServicingLogs" xml:space="preserve">
+    <value>Servicing logs</value>
+  </data>
+  <data name="Scan.Category.WindowsParts" xml:space="preserve">
+    <value>Windows parts</value>
+  </data>
+  <data name="Scan.Category.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Scan.Category.Slow" xml:space="preserve">
+    <value>{category} · slow</value>
+    <comment>A check category, marked as one of the slow checks.</comment>
+  </data>
+  <data name="Scan.Finding.Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Scan.Finding.Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Scan.Finding.Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Scan.Finding.Fixed" xml:space="preserve">
+    <value>Fixed. Scan again to confirm.</value>
+  </data>
+  <data name="Scan.Finding.NoFix" xml:space="preserve">
+    <value>No automatic fix</value>
+  </data>
+  <data name="Scan.Finding.Risk" xml:space="preserve">
+    <value>{risk, select, Low {Low risk} Medium {Medium risk} High {High risk} other {{risk} risk}}</value>
+  </data>
+  <data name="Scan.NotScanned" xml:space="preserve">
+    <value>Not scanned yet. The quick checks take under a minute; the slow ones run DISM and take several minutes more.</value>
+  </data>
+  <data name="Scan.Scanning" xml:space="preserve">
+    <value>Scanning</value>
+  </data>
+  <data name="Common.Busy" xml:space="preserve">
+    <value>Busy</value>
+  </data>
+  <data name="Common.BusyText" xml:space="preserve">
+    <value>Something else is running. Wait for it to finish, or cancel it in the status bar.</value>
+  </data>
+  <data name="Scan.Cancelled" xml:space="preserve">
+    <value>Scan cancelled</value>
+  </data>
+  <data name="Scan.Finished" xml:space="preserve">
+    <value>Scan finished</value>
+  </data>
+  <data name="Scan.Failed" xml:space="preserve">
+    <value>Scan failed</value>
+  </data>
+  <data name="Scan.FailedTitle" xml:space="preserve">
+    <value>The scan failed</value>
+  </data>
+  <data name="Scan.NothingSelected" xml:space="preserve">
+    <value>Nothing selected</value>
+  </data>
+  <data name="Scan.NothingSelectedText" xml:space="preserve">
+    <value>Tick the findings to fix first. Only findings with a fix can be ticked.</value>
+  </data>
+  <data name="Scan.Fixing" xml:space="preserve">
+    <value>Fixing</value>
+  </data>
+  <data name="Scan.FixesApplied" xml:space="preserve">
+    <value>Fixes applied. Scan again to confirm.</value>
+  </data>
+  <data name="Common.NothingChanged" xml:space="preserve">
+    <value>Nothing was changed</value>
+  </data>
+  <data name="Common.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Scan.FixingFailed" xml:space="preserve">
+    <value>Fixing failed</value>
+  </data>
+  <data name="Scan.OptionalLeftOut" xml:space="preserve">
+    <value>Optional fixes left unticked</value>
+  </data>
+  <data name="Scan.OptionalLeftOutText" xml:space="preserve">
+    <value>{count, plural, one {# finding has} other {# findings have}} a fix that removes something that may still be wanted, like language features nobody seems to use. They are marked Optional. Tick them yourself if you want them fixed too.</value>
+  </data>
+  <data name="Scan.NoReport" xml:space="preserve">
+    <value>No report yet</value>
+  </data>
+  <data name="Scan.NoReportText" xml:space="preserve">
+    <value>Run a scan first.</value>
+  </data>
+  <data name="Scan.SaveReportTitle" xml:space="preserve">
+    <value>Save the scan report</value>
+  </data>
+  <data name="Scan.ReportSaved" xml:space="preserve">
+    <value>Saved the report to {path}</value>
+  </data>
+  <data name="Scan.ReportNotSaved" xml:space="preserve">
+    <value>Couldn't save the report</value>
+  </data>
+  <data name="Scan.Summary.NothingFound" xml:space="preserve">
+    <value>Nothing found.</value>
+  </data>
+  <data name="Scan.Summary.Counts" xml:space="preserve">
+    <value>{errors, plural, one {# error} other {# errors}}, {warnings, plural, one {# warning} other {# warnings}}, {notes, plural, one {# note} other {# notes}}. {fixable} can be fixed here.</value>
+  </data>
+  <data name="Scan.Summary.Failed" xml:space="preserve">
+    <value>{failed, plural, one {# check} other {# checks}} couldn't run; see the Log page.</value>
+  </data>
+  <data name="Scan.Summary.Skipped" xml:space="preserve">
+    <value>{skipped} skipped.</value>
+  </data>
+  <data name="Scan.Summary.Cancelled" xml:space="preserve">
+    <value>Cancelled. {summary}</value>
+    <comment>The summary of a scan that was stopped part way.</comment>
+  </data>
+  <data name="Scan.Chips.Errors" xml:space="preserve">
+    <value>{count, plural, one {# error} other {# errors}}</value>
+  </data>
+  <data name="Scan.Chips.Warnings" xml:space="preserve">
+    <value>{count, plural, one {# warning} other {# warnings}}</value>
+  </data>
+  <data name="Scan.Chips.Notes" xml:space="preserve">
+    <value>{count, plural, one {# note} other {# notes}}</value>
+  </data>
+  <data name="Scan.Chips.Fixable" xml:space="preserve">
+    <value>{count} can be fixed</value>
+  </data>
+  <data name="Common.Step" xml:space="preserve">
+    <value>{title}: {message}</value>
+    <comment>Progress of a longer job: its name, then the step it is on.</comment>
+  </data>
+  <data name="Overview.Rows.Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="Overview.Rows.Insider" xml:space="preserve">
+    <value>Insider channel</value>
+  </data>
+  <data name="Overview.Rows.InstalledUpdate" xml:space="preserve">
+    <value>Installed cumulative update</value>
+  </data>
+  <data name="Overview.Rows.Checkpoint" xml:space="preserve">
+    <value>Checkpoint (staged baseline)</value>
+  </data>
+  <data name="Overview.Rows.ServicingStack" xml:space="preserve">
+    <value>Servicing stack</value>
+  </data>
+  <data name="Overview.Rows.Architecture" xml:space="preserve">
+    <value>Architecture</value>
+  </data>
+  <data name="Overview.Rows.Reoffer" xml:space="preserve">
+    <value>Reinstall flag (LCUReoffer)</value>
+  </data>
+  <data name="Overview.Rows.DeepReoffer" xml:space="preserve">
+    <value>Repair reinstall flag (DeepReoffer)</value>
+  </data>
+  <data name="Overview.Rows.RestartPending" xml:space="preserve">
+    <value>Restart pending for servicing</value>
+  </data>
+  <data name="Overview.Rows.TiWorker" xml:space="preserve">
+    <value>TiWorker (servicing) running</value>
+  </data>
+  <data name="Overview.Rows.TrustedInstaller" xml:space="preserve">
+    <value>TrustedInstaller service</value>
+  </data>
+  <data name="Overview.Rows.FreeSpace" xml:space="preserve">
+    <value>System drive free space</value>
+  </data>
+  <data name="Overview.Rows.Elevated" xml:space="preserve">
+    <value>Running as administrator</value>
+  </data>
+  <data name="Overview.Rows.DataFolder" xml:space="preserve">
+    <value>Data folder</value>
+  </data>
+  <data name="Overview.Values.CouldNotRead" xml:space="preserve">
+    <value>could not read: {error}</value>
+  </data>
+  <data name="Overview.Values.Windows" xml:space="preserve">
+    <value>{name}, build {build}</value>
+    <comment>Windows name and edition, then its build number like 26100.1234.</comment>
+  </data>
+  <data name="Overview.Values.NotEnrolled" xml:space="preserve">
+    <value>not enrolled</value>
+  </data>
+  <data name="Overview.Values.NoneFound" xml:space="preserve">
+    <value>none found</value>
+  </data>
+  <data name="Overview.Values.None" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="Overview.Values.Unknown" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="Overview.Values.MixedArchitecture" xml:space="preserve">
+    <value>{os} Windows, {process} build</value>
+    <comment>Like "arm64 Windows, amd64 build": the PC and this copy of NyxRepair are built for different processors.</comment>
+  </data>
+  <data name="Overview.Values.FlagNotSet" xml:space="preserve">
+    <value>not set</value>
+  </data>
+  <data name="Overview.Values.FlagOff" xml:space="preserve">
+    <value>0 (off)</value>
+  </data>
+  <data name="Overview.Values.FlagSet" xml:space="preserve">
+    <value>set ({value})</value>
+  </data>
+  <data name="Overview.Values.Yes" xml:space="preserve">
+    <value>yes</value>
+  </data>
+  <data name="Overview.Values.No" xml:space="preserve">
+    <value>no</value>
+  </data>
+  <data name="Overview.Values.FreeSpace" xml:space="preserve">
+    <value>{free} GB of {total} GB</value>
+  </data>
+  <data name="Overview.Hero.Ready" xml:space="preserve">
+    <value>Ready to check this PC</value>
+  </data>
+  <data name="Overview.Hero.Problems" xml:space="preserve">
+    <value>{count, plural, one {# problem found} other {# problems found}}</value>
+  </data>
+  <data name="Overview.Hero.WorthALook" xml:space="preserve">
+    <value>{count, plural, one {# thing worth a look} other {# things worth a look}}</value>
+  </data>
+  <data name="Overview.Hero.AllClear" xml:space="preserve">
+    <value>No problems found</value>
+  </data>
+  <data name="Overview.ReadAt" xml:space="preserve">
+    <value>Read at {time}</value>
+  </data>
+  <data name="Overview.ReadFailed" xml:space="preserve">
+    <value>Couldn't read everything: {error}</value>
+  </data>
+  <data name="Overview.Hero.Text" xml:space="preserve">
+    <value>A scan reads the CBS logs and the component store and tells you what it finds. It changes nothing.</value>
+  </data>
+  <data name="Scan.Progress.Checking" xml:space="preserve">
+    <value>Checking: {title}</value>
+  </data>
+  <data name="History.UndoneAt" xml:space="preserve">
+    <value>Undone {time}</value>
+  </data>
+  <data name="History.CanUndo" xml:space="preserve">
+    <value>{count, plural, one {# change, can be undone} other {# changes, can be undone}}</value>
+  </data>
+  <data name="History.NoUndo" xml:space="preserve">
+    <value>No undo for this one</value>
+  </data>
+  <data name="History.UndoQuestion" xml:space="preserve">
+    <value>Undo {title}?</value>
+  </data>
+  <data name="History.UndoText" xml:space="preserve">
+    <value>Puts back what this change did on {when}.</value>
+  </data>
+  <data name="History.UndoButton" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="History.Undoing" xml:space="preserve">
+    <value>Undoing {title}</value>
+  </data>
+  <data name="Common.BusyNoCancel" xml:space="preserve">
+    <value>Something else is running. Wait for it to finish.</value>
+  </data>
+  <data name="History.Undone" xml:space="preserve">
+    <value>Undone</value>
+  </data>
+  <data name="History.UndoNotFinished" xml:space="preserve">
+    <value>Undo not finished</value>
+  </data>
+  <data name="History.UndoFailed" xml:space="preserve">
+    <value>Undo failed</value>
+  </data>
+  <data name="Sources.UupStart" xml:space="preserve">
+    <value>Search for the build this PC runs, pick the newest cumulative update for it, and list its packages.</value>
+  </data>
+  <data name="Sources.PickFolder" xml:space="preserve">
+    <value>Add a folder with update files or extracted packages</value>
+  </data>
+  <data name="Sources.PickFiles" xml:space="preserve">
+    <value>Add update packages or images</value>
+  </data>
+  <data name="Sources.PickFilesType" xml:space="preserve">
+    <value>Packages and images</value>
+  </data>
+  <data name="Sources.ClearExpanded" xml:space="preserve">
+    <value>Clear expanded packages</value>
+  </data>
+  <data name="Sources.ClearExpandedText" xml:space="preserve">
+    <value>Expanded packages are kept so repairs don't have to unpack gigabytes each time. Delete them now? The downloaded files stay.</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Sources.DeletingExpanded" xml:space="preserve">
+    <value>Deleting expanded packages</value>
+  </data>
+  <data name="Sources.ExpandedDeleted" xml:space="preserve">
+    <value>Expanded packages deleted</value>
+  </data>
+  <data name="Sources.DeleteFailed" xml:space="preserve">
+    <value>Couldn't delete everything</value>
+  </data>
+  <data name="Sources.Searching" xml:space="preserve">
+    <value>Searching UUP dump</value>
+  </data>
+  <data name="Sources.NothingFound" xml:space="preserve">
+    <value>Nothing found. Try the build number alone, like 26100.</value>
+  </data>
+  <data name="Sources.BuildsFound" xml:space="preserve">
+    <value>{count} builds. Pick one and list its packages.</value>
+  </data>
+  <data name="Sources.SearchFinished" xml:space="preserve">
+    <value>Search finished</value>
+  </data>
+  <data name="Sources.SearchFailed" xml:space="preserve">
+    <value>Search failed</value>
+  </data>
+  <data name="Sources.SearchFailedText" xml:space="preserve">
+    <value>Search failed: {error}</value>
+  </data>
+  <data name="Sources.NoBuild" xml:space="preserve">
+    <value>No build selected</value>
+  </data>
+  <data name="Sources.NoBuildText" xml:space="preserve">
+    <value>Pick a build from the list first.</value>
+  </data>
+  <data name="Sources.Listing" xml:space="preserve">
+    <value>Listing packages</value>
+  </data>
+  <data name="Sources.NoPackages" xml:space="preserve">
+    <value>This build lists no update packages (.msu). Pick a cumulative update rather than a full build.</value>
+  </data>
+  <data name="Sources.PackagesListed" xml:space="preserve">
+    <value>{update}: {count} package(s). The smaller one is usually the checkpoint; both are useful.</value>
+  </data>
+  <data name="Sources.Listed" xml:space="preserve">
+    <value>Packages listed</value>
+  </data>
+  <data name="Sources.ListingFailed" xml:space="preserve">
+    <value>Listing failed</value>
+  </data>
+  <data name="Sources.ListingFailedText" xml:space="preserve">
+    <value>Listing failed: {error}</value>
+  </data>
+  <data name="Sources.NothingSelected" xml:space="preserve">
+    <value>Nothing selected</value>
+  </data>
+  <data name="Sources.NothingSelectedText" xml:space="preserve">
+    <value>Tick the packages to download first.</value>
+  </data>
+  <data name="Sources.Downloading" xml:space="preserve">
+    <value>Downloading</value>
+  </data>
+  <data name="Sources.Download.Done" xml:space="preserve">
+    <value>Downloads finished and verified</value>
+  </data>
+  <data name="Sources.Download.Paused" xml:space="preserve">
+    <value>Download paused. Downloading again continues where it stopped.</value>
+  </data>
+  <data name="Sources.Download.Failed" xml:space="preserve">
+    <value>Download failed</value>
+  </data>
+  <data name="Sources.Download.Item" xml:space="preserve">
+    <value>{file}  ({size} MB)</value>
+  </data>
+  <data name="Tools.Failed" xml:space="preserve">
+    <value>{title} failed</value>
+  </data>
+  <data name="Fixes.Workflow.Planning" xml:space="preserve">
+    <value>Working out: {title}</value>
+  </data>
+  <data name="Fixes.Workflow.Risk" xml:space="preserve">
+    <value>{risk, select, Low {Risk: Low} Medium {Risk: Medium} High {Risk: High} other {Risk: {risk}}}</value>
+  </data>
+  <data name="Fixes.Workflow.Steps" xml:space="preserve">
+    <value>What will happen:</value>
+  </data>
+  <data name="Fixes.Workflow.Warnings" xml:space="preserve">
+    <value>Good to know:</value>
+  </data>
+  <data name="Fixes.Workflow.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Fixes.Workflow.Applying" xml:space="preserve">
+    <value>Applying: {title}</value>
+  </data>
+  <data name="Fixes.Workflow.Done" xml:space="preserve">
+    <value>{title}: done</value>
+  </data>
+  <data name="Fixes.Workflow.NotFinished" xml:space="preserve">
+    <value>{title}: not finished</value>
+  </data>
+  <data name="Common.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common.Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Common.Cancelling" xml:space="preserve">
+    <value>Cancelling, finishing the current step...</value>
+  </data>
+  <data name="App.WrongBuild" xml:space="preserve">
+    <value>Wrong build for this PC</value>
+  </data>
+  <data name="App.Unexpected" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="App.UnexpectedText" xml:space="preserve">
+    <value>NyxRepair ran into an error it didn't expect and carried on. The details are in the log, and anything a fix changed is listed on the History page.</value>
+  </data>
+  <data name="Common.TextFiles" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="App.Version" xml:space="preserve">
+    <value>Version {version}</value>
+  </data>
+  <data name="App.Elevated" xml:space="preserve">
+    <value>Running as administrator</value>
+  </data>
+  <data name="App.NotElevated" xml:space="preserve">
+    <value>Not running as administrator: checks are limited and fixes are off</value>
+  </data>
+  <data name="App.LanguageSystem" xml:space="preserve">
+    <value>Windows default ({language})</value>
+    <comment>The language list entry that follows Windows; {language} is Windows' own language, in that language.</comment>
+  </data>
+  <data name="App.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Cli.Help" xml:space="preserve">
+    <value>NyxRepair {version}: finds and fixes what breaks Windows updates.
+
+Usage: nyxrepair-cli &lt;command&gt; [options]
+
+  scan [--slow] [--json] [--out &lt;file&gt;]
+      Runs the checks. --slow adds the DISM checks (several minutes).
+      Findings are numbered for "fix". Exit code 2 means errors or warnings.
+  fix &lt;number...|all&gt; [--slow] [--yes] [--include-optional]
+      Scans, then fixes the numbered findings (or all fixable ones). Each fix
+      shows its plan and asks first, unless --yes is given. "all" leaves out
+      optional fixes, which remove things that may still be wanted, unless
+      --include-optional is given.
+  tools
+      Lists the tools (things to run on purpose, not tied to a finding).
+  tool &lt;id&gt; [--yes]
+      Runs a tool, like "tool component-cleanup".
+  history
+      Lists the changes made so far.
+  undo &lt;id&gt; [--yes]
+      Undoes a change from the history (the first characters of its id are enough).
+  collect-logs
+      Zips the servicing logs to the desktop.
+  version
+
+Add --verbose (-v) to any command to see the log as it is written, on stderr.
+The log is also kept in %ProgramData%\NyxRepair\logs, one file a day.
+
+Add --lang &lt;code&gt;, like --lang sv, to any command to show its text in that language.
+Without it, the language chosen in the app is used, or else Windows' own.
+
+Most commands need an elevated (administrator) prompt.</value>
+    <comment>The command line help. Command names, options and their values stay as they are.</comment>
+  </data>
+  <data name="Cli.UnknownLanguage" xml:space="preserve">
+    <value>"{language}" isn't a language .NET knows; using {fallback}.</value>
+  </data>
+  <data name="Cli.RunHelp" xml:space="preserve">
+    <value>Run "nyxrepair-cli help" for the commands.</value>
+  </data>
+  <data name="Cli.DataFolderFailed" xml:space="preserve">
+    <value>Error: could not set up NyxRepair's data folder: {error}</value>
+  </data>
+  <data name="Cli.Error" xml:space="preserve">
+    <value>Error: {error}</value>
+  </data>
+  <data name="Cli.UnknownCommand" xml:space="preserve">
+    <value>Unknown command "{command}". Run "nyxrepair-cli help" for the commands.</value>
+  </data>
+  <data name="Cli.OutNeedsFile" xml:space="preserve">
+    <value>--out needs a file name.</value>
+  </data>
+  <data name="Cli.LangNeedsValue" xml:space="preserve">
+    <value>--lang needs a language, like --lang sv.</value>
+  </data>
+  <data name="Cli.UnknownOption" xml:space="preserve">
+    <value>Unknown option {option}.</value>
+  </data>
+  <data name="Cli.ReportSaved" xml:space="preserve">
+    <value>Report saved to {file}</value>
+  </data>
+  <data name="Cli.SayWhichFindings" xml:space="preserve">
+    <value>Say which findings to fix: "nyxrepair-cli fix 2 5" or "nyxrepair-cli fix all". "nyxrepair-cli scan" numbers them.</value>
+  </data>
+  <data name="Cli.LeftOut" xml:space="preserve">
+    <value>Left out {count, plural, one {# optional fix, which removes things} other {# optional fixes, which remove things}} that may still be wanted:</value>
+  </data>
+  <data name="Cli.LeftOutHow" xml:space="preserve">
+    <value>To fix {count, plural, one {it} other {them}} too, add --include-optional, or give {count, plural, one {its number} other {their numbers}}.</value>
+  </data>
+  <data name="Cli.NoSuchFinding" xml:space="preserve">
+    <value>There is no finding {number}. Run "nyxrepair-cli scan" to see the numbers.</value>
+  </data>
+  <data name="Cli.NoAutomaticFix" xml:space="preserve">
+    <value>#{number} ({title}) has no automatic fix.</value>
+  </data>
+  <data name="Cli.NothingToFix" xml:space="preserve">
+    <value>Nothing to fix.</value>
+  </data>
+  <data name="Cli.FixFor" xml:space="preserve">
+    <value>{fix}, for:</value>
+    <comment>Followed by the findings a fix is about to be run for.</comment>
+  </data>
+  <data name="Cli.ToolLine" xml:space="preserve">
+    <value>{title} ({risk, select, Low {low risk} Medium {medium risk} High {high risk} other {{risk} risk}})</value>
+  </data>
+  <data name="Cli.SayWhichTool" xml:space="preserve">
+    <value>Say which tool: "nyxrepair-cli tools" lists them.</value>
+  </data>
+  <data name="Cli.NoSuchTool" xml:space="preserve">
+    <value>There is no tool "{id}". "nyxrepair-cli tools" lists them.</value>
+  </data>
+  <data name="Cli.NothingChanged" xml:space="preserve">
+    <value>Nothing has been changed yet.</value>
+  </data>
+  <data name="Cli.Undone" xml:space="preserve">
+    <value>undone {time}</value>
+  </data>
+  <data name="Cli.NoUndo" xml:space="preserve">
+    <value>no undo</value>
+  </data>
+  <data name="Cli.SayWhichChange" xml:space="preserve">
+    <value>Say which change: "nyxrepair-cli history" lists them with their ids.</value>
+  </data>
+  <data name="Cli.NoSuchChange" xml:space="preserve">
+    <value>No change has an id starting with {prefix}.</value>
+  </data>
+  <data name="Cli.AmbiguousChange" xml:space="preserve">
+    <value>More than one change has an id starting with {prefix}; give more of it.</value>
+  </data>
+  <data name="Cli.UndoHeader" xml:space="preserve">
+    <value>Undo {title} from {time}:</value>
+  </data>
+  <data name="Cli.ConfirmUndo" xml:space="preserve">
+    <value>Undo this?</value>
+  </data>
+  <data name="Cli.Steps" xml:space="preserve">
+    <value>Steps:</value>
+  </data>
+  <data name="Cli.ConfirmApply" xml:space="preserve">
+    <value>Apply?</value>
+  </data>
+  <data name="Cli.Skipped" xml:space="preserve">
+    <value>Skipped.</value>
+  </data>
+  <data name="Cli.MoreLines" xml:space="preserve">
+    <value>... {count} more lines in the report (--out)</value>
+  </data>
+  <data name="Cli.OptionalFix" xml:space="preserve">
+    <value>Optional fix: nyxrepair-cli fix {number}   ({fix}). "fix all" leaves it out without --include-optional.</value>
+  </data>
+  <data name="Cli.Fixable" xml:space="preserve">
+    <value>Fixable: nyxrepair-cli fix {number}   ({fix})</value>
+  </data>
+  <data name="Cli.Done" xml:space="preserve">
+    <value>Done: {message}</value>
+  </data>
+  <data name="Cli.NotFinished" xml:space="preserve">
+    <value>Not finished: {message}</value>
+  </data>
+  <data name="Cli.NoConsole" xml:space="preserve">
+    <value>No console to ask on; add --yes to apply without asking.</value>
+  </data>
+  <data name="Cli.ConfirmChoices" xml:space="preserve">
+    <value>[y/N]</value>
+    <comment>Shown after a yes or no question. Keep the brackets; the capital letter is the answer Enter gives.</comment>
+  </data>
+  <data name="Cli.YesAnswers" xml:space="preserve">
+    <value>y|yes</value>
+    <comment>What counts as yes to a question, separated by |. y and yes always work as well.</comment>
+  </data>
+  <data name="Cli.NotElevated" xml:space="preserve">
+    <value>Not running as administrator: most checks will be skipped. Run from an elevated prompt.</value>
+  </data>
+  <data name="Cli.NeedsElevation" xml:space="preserve">
+    <value>This needs an elevated (administrator) prompt.</value>
+  </data>
+  <data name="Checks.Restart.Title" xml:space="preserve">
+    <value>Pending restart</value>
+  </data>
+  <data name="Checks.Restart.Description" xml:space="preserve">
+    <value>Looks for servicing work Windows has queued for the next restart. Updates and repairs started before that restart can fail or be undone by it.</value>
+  </data>
+  <data name="Checks.Restart.RebootPending" xml:space="preserve">
+    <value>Component Based Servicing has RebootPending set.</value>
+  </data>
+  <data name="Checks.Restart.PackagesPending" xml:space="preserve">
+    <value>Component Based Servicing has packages waiting for the restart (PackagesPending).</value>
+  </data>
+  <data name="Checks.Restart.PendingXml" xml:space="preserve">
+    <value>WinSxS\pending.xml exists: file operations are queued for the restart.</value>
+  </data>
+  <data name="Checks.Restart.RebootRequired" xml:space="preserve">
+    <value>Windows Update is waiting for a restart (RebootRequired).</value>
+  </data>
+  <data name="Checks.Restart.Pending.Title" xml:space="preserve">
+    <value>A restart is pending</value>
+  </data>
+  <data name="Checks.Restart.Pending.Summary" xml:space="preserve">
+    <value>Windows has servicing work queued for the next restart. Restart before installing updates or applying fixes here, so they start from a settled store.</value>
+  </data>
+  <data name="Checks.Restart.Renames.Title" xml:space="preserve">
+    <value>{count, plural, one {# file operation is queued} other {# file operations are queued}} for the next restart</value>
+  </data>
+  <data name="Checks.Restart.Renames.Summary" xml:space="preserve">
+    <value>Installers and security software queue these all the time, so on their own they are normal. They are worth a restart before a large update.</value>
+  </data>
+  <data name="Checks.Disk.Title" xml:space="preserve">
+    <value>Free space on the system drive</value>
+  </data>
+  <data name="Checks.Disk.Description" xml:space="preserve">
+    <value>Cumulative and feature updates need several gigabytes to unpack and stage. Low space fails them with 0x80070070 or leaves them half done.</value>
+  </data>
+  <data name="Checks.Disk.Low.Title" xml:space="preserve">
+    <value>Only {freeGb} GB free on {drive}</value>
+  </data>
+  <data name="Checks.Disk.Low.Summary" xml:space="preserve">
+    <value>Updates need room to unpack. Clean up the component store, empty the Downloads folder and the recycle bin, or run Disk Cleanup's system files option.</value>
+  </data>
+  <data name="Checks.Disk.Low.Free" xml:space="preserve">
+    <value>Free: {freeGb} GB of {total} GB</value>
+  </data>
+  <data name="Checks.Esp.Title" xml:space="preserve">
+    <value>Free space on the EFI system partition</value>
+  </data>
+  <data name="Checks.Esp.Description" xml:space="preserve">
+    <value>Updates write boot files to the EFI system partition. When it is nearly full they fail late with 0x800f0922 and roll back.</value>
+  </data>
+  <data name="Checks.Esp.None" xml:space="preserve">
+    <value>No EFI system partition found (a BIOS/MBR install has none).</value>
+  </data>
+  <data name="Checks.Esp.Low.Title" xml:space="preserve">
+    <value>The EFI system partition has only {free} MB free</value>
+  </data>
+  <data name="Checks.Esp.Low.Summary" xml:space="preserve">
+    <value>Updates that write boot files fail with 0x800f0922 when this partition is nearly full. Old boot files from other systems or vendor tools are the usual cause. Cleaning it needs care, so this tool only reports it.</value>
+  </data>
+  <data name="Checks.Esp.Low.Free" xml:space="preserve">
+    <value>{place}: {free} MB free of {size} MB</value>
+  </data>
+  <data name="Checks.Esp.Place" xml:space="preserve">
+    <value>disk {disk}, partition {partition}</value>
+    <comment>Where an EFI system partition is: the disk and partition numbers Windows gives them.</comment>
+  </data>
+  <data name="Checks.MoreLines" xml:space="preserve">
+    <value>... and {count} more</value>
+    <comment>The last line of a list cut short.</comment>
+  </data>
+  <data name="Checks.Skipped.NeedsAdmin" xml:space="preserve">
+    <value>Needs administrator rights.</value>
+  </data>
+  <data name="Checks.Skipped.Servicing" xml:space="preserve">
+    <value>Windows is servicing right now (TiWorker is running). Run the scan again when it has finished.</value>
+  </data>
+  <data name="Checks.Skipped.NoCbsLogs" xml:space="preserve">
+    <value>No CBS logs in {folder}.</value>
+  </data>
+  <data name="Checks.Records.Title" xml:space="preserve">
+    <value>Component store records</value>
+  </data>
+  <data name="Checks.Records.Description" xml:space="preserve">
+    <value>Compares the deployment and component records in HKLM\COMPONENTS with each other and with WinSxS\Manifests: staged marks without their hold, held deployments and component records whose manifest is gone.</value>
+  </data>
+  <data name="Checks.Records.Progress.Manifests" xml:space="preserve">
+    <value>Reading WinSxS\Manifests</value>
+  </data>
+  <data name="Checks.Records.Progress.Records" xml:space="preserve">
+    <value>Reading the component store records</value>
+  </data>
+  <data name="Checks.Records.Counts" xml:space="preserve">
+    <value>Deployment records: {deployments}, component records: {components}, manifests: {manifests}</value>
+  </data>
+  <data name="Checks.Records.StagedWithoutHold.Title" xml:space="preserve">
+    <value>{count, plural, one {# deployment} other {# deployments}} staged without the hold that goes with it</value>
+  </data>
+  <data name="Checks.Records.StagedWithoutHold.Summary" xml:space="preserve">
+    <value>CSI refuses to release a hold it has no record of, so the next update that removes this content fails with 0x800736b3. The staged mark carries the same data the hold needs, so each hold can be put back as an exact copy.</value>
+  </data>
+  <data name="Checks.Records.HeldWithoutManifest.Title" xml:space="preserve">
+    <value>{count, plural, one {# held deployment} other {# held deployments}} with no manifest</value>
+  </data>
+  <data name="Checks.Records.HeldWithoutManifest.Summary" xml:space="preserve">
+    <value>Packages still hold these deployments but their manifests are gone from WinSxS\Manifests. CSI logs them as CorruptManifest and updates that touch them fail with 0x80073712 or 0x80073701. They can be put back from a source that has them.</value>
+  </data>
+  <data name="Checks.Records.ComponentWithoutManifest.Title" xml:space="preserve">
+    <value>{count, plural, one {# component record} other {# component records}} with no manifest</value>
+  </data>
+  <data name="Checks.Records.ComponentWithoutManifest.Summary" xml:space="preserve">
+    <value>The store has a record for these components but not their manifests. They can be put back from a source that has them.</value>
+  </data>
+  <data name="Checks.Records.HoldWithoutStaged.ByState" xml:space="preserve">
+    <value>Package {state}: {count}</value>
+    <comment>How many holds belong to packages in one CBS state, like Installed or Staged. The state stays as CBS names it.</comment>
+  </data>
+  <data name="Checks.Records.HoldWithoutStaged.Title" xml:space="preserve">
+    <value>{count, plural, one {# hold} other {# holds}} without a staged or installed mark</value>
+  </data>
+  <data name="Checks.Records.HoldWithoutStaged.Summary" xml:space="preserve">
+    <value>Not a known fault on its own, but worth a look when an update fails: a package CBS still has placed these holds and nothing marks the content staged or installed.</value>
+  </data>
+  <data name="Checks.Records.Leftovers.Title" xml:space="preserve">
+    <value>{count, plural, one {# leftover record} other {# leftover records}} from removed packages</value>
+  </data>
+  <data name="Checks.Records.Leftovers.Summary" xml:space="preserve">
+    <value>Packages CBS has since removed left these behind. Nothing will ever ask to release them, so they are harmless.</value>
+  </data>
+  <data name="Checks.Records.Leftovers.Holds" xml:space="preserve">
+    <value>Holds without a staged mark: {count}</value>
+  </data>
+  <data name="Checks.Records.Leftovers.Staged" xml:space="preserve">
+    <value>Staged marks without a hold: {count}</value>
+  </data>
+  <data name="Checks.Records.Leftovers.Manifests" xml:space="preserve">
+    <value>Deployments without a manifest: {count}</value>
+  </data>
+  <data name="Checks.Records.NoDeploymentsKey" xml:space="preserve">
+    <value>The COMPONENTS hive has no CanonicalData\Deployments key.</value>
+  </data>
+  <data name="Checks.Records.HeldWithoutManifest.Line" xml:space="preserve">
+    <value>{name}  {marks} marks, first: {reference}  [CBS: {state}]</value>
+    <comment>One deployment: its name, how many marks it has, the first mark and the CBS state of the package behind it.</comment>
+  </data>
+  <data name="Checks.Records.NoComponentsKey" xml:space="preserve">
+    <value>The COMPONENTS hive has no DerivedData\Components key.</value>
+  </data>
+  <data name="Checks.Mounts.Title" xml:space="preserve">
+    <value>Leftover image mounts</value>
+  </data>
+  <data name="Checks.Mounts.Description" xml:space="preserve">
+    <value>Lists WIM images DISM still has mounted. A mount left broken by a crash or a restart blocks later mounts and servicing operations.</value>
+  </data>
+  <data name="Checks.Mounts.Broken.Title" xml:space="preserve">
+    <value>{count, plural, one {# image mount is} other {# image mounts are}} broken</value>
+  </data>
+  <data name="Checks.Mounts.Broken.Summary" xml:space="preserve">
+    <value>DISM can't use these any more and they block mounting the same images again. Cleaning up discards them; nothing in them is kept.</value>
+  </data>
+  <data name="Checks.Mounts.Ours.Title" xml:space="preserve">
+    <value>{count, plural, one {# image NyxRepair mounted is} other {# images NyxRepair mounted are}} still mounted</value>
+  </data>
+  <data name="Checks.Mounts.Ours.Summary" xml:space="preserve">
+    <value>Left behind by a run that was interrupted. They are read-only and can be discarded.</value>
+  </data>
+  <data name="Common.DismFailed" xml:space="preserve">
+    <value>DISM failed with exit code {code}: {output}</value>
+  </data>
+  <data name="Checks.ScanHealth.Title" xml:space="preserve">
+    <value>DISM ScanHealth</value>
+  </data>
+  <data name="Checks.ScanHealth.Description" xml:space="preserve">
+    <value>Has DISM check every file and manifest in the component store against its hash. Takes several minutes.</value>
+  </data>
+  <data name="Checks.ScanHealth.NotFinished" xml:space="preserve">
+    <value>DISM ScanHealth didn't finish (exit code {code}): {output}</value>
+  </data>
+  <data name="Checks.ScanHealth.NotRepairable.Title" xml:space="preserve">
+    <value>DISM found corruption it can't repair</value>
+  </data>
+  <data name="Checks.ScanHealth.Repairable.Title" xml:space="preserve">
+    <value>DISM found corruption it can repair</value>
+  </data>
+  <data name="Checks.ScanHealth.Repairable.Summary" xml:space="preserve">
+    <value>RestoreHealth downloads good copies from Windows Update. The checks above may name a cause worth fixing first, because RestoreHealth fails on the same missing checkpoint files updates do.</value>
+  </data>
+  <data name="Checks.ScanHealth.NotRepairable.Summary" xml:space="preserve">
+    <value>The store is damaged beyond what DISM repairs from Windows Update. The other checks may still fix the cause; otherwise a repair install (in-place upgrade, keeping files and apps) rebuilds it.</value>
+  </data>
+  <data name="Checks.StoreSize.Title" xml:space="preserve">
+    <value>Component store size</value>
+  </data>
+  <data name="Checks.StoreSize.Description" xml:space="preserve">
+    <value>Has DISM measure the component store and say whether a cleanup would free space. Takes a few minutes.</value>
+  </data>
+  <data name="Checks.StoreSize.Cleanup.Title" xml:space="preserve">
+    <value>A component store cleanup would free space</value>
+  </data>
+  <data name="Checks.StoreSize.Cleanup.Summary" xml:space="preserve">
+    <value>Superseded component versions can be removed. Cleanup keeps installed updates uninstallable (it doesn't reset the base).</value>
+  </data>
+  <data name="Common.StartType.Name" xml:space="preserve">
+    <value>{type, select, Boot {Boot} System {System} Automatic {Automatic} Manual {Manual} Disabled {Disabled} other {{type}}}</value>
+    <comment>A service's start type, as the Services console names it.</comment>
+  </data>
+  <data name="Common.StartType.Delayed" xml:space="preserve">
+    <value>{type, select, Automatic {Automatic (delayed start)} other {{type} (delayed start)}}</value>
+    <comment>A service's start type when it is a delayed start, as the Services console names it.</comment>
+  </data>
+  <data name="Checks.Services.Title" xml:space="preserve">
+    <value>Update services</value>
+  </data>
+  <data name="Checks.Services.Description" xml:space="preserve">
+    <value>Checks that the services Windows Update and servicing depend on exist and aren't disabled, which tweak and debloat tools often do.</value>
+  </data>
+  <data name="Checks.Services.Missing.Title" xml:space="preserve">
+    <value>{service} ({name}) is not installed</value>
+  </data>
+  <data name="Checks.Services.Missing.Summary" xml:space="preserve">
+    <value>The service's registry key is gone, so nothing that needs it can start. A repair install of Windows (keeping files and apps) restores it.</value>
+  </data>
+  <data name="Checks.Services.Disabled.Title" xml:space="preserve">
+    <value>{service} ({name}) is disabled</value>
+  </data>
+  <data name="Checks.Services.Disabled.Summary" xml:space="preserve">
+    <value>Updates that need it fail, often with 0x80070422. Its Windows default is {start}.</value>
+  </data>
+  <data name="Checks.Failures.Title" xml:space="preserve">
+    <value>Recent update failures</value>
+  </data>
+  <data name="Checks.Failures.Description" xml:space="preserve">
+    <value>Reads the Windows Update event log for installs that failed in the last {days, plural, one {# day} other {# days}} and haven't succeeded since, and explains the error codes.</value>
+  </data>
+  <data name="Checks.Failures.NoLog" xml:space="preserve">
+    <value>The {log} log doesn't exist on this PC.</value>
+  </data>
+  <data name="Checks.Failures.Last" xml:space="preserve">
+    <value>Last failure: {time} ({count, plural, one {# failed attempt} other {# failed attempts}} in {days, plural, one {# day} other {# days}})</value>
+  </data>
+  <data name="Checks.Failures.Error" xml:space="preserve">
+    <value>Error: {error}</value>
+  </data>
+  <data name="Checks.Failures.Hint" xml:space="preserve">
+    <value>What helps: {hint}</value>
+  </data>
+  <data name="Checks.Failures.Failed.Title" xml:space="preserve">
+    <value>Failed to install: {title}</value>
+  </data>
+  <data name="Checks.Failures.Failed.Summary" xml:space="preserve">
+    <value>Windows Update reported this install as failed and it hasn't installed since. The component store checks below often show why.</value>
+  </data>
+  <data name="Checks.Policies.Title" xml:space="preserve">
+    <value>Update policies and pauses</value>
+  </data>
+  <data name="Checks.Policies.Description" xml:space="preserve">
+    <value>Reports group policies and settings that keep updates away from this PC: a WSUS server, blocked Windows Update access, turned off automatic updates, a pause.</value>
+  </data>
+  <data name="Checks.Policies.Wsus.NoServer" xml:space="preserve">
+    <value>(no server set)</value>
+  </data>
+  <data name="Checks.Policies.Wsus.Title" xml:space="preserve">
+    <value>Updates come from a WSUS server</value>
+  </data>
+  <data name="Checks.Policies.Wsus.Summary" xml:space="preserve">
+    <value>A policy points Windows Update at an update server instead of Microsoft. On a home PC that is usually left over from a tweak tool, and updates and optional features then fail to download.</value>
+  </data>
+  <data name="Checks.Policies.PolicyKey" xml:space="preserve">
+    <value>Policy key: HKLM\{key}</value>
+  </data>
+  <data name="Checks.Policies.NoInternet.Title" xml:space="preserve">
+    <value>Windows Update may not contact Microsoft's servers</value>
+  </data>
+  <data name="Checks.Policies.NoInternet.Summary" xml:space="preserve">
+    <value>DoNotConnectToWindowsUpdateInternetLocations is set, so features, languages and repairs can't download what they need.</value>
+  </data>
+  <data name="Checks.Policies.NoAccess.Title" xml:space="preserve">
+    <value>Access to Windows Update is turned off by policy</value>
+  </data>
+  <data name="Checks.Policies.NoAccess.Summary" xml:space="preserve">
+    <value>DisableWindowsUpdateAccess is set, which removes Windows Update from Settings.</value>
+  </data>
+  <data name="Checks.Policies.NoAutoUpdate.Title" xml:space="preserve">
+    <value>Automatic updates are turned off by policy</value>
+  </data>
+  <data name="Checks.Policies.NoAutoUpdate.Summary" xml:space="preserve">
+    <value>Updates only install when started by hand.</value>
+  </data>
+  <data name="Checks.Policies.TargetRelease.Title" xml:space="preserve">
+    <value>Feature updates are held at {target}</value>
+  </data>
+  <data name="Checks.Policies.TargetRelease.Summary" xml:space="preserve">
+    <value>A policy keeps this PC on a chosen Windows version.</value>
+  </data>
+  <data name="Checks.Policies.RepairSource.Title" xml:space="preserve">
+    <value>A repair source is set by policy</value>
+  </data>
+  <data name="Checks.Policies.RepairSource.ThenWindowsUpdate" xml:space="preserve">
+    <value>Repairs and optional features look in this source and then Windows Update.</value>
+  </data>
+  <data name="Checks.Policies.RepairSource.Only" xml:space="preserve">
+    <value>Repairs and optional features look in this source. If it is gone or doesn't match this build, they fail with 0x800f081f.</value>
+  </data>
+  <data name="Checks.Policies.RepairSource.Direct" xml:space="preserve">
+    <value>Contact Windows Update directly: {direct, select, True {yes} other {no}}</value>
+  </data>
+  <data name="Checks.Policies.Paused.Title" xml:space="preserve">
+    <value>Updates are paused until {date}</value>
+  </data>
+  <data name="Checks.Policies.Paused.Summary" xml:space="preserve">
+    <value>Nothing installs from Windows Update until then, or until updates are resumed in Settings.</value>
+  </data>
+  <data name="Checks.Reoffer.Title" xml:space="preserve">
+    <value>Cumulative update reinstall flags</value>
+  </data>
+  <data name="Checks.Reoffer.Description" xml:space="preserve">
+    <value>CBS sets LCUReoffer after a feature or language is added, so the next install of the current cumulative update brings it up to date. A reinstall that keeps failing leaves the flag set and the update offered again and again.</value>
+  </data>
+  <data name="Checks.Reoffer.Set.Title" xml:space="preserve">
+    <value>{flag} is set: Windows will reinstall the current cumulative update</value>
+  </data>
+  <data name="Checks.Reoffer.Set.Summary" xml:space="preserve">
+    <value>That is normal right after adding a feature or language. If the reinstall keeps failing, fix what the other checks find first; clearing the flag stops the reinstall but leaves the added parts on their base version until the next update.</value>
+  </data>
+  <data name="Checks.Packages.Title" xml:space="preserve">
+    <value>Packages left half done</value>
+  </data>
+  <data name="Checks.Packages.Description" xml:space="preserve">
+    <value>Lists servicing packages stuck between states (install or uninstall pending, partially installed) and packages whose last operation failed. Packages of Features on Demand and optional features stuck part way are left to Half installed Windows parts, which names them and can fix them.</value>
+  </data>
+  <data name="Checks.Packages.Unfinished.Title" xml:space="preserve">
+    <value>{count, plural, one {# package is} other {# packages are}} {state}</value>
+    <comment>The state is one of Servicing.PackageState.</comment>
+  </data>
+  <data name="Checks.Packages.Unfinished.RestartPending" xml:space="preserve">
+    <value>A restart is pending and should finish these. Restart, then scan again.</value>
+  </data>
+  <data name="Checks.Packages.Unfinished.Stuck" xml:space="preserve">
+    <value>These should have finished. A restart usually settles pending ones; partially installed ones are often what the next update trips over.</value>
+  </data>
+  <data name="Checks.Packages.Failed.Title" xml:space="preserve">
+    <value>{count, plural, one {# package} other {# packages}} recorded a failed last operation</value>
+  </data>
+  <data name="Checks.Packages.Failed.Summary" xml:space="preserve">
+    <value>CBS keeps the error of the last thing it tried on each package. Many are old and later retries worked, so these are clues rather than faults.</value>
+  </data>
+  <data name="Checks.Transaction.Title" xml:space="preserve">
+    <value>Last component store transaction</value>
+  </data>
+  <data name="Checks.Transaction.Description" xml:space="preserve">
+    <value>Reads the last list of operations CBS handed to CSI from the CBS logs. If that commit failed, every operation is compared with the component store's records to find hold records that are missing (the 0x800736b3 kind of failure).</value>
+  </data>
+  <data name="Common.Reading" xml:space="preserve">
+    <value>Reading {file}</value>
+  </data>
+  <data name="Checks.Transaction.Failed.Title" xml:space="preserve">
+    <value>The last component store transaction failed</value>
+  </data>
+  <data name="Checks.Transaction.Failed.Unreadable" xml:space="preserve">
+    <value>Its operation list couldn't be read completely, so the records can't be compared safely. Collect the logs and look at the failure line.</value>
+  </data>
+  <data name="Checks.Transaction.Progress.Comparing" xml:space="preserve">
+    <value>Comparing the operations with the component store records</value>
+  </data>
+  <data name="Checks.Transaction.Checked" xml:space="preserve">
+    <value>Operations checked against the records: {count}</value>
+  </data>
+  <data name="Checks.Transaction.MissingHold" xml:space="preserve">
+    <value>Missing {value} on {deployment}, twin {twin} is there ({reference})</value>
+    <comment>A hold record (value) missing on a deployment, and its twin that is there. The names are registry value names.</comment>
+  </data>
+  <data name="Checks.Transaction.NothingToCopy" xml:space="preserve">
+    <value>Missing with nothing to copy from: {operation}</value>
+  </data>
+  <data name="Checks.Transaction.NoRecord" xml:space="preserve">
+    <value>No deployment record found: {operation}</value>
+  </data>
+  <data name="Checks.Transaction.Holds.Title" xml:space="preserve">
+    <value>The last update failed on {count, plural, one {# missing deployment record} other {# missing deployment records}}</value>
+  </data>
+  <data name="Checks.Transaction.Holds.Fixable" xml:space="preserve">
+    <value>CSI was asked to release holds it has no record of ("was not pinned by this installer"). Each missing record has its twin on the same deployment, so it can be put back as an exact copy. Retry the update straight after.</value>
+  </data>
+  <data name="Checks.Transaction.Holds.Unfixable" xml:space="preserve">
+    <value>CSI was asked to release holds it has no record of. Some of them have nothing to rebuild them from, so restoring only the others would still leave the update failing. Nothing is offered as a fix; collect the logs.</value>
+  </data>
+  <data name="Checks.Transaction.OperationsRead" xml:space="preserve">
+    <value>Operations read: {count} of {expected}</value>
+  </data>
+  <data name="Checks.Transaction.FailureLine" xml:space="preserve">
+    <value>Failure: {line}</value>
+  </data>
+  <data name="Checks.Transaction.FailedOperation" xml:space="preserve">
+    <value>Failed operation: ({index}) {kind} {name} {version} {arch} {culture} for {reference}</value>
+    <comment>One operation CBS handed to CSI: its number, kind and the component, then the package it was for.</comment>
+  </data>
+  <data name="Checks.Transaction.Operation" xml:space="preserve">
+    <value>({index}) {kind} {name} {version} {culture} for {reference}</value>
+    <comment>One operation CBS handed to CSI: its number, kind and the component, then the package it was for.</comment>
+  </data>
+  <data name="Checks.Hydration.Title" xml:space="preserve">
+    <value>Files CBS couldn't build (0x800f0993)</value>
+  </data>
+  <data name="Checks.Hydration.Description" xml:space="preserve">
+    <value>Finds "Could not find a path to hydrate" failures in the CBS logs: files the update ships as a delta from the checkpoint version, where WinSxS has no checkpoint copy to apply it to.</value>
+  </data>
+  <data name="Checks.Hydration.File" xml:space="preserve">
+    <value>File: {file}</value>
+  </data>
+  <data name="Checks.Hydration.Building" xml:space="preserve">
+    <value>Building: {component} {version} ({arch})</value>
+  </data>
+  <data name="Checks.Hydration.Tried" xml:space="preserve">
+    <value>CBS tried: {versions}</value>
+  </data>
+  <data name="Checks.Hydration.LastSeen" xml:space="preserve">
+    <value>Last seen: {time} in {log} ({count, plural, one {# time} other {# times}})</value>
+  </data>
+  <data name="Checks.Hydration.Failed.Title" xml:space="preserve">
+    <value>CBS couldn't build {file}</value>
+  </data>
+  <data name="Checks.Hydration.Failed.NoTarget" xml:space="preserve">
+    <value>None of the versions CBS tried names the copy it needs, so there is nothing to rebuild here.</value>
+  </data>
+  <data name="Checks.Hydration.Failed.NotCheckpoint" xml:space="preserve">
+    <value>None of the versions CBS tried is the checkpoint ({checkpoint}), so there is nothing to rebuild here.</value>
+  </data>
+  <data name="Checks.Hydration.Failed.NoFile" xml:space="preserve">
+    <value>WinSxS has the folder {folder}, without the file</value>
+  </data>
+  <data name="Checks.Hydration.Failed.Unusable" xml:space="preserve">
+    <value>WinSxS has {folder}\{file}, but CBS still couldn't use it</value>
+  </data>
+  <data name="Checks.Hydration.Failed.NoFolder" xml:space="preserve">
+    <value>WinSxS has no {folder} folder</value>
+  </data>
+  <data name="Checks.Hydration.Failed.Rebuildable" xml:space="preserve">
+    <value>The update ships this file as a change from the {version} copy, and WinSxS has no usable {version} copy. It can be rebuilt from an older copy in WinSxS plus the checkpoint package's own delta, which proves the result by its hash.</value>
+  </data>
+  <data name="Checks.NotFound.Title" xml:space="preserve">
+    <value>Components CBS couldn't find (0x800f081f)</value>
+  </data>
+  <data name="Checks.NotFound.Description" xml:space="preserve">
+    <value>Finds "Could not find ... in package" errors in the CBS logs and checks whether WinSxS\Manifests still lacks those components.</value>
+  </data>
+  <data name="Checks.NotFound.Progress.Manifests" xml:space="preserve">
+    <value>Checking WinSxS\Manifests</value>
+  </data>
+  <data name="Checks.NotFound.Missing.Title" xml:space="preserve">
+    <value>CBS couldn't find {count, plural, one {# component it needed, and WinSxS still lacks it} other {# components it needed, and WinSxS still lacks them}}</value>
+  </data>
+  <data name="Checks.NotFound.Missing.Summary" xml:space="preserve">
+    <value>An update or feature install needed these manifests and found them neither in the store nor in its download (0x800f081f). They can be put back from a source that has them: the update's own package, or an install image of the same build. Do it right before retrying the install, because cleanup removes manifests nothing holds yet.</value>
+  </data>
+  <data name="Checks.NotFound.LastLogged" xml:space="preserve">
+    <value>Last logged: {time}</value>
+  </data>
+  <data name="Checks.LogErrors.Title" xml:space="preserve">
+    <value>Errors in the CBS logs</value>
+  </data>
+  <data name="Checks.LogErrors.Description" xml:space="preserve">
+    <value>Counts the error codes CBS and CSI logged in the last {days, plural, one {# day} other {# days}} and explains the ones it knows.</value>
+  </data>
+  <data name="Checks.LogErrors.Last" xml:space="preserve">
+    <value>Last: {time}</value>
+  </data>
+  <data name="Checks.LogErrors.Logged.Title" xml:space="preserve">
+    <value>CBS logged {error} {count, plural, one {# time} other {# times}}</value>
+  </data>
+  <data name="Checks.LogErrors.Logged.Unknown" xml:space="preserve">
+    <value>Not an error this tool knows. CBS logs many errors it recovers from, so this is a clue rather than a fault.</value>
+  </data>
+  <data name="Checks.Transaction.Failed.HoldsInPlace" xml:space="preserve">
+    <value>{meaning} The hold records it works on are all in place, so the cause is elsewhere: see the other checks and the failure line.</value>
+    <comment>The meaning of the error the transaction failed with comes first.</comment>
+  </data>
+  <data name="Checks.Transaction.Failed.Refused" xml:space="preserve">
+    <value>CSI refused one of the operations.</value>
+  </data>
+  <data name="Checks.Transaction.Log" xml:space="preserve">
+    <value>Log: {file}</value>
+  </data>
+  <data name="Checks.Transaction.LogAt" xml:space="preserve">
+    <value>Log: {file}, {time}</value>
+  </data>
+  <data name="Servicing.PackageState" xml:space="preserve">
+    <value>{state, select, Absent {absent} UninstallPending {uninstall pending} Resolving {resolving} Resolved {resolved} Staging {staging} Staged {staged} Superseded {superseded} InstallPending {install pending} PartiallyInstalled {partially installed} Installed {installed} Permanent {permanent} other {{state}}}</value>
+    <comment>A servicing package's state, as part of a sentence.</comment>
+  </data>
+  <data name="Checks.Parts.Title" xml:space="preserve">
+    <value>Half installed Windows parts</value>
+  </data>
+  <data name="Checks.Parts.Description" xml:space="preserve">
+    <value>Finds parts of Windows that are only half there: display languages without their language pack or basic features, language features left behind, Features on Demand and optional features stuck part way, and Store or built-in apps missing their files or a package they need. Windows Update tends to retry unfinished parts with every update, and can fail on them.</value>
+  </data>
+  <data name="Checks.Parts.Progress.Apps" xml:space="preserve">
+    <value>Listing Store and built-in apps</value>
+  </data>
+  <data name="Sources.Apps" xml:space="preserve">
+    <value>Store and built-in apps</value>
+  </data>
+  <data name="Checks.Parts.Progress.Image" xml:space="preserve">
+    <value>Listing Features on Demand and optional features</value>
+  </data>
+  <data name="Sources.Image" xml:space="preserve">
+    <value>Features on Demand and optional features</value>
+  </data>
+  <data name="Checks.Parts.Progress.Manifests" xml:space="preserve">
+    <value>Reading app manifests</value>
+  </data>
+  <data name="Checks.Parts.Unreadable.Title" xml:space="preserve">
+    <value>Could not read {what}</value>
+    <comment>What could not be read is one of Checks.Parts.Sources.</comment>
+  </data>
+  <data name="Checks.Parts.Unreadable.Summary" xml:space="preserve">
+    <value>That part of the check was skipped; the rest ran. The log has the details.</value>
+  </data>
+  <data name="Checks.Parts.HalfLanguage.Title" xml:space="preserve">
+    <value>{language} is only half installed</value>
+  </data>
+  <data name="Checks.Parts.HalfLanguage.Summary" xml:space="preserve">
+    <value>Its language experience pack is installed but the language pack isn't. Windows Update keeps trying to add the language pack with each update, and when that fails it takes the update down with it. Removing the experience pack stops that; the language can be added again properly from Settings.</value>
+  </data>
+  <data name="Checks.Parts.HalfLanguage.NoLanguagePack" xml:space="preserve">
+    <value>Language pack installed: no</value>
+  </data>
+  <data name="Checks.Parts.HalfLanguage.Package" xml:space="preserve">
+    <value>Package: {package}</value>
+  </data>
+  <data name="Checks.Parts.StuckLanguageFeatures.Title" xml:space="preserve">
+    <value>{language}: {features} stuck part way</value>
+    <comment>The features are a list of Servicing.LanguageFeature names.</comment>
+  </data>
+  <data name="Checks.Parts.RestartPending.Many" xml:space="preserve">
+    <value>A restart is pending and should finish these. Restart, then scan again.</value>
+  </data>
+  <data name="Checks.Parts.StuckLanguageFeatures.Summary" xml:space="preserve">
+    <value>These language features started installing or uninstalling and never finished, and Windows Update tends to retry them with every update. Removing them clears that. {reinstall}</value>
+    <comment>The last sentence, Checks.Parts.InstallFromSettings, comes in place of {reinstall}.</comment>
+  </data>
+  <data name="Checks.Parts.PartState" xml:space="preserve">
+    <value>{name}: {state}</value>
+  </data>
+  <data name="Checks.Parts.LanguageFeatureFor" xml:space="preserve">
+    <value>{feature} for {language}</value>
+  </data>
+  <data name="Checks.Parts.LeftoverLanguageFeatures.Title" xml:space="preserve">
+    <value>{language} features are installed without the language</value>
+  </data>
+  <data name="Checks.Parts.LeftoverLanguageFeatures.Summary" xml:space="preserve">
+    <value>No signed-in user has this language in their list and its language pack isn't installed, so these were probably left behind when the language was removed. They are updated with every cumulative update but do no harm. Remove them if nobody uses them, such as a voice for reading another language aloud. Users who aren't signed in can't be checked.</value>
+  </data>
+  <data name="Checks.Parts.MissingBasics.Title" xml:space="preserve">
+    <value>{language} is missing typing and spell checking</value>
+  </data>
+  <data name="Checks.Parts.MissingBasics.Summary" xml:space="preserve">
+    <value>The language pack is installed but the language's basic features aren't. Settings shows the language as incomplete and Windows may keep trying to add them. Installing them downloads them from Windows Update.</value>
+  </data>
+  <data name="Checks.Parts.MissingBasics.Install" xml:space="preserve">
+    <value>typing and spell checking for {language}</value>
+  </data>
+  <data name="Checks.Parts.PartIs" xml:space="preserve">
+    <value>{part} is {state}</value>
+  </data>
+  <data name="Checks.Parts.RestartPending.One" xml:space="preserve">
+    <value>A restart is pending and should finish this. Restart, then scan again.</value>
+  </data>
+  <data name="Checks.Parts.StuckCapability.Summary" xml:space="preserve">
+    <value>This Feature on Demand started installing or uninstalling and never finished, and Windows Update tends to retry it with every update. Removing it clears that. {reinstall}</value>
+    <comment>The last sentence, Checks.Parts.InstallFromSettings, comes in place of {reinstall}.</comment>
+  </data>
+  <data name="Checks.Parts.State" xml:space="preserve">
+    <value>State: {state}</value>
+  </data>
+  <data name="Checks.Parts.Capability" xml:space="preserve">
+    <value>Capability: {name}</value>
+  </data>
+  <data name="Checks.Parts.FeatureState.EnablePending" xml:space="preserve">
+    <value>enable pending</value>
+  </data>
+  <data name="Checks.Parts.FeatureState.DisablePending" xml:space="preserve">
+    <value>disable pending</value>
+  </data>
+  <data name="Checks.Parts.FeatureState.PartlyEnabled" xml:space="preserve">
+    <value>partly enabled</value>
+  </data>
+  <data name="Checks.Parts.StuckFeature.Summary" xml:space="preserve">
+    <value>{enable, select, True {This optional feature was being enabled and no restart is pending to finish it, so the change is stuck. Running the enable again and restarting finishes it.} other {This optional feature was being disabled and no restart is pending to finish it, so the change is stuck. Running the disable again and restarting finishes it.}}</value>
+  </data>
+  <data name="Checks.Parts.Feature" xml:space="preserve">
+    <value>Feature: {name}</value>
+  </data>
+  <data name="Checks.Parts.Apps.DependencyUnusable" xml:space="preserve">
+    <value>a package it needs is unusable</value>
+  </data>
+  <data name="Checks.Parts.Apps.Modified" xml:space="preserve">
+    <value>files changed or missing</value>
+  </data>
+  <data name="Checks.Parts.Apps.Broken.Title" xml:space="preserve">
+    <value>{count, plural, one {# app is} other {# apps are}} missing parts</value>
+  </data>
+  <data name="Checks.Parts.Apps.Broken.Summary" xml:space="preserve">
+    <value>These apps are registered but missing files or a package they depend on, so they may not start or update. Registering an app again from its own folder repairs a broken registration and picks up a dependency that is on the PC but not registered. If that isn't enough, reinstall the app from the Microsoft Store; the Repair the component store tool restores the files of apps that come with Windows.</value>
+  </data>
+  <data name="Checks.Parts.Apps.Gone.Title" xml:space="preserve">
+    <value>{count, plural, one {# app is registered but its folder is gone} other {# apps are registered but their folders are gone}}</value>
+  </data>
+  <data name="Checks.Parts.Apps.Gone.Summary" xml:space="preserve">
+    <value>Windows still lists these apps but their files have been deleted, so they can't start or update. Reinstall them from the Microsoft Store; for apps that come with Windows, the Repair the component store tool restores them.</value>
+  </data>
+  <data name="Checks.Parts.InstallFromSettings" xml:space="preserve">
+    <value>It can be added again from Settings, which installs it whole.</value>
+  </data>
+  <data name="Checks.Parts.Apps.Needs" xml:space="preserve">
+    <value>needs {name}, which isn't installed</value>
+    <comment>One of the things wrong with an app: a package it depends on.</comment>
+  </data>
+  <data name="Checks.Parts.Apps.NeedsVersion" xml:space="preserve">
+    <value>needs {name} {version} or later, which isn't installed</value>
+    <comment>One of the things wrong with an app: a package it depends on.</comment>
+  </data>
+  <data name="Servicing.PartState.InstallPending" xml:space="preserve">
+    <value>install pending</value>
+    <comment>The state of a Feature on Demand or optional feature, as part of a sentence.</comment>
+  </data>
+  <data name="Servicing.PartState.UninstallPending" xml:space="preserve">
+    <value>removal pending</value>
+  </data>
+  <data name="Servicing.PartState.PartiallyInstalled" xml:space="preserve">
+    <value>partially installed</value>
+  </data>
+  <data name="Servicing.PartState.Staged" xml:space="preserve">
+    <value>staged</value>
+  </data>
+  <data name="Servicing.PartState.Installed" xml:space="preserve">
+    <value>installed</value>
+  </data>
+  <data name="Servicing.PartState.Superseded" xml:space="preserve">
+    <value>superseded</value>
+  </data>
+  <data name="Servicing.PartState.Removed" xml:space="preserve">
+    <value>removed</value>
+  </data>
+  <data name="Servicing.PartState.NotPresent" xml:space="preserve">
+    <value>not present</value>
+  </data>
+  <data name="Servicing.LanguageFeature.Basic" xml:space="preserve">
+    <value>typing and spell checking</value>
+    <comment>A part of a language Windows installs on its own, as in "typing and spell checking for Swedish".</comment>
+  </data>
+  <data name="Servicing.LanguageFeature.Handwriting" xml:space="preserve">
+    <value>handwriting</value>
+  </data>
+  <data name="Servicing.LanguageFeature.Ocr" xml:space="preserve">
+    <value>text recognition (OCR)</value>
+  </data>
+  <data name="Servicing.LanguageFeature.Speech" xml:space="preserve">
+    <value>speech recognition</value>
+  </data>
+  <data name="Servicing.LanguageFeature.TextToSpeech" xml:space="preserve">
+    <value>text-to-speech</value>
+  </data>
+  <data name="Engine.Cancelled" xml:space="preserve">
+    <value>Cancelled.</value>
+  </data>
+  <data name="Engine.Plan.Failed" xml:space="preserve">
+    <value>Working out the fix failed: {error}</value>
+  </data>
+  <data name="Engine.Apply.NothingToApply" xml:space="preserve">
+    <value>There is nothing to apply.</value>
+  </data>
+  <data name="Engine.Apply.WrongPlan" xml:space="preserve">
+    <value>This plan belongs to a different fix.</value>
+  </data>
+  <data name="Engine.Apply.NeedsAdmin" xml:space="preserve">
+    <value>Fixes need administrator rights. Run NyxRepair as administrator.</value>
+  </data>
+  <data name="Engine.Busy" xml:space="preserve">
+    <value>Another change is running. Wait for it to finish.</value>
+  </data>
+  <data name="Engine.Apply.Servicing" xml:space="preserve">
+    <value>Windows is servicing right now (TiWorker is running). Wait until it has finished.</value>
+  </data>
+  <data name="Engine.Apply.Cancelled" xml:space="preserve">
+    <value>Cancelled. Anything changed before that is in the history and can be undone there.</value>
+  </data>
+  <data name="Engine.Apply.FailedHint" xml:space="preserve">
+    <value>Anything it changed before failing is in the history and can be undone there.</value>
+  </data>
+  <data name="Engine.Apply.Failed" xml:space="preserve">
+    <value>{fix} failed: {error}</value>
+  </data>
+  <data name="Undo.NeedsAdmin" xml:space="preserve">
+    <value>Undo needs administrator rights. Run NyxRepair as administrator.</value>
+  </data>
+  <data name="Undo.Failed" xml:space="preserve">
+    <value>Undo failed: {error}</value>
+  </data>
+  <data name="Report.Header" xml:space="preserve">
+    <value>NyxRepair {version} report, {time}</value>
+  </data>
+  <data name="Report.NoOverview" xml:space="preserve">
+    <value>System overview unavailable: {error}</value>
+  </data>
+  <data name="Report.OptionalFix" xml:space="preserve">
+    <value>Optional fix available: {fix} (left out of fix all)</value>
+  </data>
+  <data name="Report.Fix" xml:space="preserve">
+    <value>Fix available: {fix}</value>
+  </data>
+  <data name="Report.Status.Passed" xml:space="preserve">
+    <value>OK</value>
+    <comment>A check result in the saved report and the command line, written in capitals there.</comment>
+  </data>
+  <data name="Report.Status.Found" xml:space="preserve">
+    <value>FOUND</value>
+  </data>
+  <data name="Report.Status.Failed" xml:space="preserve">
+    <value>FAILED</value>
+  </data>
+  <data name="Report.Status.Skipped" xml:space="preserve">
+    <value>SKIPPED</value>
+  </data>
+  <data name="Report.Status.Cancelled" xml:space="preserve">
+    <value>CANCELLED</value>
+  </data>
+  <data name="Report.Status.NotRun" xml:space="preserve">
+    <value>NOT RUN</value>
+  </data>
+  <data name="Report.Severity.Error" xml:space="preserve">
+    <value>ERROR</value>
+    <comment>A finding severity in the saved report and the command line, written in capitals there.</comment>
+  </data>
+  <data name="Report.Severity.Warning" xml:space="preserve">
+    <value>WARNING</value>
+  </data>
+  <data name="Report.Severity.Info" xml:space="preserve">
+    <value>INFO</value>
+  </data>
+  <data name="Undo.NoUndo" xml:space="preserve">
+    <value>This change has no undo, or it was undone already.</value>
+  </data>
+  <data name="Undo.Progress.SoleAccess" xml:space="preserve">
+    <value>Getting sole access to the component store</value>
+  </data>
+  <data name="Undo.Progress.Undoing" xml:space="preserve">
+    <value>Undoing: {action}</value>
+  </data>
+  <data name="Undo.PartlyNote" xml:space="preserve">
+    <value>Undo on {time} left {count, plural, one {# problem} other {# problems}}; it can be run again.</value>
+  </data>
+  <data name="Undo.Done" xml:space="preserve">
+    <value>Undid {change}.</value>
+  </data>
+  <data name="Undo.Partly" xml:space="preserve">
+    <value>Undo was only partly done. It can be run again.</value>
+  </data>
+  <data name="Undo.KeptFolder" xml:space="preserve">
+    <value>Kept {folder}: it holds other files now.</value>
+  </data>
+  <data name="Undo.BackupGone" xml:space="preserve">
+    <value>The copy kept before the change is gone.</value>
+  </data>
+  <data name="Undo.NoValueName" xml:space="preserve">
+    <value>The journal entry has no value name.</value>
+  </data>
+  <data name="Undo.Action.RemoveValue" xml:space="preserve">
+    <value>remove {path}</value>
+  </data>
+  <data name="Undo.Action.RestoreValue" xml:space="preserve">
+    <value>put back {path}</value>
+  </data>
+  <data name="Undo.Action.RemoveFile" xml:space="preserve">
+    <value>remove {path}</value>
+  </data>
+  <data name="Undo.Action.RemoveFolder" xml:space="preserve">
+    <value>remove folder {path}</value>
+  </data>
+  <data name="Undo.Action.RestoreFile" xml:space="preserve">
+    <value>put back {path}</value>
+  </data>
+  <data name="Undo.Action.SetServiceStart" xml:space="preserve">
+    <value>set {service} back to {start}</value>
+  </data>
+  <data name="Fixes.WrongPlan" xml:space="preserve">
+    <value>The plan doesn't belong to {fix}.</value>
+  </data>
+  <data name="Fixes.Holds.Title" xml:space="preserve">
+    <value>Restore missing hold records</value>
+  </data>
+  <data name="Fixes.Holds.Description" xml:space="preserve">
+    <value>Adds missing p! or s! marks to deployment records in HKLM\COMPONENTS, each an exact copy of its twin on the same record. The whole hive is saved first.</value>
+  </data>
+  <data name="Fixes.Holds.Nothing" xml:space="preserve">
+    <value>There are no missing hold records to restore.</value>
+  </data>
+  <data name="Fixes.Servicing" xml:space="preserve">
+    <value>Windows is servicing right now (TiWorker is running). Wait until it has finished and scan again.</value>
+  </data>
+  <data name="Fixes.Holds.Progress.Reading" xml:space="preserve">
+    <value>Reading the deployment records again</value>
+  </data>
+  <data name="Fixes.Holds.Gone" xml:space="preserve">
+    <value>{deployment} no longer exists.</value>
+  </data>
+  <data name="Fixes.Holds.TwinGone" xml:space="preserve">
+    <value>{deployment}: the twin {twin} isn't there any more.</value>
+  </data>
+  <data name="Fixes.Holds.Changed" xml:space="preserve">
+    <value>The records changed since the scan, so nothing will be written. Scan again.</value>
+  </data>
+  <data name="Fixes.Holds.AllInPlace" xml:space="preserve">
+    <value>All {count} records are in place already.</value>
+  </data>
+  <data name="Fixes.Holds.Steps.Idle" xml:space="preserve">
+    <value>Make sure Windows isn't servicing, and stop the Windows Modules Installer service if it holds the component store</value>
+  </data>
+  <data name="Fixes.Holds.Steps.SaveHive" xml:space="preserve">
+    <value>Save the whole COMPONENTS hive to the backup folder</value>
+  </data>
+  <data name="Fixes.Holds.Steps.Add" xml:space="preserve">
+    <value>Add {value} to {deployment}</value>
+  </data>
+  <data name="Fixes.Holds.Steps.Verify" xml:space="preserve">
+    <value>Read every value back and compare it with what was written</value>
+  </data>
+  <data name="Fixes.Holds.Summary" xml:space="preserve">
+    <value>{count, plural, one {# value} other {# values}} will be added, each an exact copy of its twin on the same record.</value>
+  </data>
+  <data name="Fixes.Holds.Warning" xml:space="preserve">
+    <value>This changes Windows' own component store records. Retry the failed update straight after, and keep the backup until it has installed.</value>
+  </data>
+  <data name="Fixes.UndoRemovesValues" xml:space="preserve">
+    <value>Undo removes exactly these values again.</value>
+  </data>
+  <data name="Fixes.SoleAccess" xml:space="preserve">
+    <value>Getting sole access to the component store</value>
+  </data>
+  <data name="Fixes.Holds.Progress.SavingHive" xml:space="preserve">
+    <value>Saving the COMPONENTS hive</value>
+  </data>
+  <data name="Fixes.Holds.HiveSaved" xml:space="preserve">
+    <value>Saved the COMPONENTS hive to {file} before writing.</value>
+  </data>
+  <data name="Fixes.Holds.AlreadyThere" xml:space="preserve">
+    <value>{deployment} {value} was already there.</value>
+  </data>
+  <data name="Fixes.Holds.ReadBackFailed" xml:space="preserve">
+    <value>{deployment} {value} doesn't read back as written.</value>
+  </data>
+  <data name="Fixes.Holds.ValueFailed" xml:space="preserve">
+    <value>{deployment} {value}: {error}</value>
+  </data>
+  <data name="Fixes.Holds.HiveBackupIs" xml:space="preserve">
+    <value>The hive backup is {file}.</value>
+  </data>
+  <data name="Fixes.Holds.Partly" xml:space="preserve">
+    <value>Added {written} of {total} values.</value>
+  </data>
+  <data name="Fixes.Holds.HiveBackup" xml:space="preserve">
+    <value>Hive backup: {file}</value>
+  </data>
+  <data name="Fixes.Holds.Done" xml:space="preserve">
+    <value>Added {count, plural, one {# value} other {# values}}. Retry the update that failed now.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Title" xml:space="preserve">
+    <value>Rebuild missing checkpoint files</value>
+  </data>
+  <data name="Fixes.Checkpoint.Description" xml:space="preserve">
+    <value>Rebuilds the checkpoint copies CBS needs from an older copy in WinSxS plus the checkpoint package's own delta. A file is only written when a delta's hash proves it, and it is cross-checked with the current update's delta when the sources have it.</value>
+  </data>
+  <data name="Fixes.Checkpoint.NotAComponent" xml:space="preserve">
+    <value>Skipped {folder}\{file}: not a component folder name.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Nothing" xml:space="preserve">
+    <value>There are no checkpoint files to rebuild.</value>
+  </data>
+  <data name="Fixes.Checkpoint.NoDeltaEngine" xml:space="preserve">
+    <value>Neither UpdateCompression.dll nor msdelta.dll could be loaded, so no delta can be applied.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Searched" xml:space="preserve">
+    <value>Searched {count, plural, one {# source location} other {# source locations}}, {folders} component folders.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Progress.Rebuilding" xml:space="preserve">
+    <value>Rebuilding {file} ({version})</value>
+  </data>
+  <data name="Fixes.Checkpoint.Layout" xml:space="preserve">
+    <value>This PC's {version} folders keep {r, select, True {r\} other {no r\}} and {f, select, True {f\} other {no f\}} next to the file; new folders do the same.</value>
+    <comment>r\ and f\ are the names of folders next to a file in WinSxS; keep them as they are.</comment>
+  </data>
+  <data name="Fixes.Checkpoint.InStore.NoNewerDelta" xml:space="preserve">
+    <value>{file}: already in WinSxS, and the sources have no newer delta to check it with.</value>
+  </data>
+  <data name="Fixes.Checkpoint.InStore.Unreadable" xml:space="preserve">
+    <value>{file}: already in WinSxS, but it couldn't be read to check it.</value>
+  </data>
+  <data name="Fixes.Checkpoint.InStore.Confirmed" xml:space="preserve">
+    <value>{file}: already in WinSxS, and the {version} delta applies on top of it. Nothing to do.</value>
+  </data>
+  <data name="Fixes.Checkpoint.InStore.Wrong" xml:space="preserve">
+    <value>{file}: the copy in WinSxS doesn't take the {version} delta, so it will be rebuilt and replaced.</value>
+  </data>
+  <data name="Fixes.Checkpoint.NoOlderCopy" xml:space="preserve">
+    <value>{file}: WinSxS has no older copy to start from.</value>
+  </data>
+  <data name="Fixes.Checkpoint.UnknownDelta" xml:space="preserve">
+    <value>{file}: {kind}\ in {folder} isn't a delta this tool reads.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Built" xml:space="preserve">
+    <value>{file}: built from the checkpoint's {kind}\ delta, proven by its own hash ({engine}).</value>
+  </data>
+  <data name="Fixes.Checkpoint.NoHash" xml:space="preserve">
+    <value>{file}: {kind}\ in {folder} doesn't apply with a hash.</value>
+  </data>
+  <data name="Fixes.Checkpoint.NoSourceFolder" xml:space="preserve">
+    <value>{file}: the sources have no {version} folder for this component.</value>
+  </data>
+  <data name="Fixes.Checkpoint.NoCheckpointDelta" xml:space="preserve">
+    <value>{file}: the checkpoint carries no delta for it, so it may be unchanged since an older version.</value>
+  </data>
+  <data name="Fixes.Checkpoint.CrossChecked" xml:space="preserve">
+    <value>{file}: the {version} delta applies on top, so this is the copy CBS starts from.</value>
+  </data>
+  <data name="Fixes.Checkpoint.CrossCheckFailed" xml:space="preserve">
+    <value>{file}: the {version} delta doesn't apply on top of any rebuilt copy, so none of them is what CBS needs. Nothing will be written for it.</value>
+  </data>
+  <data name="Fixes.Checkpoint.NoCrossCheck" xml:space="preserve">
+    <value>{file}: no newer delta in the sources to cross-check with; the checkpoint delta's hash alone proves it.</value>
+  </data>
+  <data name="Fixes.Checkpoint.NotProven" xml:space="preserve">
+    <value>{file}: no proven {version} copy could be built. Add the checkpoint package (and the current update) as sources.</value>
+  </data>
+  <data name="Fixes.Checkpoint.NoBaseCopy" xml:space="preserve">
+    <value>{file}: the package's r\ delta doesn't lead back to an older copy, so it is left out.</value>
+  </data>
+  <data name="Fixes.Checkpoint.NoneRebuilt" xml:space="preserve">
+    <value>None of the files could be rebuilt and proven.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Steps.Idle" xml:space="preserve">
+    <value>Make sure Windows isn't servicing</value>
+  </data>
+  <data name="Fixes.Checkpoint.Steps.Write" xml:space="preserve">
+    <value>{replace, select, True {Replace} other {Write}} {target}{extras} (sha256 {hash}...)</value>
+    <comment>A file the fix writes into WinSxS, with the r\ and f\ folders that go with it and the start of its hash.</comment>
+  </data>
+  <data name="Fixes.Checkpoint.Steps.Backup" xml:space="preserve">
+    <value>Keep any copy being replaced in the backup folder</value>
+  </data>
+  <data name="Fixes.Checkpoint.Steps.Permissions" xml:space="preserve">
+    <value>Give new folders and files the owner and permissions of the older copy CBS made</value>
+  </data>
+  <data name="Fixes.Checkpoint.CanRebuild" xml:space="preserve">
+    <value>{count} of {total} files can be rebuilt.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Retry" xml:space="preserve">
+    <value>Retry the install that failed straight after, then run DISM ScanHealth. Once it succeeds, Windows uses these copies for later updates, so undo is only for when the install still fails.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Summary" xml:space="preserve">
+    <value>{count, plural, one {# checkpoint file} other {# checkpoint files}} rebuilt and proven, ready to write into WinSxS.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Progress.Writing" xml:space="preserve">
+    <value>Writing {file}</value>
+  </data>
+  <data name="Fixes.FileFailed" xml:space="preserve">
+    <value>{file}: {error}</value>
+  </data>
+  <data name="Fixes.Checkpoint.Partly" xml:space="preserve">
+    <value>Wrote {count} of {total} files.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Done" xml:space="preserve">
+    <value>Wrote {count, plural, one {# checkpoint file} other {# checkpoint files}}. Retry the install that failed now.</value>
+  </data>
+  <data name="Fixes.Checkpoint.CouldNotKeep" xml:space="preserve">
+    <value>Couldn't keep a copy of {file} before replacing it, so nothing was replaced.</value>
+  </data>
+  <data name="Fixes.Checkpoint.Mismatch" xml:space="preserve">
+    <value>{file}: what is in WinSxS now doesn't match what was built.</value>
+  </data>
+  <data name="Fixes.Checkpoint.PermissionsFailed" xml:space="preserve">
+    <value>{file}: written, but the owner and permissions of {count, plural, one {# item} other {# items}} couldn't be copied from {template}.</value>
+  </data>
+  <data name="Common.List.Middle" xml:space="preserve">
+    <value>{start}, {next}</value>
+    <comment>Joins a list of names: everything so far, then the next one.</comment>
+  </data>
+  <data name="Common.List.End" xml:space="preserve">
+    <value>{start} and {last}</value>
+    <comment>Joins a list of names: everything so far, then the last one.</comment>
+  </data>
+  <data name="Fixes.Manifests.InStore" xml:space="preserve">
+    <value>{name}: already in the store.</value>
+  </data>
+  <data name="Fixes.Manifests.Unreadable" xml:space="preserve">
+    <value>{name}: couldn't read {source}.</value>
+  </data>
+  <data name="Fixes.Manifests.NotAManifest" xml:space="preserve">
+    <value>{name}: {source} doesn't look like a manifest, skipped.</value>
+  </data>
+  <data name="Fixes.Manifests.Steps.Copy" xml:space="preserve">
+    <value>Copy {count, plural, one {# manifest} other {# manifests}} into WinSxS\Manifests with backup rights (robocopy /B), so the folder's permissions stay untouched</value>
+  </data>
+  <data name="Fixes.Manifests.Steps.Permissions" xml:space="preserve">
+    <value>Give each one the owner and permissions of a manifest CBS made, so TrustedInstaller owns it like the rest</value>
+  </data>
+  <data name="Fixes.Manifests.AlreadyThere" xml:space="preserve">
+    <value>{name} was in the store already.</value>
+  </data>
+  <data name="Fixes.Manifests.Progress.Copying" xml:space="preserve">
+    <value>Copying {count} manifests into WinSxS\Manifests</value>
+  </data>
+  <data name="Fixes.Manifests.NotArrived" xml:space="preserve">
+    <value>{name}: the copy didn't arrive.</value>
+  </data>
+  <data name="Fixes.Manifests.PermissionsFailed" xml:space="preserve">
+    <value>{name}: written, but the owner and permissions couldn't be copied ({error}).</value>
+  </data>
+  <data name="Fixes.Manifests.NoSources" xml:space="preserve">
+    <value>There are no sources to look in. Add a folder, a .zip, an .msu or a .wim on the Sources page, or download the update packages there.</value>
+  </data>
+  <data name="Fixes.Manifests.Restore.Title" xml:space="preserve">
+    <value>Restore missing manifests</value>
+  </data>
+  <data name="Fixes.Manifests.Restore.Description" xml:space="preserve">
+    <value>Copies the missing manifests from your sources (update packages, install images, folders) into WinSxS\Manifests, with the owner and permissions CBS gives its own.</value>
+  </data>
+  <data name="Fixes.Manifests.Restore.NoneMissing" xml:space="preserve">
+    <value>No missing manifests were found.</value>
+  </data>
+  <data name="Fixes.Manifests.Restore.AllThere" xml:space="preserve">
+    <value>All of them are in the store now.</value>
+  </data>
+  <data name="Fixes.Manifests.NotInSources" xml:space="preserve">
+    <value>{manifest}: not in the sources.</value>
+  </data>
+  <data name="Fixes.Manifests.Ambiguous" xml:space="preserve">
+    <value>{manifest}: the sources have {count} different manifests that could be it ({names}), so none is used.</value>
+  </data>
+  <data name="Fixes.Manifests.Restore.NoneInSources" xml:space="preserve">
+    <value>None of the missing manifests are in the sources.</value>
+  </data>
+  <data name="Fixes.Manifests.Restore.Found" xml:space="preserve">
+    <value>{found} of {missing} missing manifests were found in the sources and are ready to copy.</value>
+  </data>
+  <data name="Fixes.Manifests.Restore.Retry" xml:space="preserve">
+    <value>Retry the install that failed right after: cleanup removes manifests nothing holds yet.</value>
+  </data>
+  <data name="Fixes.Manifests.Partly" xml:space="preserve">
+    <value>Restored {written} of {total} manifests.</value>
+  </data>
+  <data name="Fixes.Manifests.Restore.Done" xml:space="preserve">
+    <value>Restored {count, plural, one {# manifest} other {# manifests}}. Retry the install that failed now.</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.Title" xml:space="preserve">
+    <value>Restore checkpoint manifests</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.Description" xml:space="preserve">
+    <value>Copies the checkpoint package's manifests into WinSxS\Manifests for components the store has only at older versions. Needs the checkpoint package as a source. Run it right before retrying the update, because cleanup removes manifests nothing holds yet.</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.NoCheckpoint" xml:space="preserve">
+    <value>No checkpoint cumulative update is staged on this PC, so there is no checkpoint version to restore.</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.Seen" xml:space="preserve">
+    <value>{version} manifests in the sources: {count}</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.NotInStore" xml:space="preserve">
+    <value>for components not on this PC: {count}</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.NoOlder" xml:space="preserve">
+    <value>with no older version in the store: {count}</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.Already" xml:space="preserve">
+    <value>already in the store: {count}</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.NoneInSources" xml:space="preserve">
+    <value>The sources have no {version} manifests. Add the checkpoint package (the smaller .msu of the cumulative update, or its .wim) on the Sources page.</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.NoneMissing" xml:space="preserve">
+    <value>The store has every checkpoint manifest it needs.</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.Found" xml:space="preserve">
+    <value>{count} {version} manifests are missing for components the store has at an older version.</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.Retry" xml:space="preserve">
+    <value>Retry the update right after: cleanup removes manifests nothing holds yet.</value>
+  </data>
+  <data name="Fixes.Manifests.Checkpoint.Done" xml:space="preserve">
+    <value>Restored {count, plural, one {# manifest} other {# manifests}}. Retry the update now.</value>
+  </data>
+  <data name="Fixes.Flags.Title" xml:space="preserve">
+    <value>Clear the reinstall flag</value>
+  </data>
+  <data name="Fixes.Flags.Description" xml:space="preserve">
+    <value>Sets LCUReoffer or DeepReoffer back to 0, so Windows Update stops offering the current cumulative update again. Undo puts the old value back.</value>
+  </data>
+  <data name="Fixes.Flags.AlreadyClear" xml:space="preserve">
+    <value>The flags are already clear.</value>
+  </data>
+  <data name="Fixes.Flags.Summary" xml:space="preserve">
+    <value>{flags} will be set to 0.</value>
+  </data>
+  <data name="Fixes.Flags.Steps.Set" xml:space="preserve">
+    <value>Set HKLM\{root}\{flag} to 0 (written with the restore privilege, because only TrustedInstaller may write there)</value>
+  </data>
+  <data name="Fixes.Flags.Warning" xml:space="preserve">
+    <value>Parts added since the last cumulative update stay on their base version until the next one installs.</value>
+  </data>
+  <data name="Fixes.Flags.Done" xml:space="preserve">
+    <value>Cleared {flags}.</value>
+  </data>
+  <data name="Fixes.Flags.NotCleared" xml:space="preserve">
+    <value>Some flags didn't read back as 0.</value>
+  </data>
+  <data name="Fixes.Reoffer.Title" xml:space="preserve">
+    <value>Reinstall the current cumulative update</value>
+  </data>
+  <data name="Fixes.Reoffer.Description" xml:space="preserve">
+    <value>Sets LCUReoffer, the flag CBS sets itself after a feature or language is added, so the next install of the current cumulative update is a reinstall. Use it when added parts stayed on their base version and Windows Update says everything is up to date.</value>
+  </data>
+  <data name="Fixes.Reoffer.AlreadySet" xml:space="preserve">
+    <value>LCUReoffer is already set.</value>
+  </data>
+  <data name="Fixes.Reoffer.Summary" xml:space="preserve">
+    <value>LCUReoffer will be set to 1. Windows Update (or DISM given the update's .msu) then plans the checkpoint and the current update again instead of skipping them as installed.</value>
+  </data>
+  <data name="Fixes.Reoffer.Steps.Check" xml:space="preserve">
+    <value>Check for updates in Settings afterwards</value>
+  </data>
+  <data name="Fixes.Reoffer.Steps.Set" xml:space="preserve">
+    <value>Set HKLM\{root}\LCUReoffer to 1</value>
+  </data>
+  <data name="Fixes.Reoffer.Warning" xml:space="preserve">
+    <value>CBS clears the flag itself after the reinstall. If the reinstall fails, scan again: the failure is usually one the other checks find.</value>
+  </data>
+  <data name="Fixes.Reoffer.Done" xml:space="preserve">
+    <value>LCUReoffer is set. Check for updates in Settings now.</value>
+  </data>
+  <data name="Fixes.Reoffer.NotSet" xml:space="preserve">
+    <value>LCUReoffer didn't read back as 1.</value>
+  </data>
+  <data name="Fixes.Services.Title" xml:space="preserve">
+    <value>Re-enable update services</value>
+  </data>
+  <data name="Fixes.Services.Description" xml:space="preserve">
+    <value>Sets disabled update services back to their Windows default start type. Undo disables them again.</value>
+  </data>
+  <data name="Fixes.Services.NoneDisabled" xml:space="preserve">
+    <value>None of these services is disabled any more.</value>
+  </data>
+  <data name="Fixes.Services.Summary" xml:space="preserve">
+    <value>{count, plural, one {# service} other {# services}} will be set back to the Windows default.</value>
+  </data>
+  <data name="Fixes.Services.Steps.Set" xml:space="preserve">
+    <value>{service} ({name}): {from} to {to}</value>
+  </data>
+  <data name="Fixes.Services.Warning" xml:space="preserve">
+    <value>If a tweak tool or a policy disabled them, it may do so again.</value>
+  </data>
+  <data name="Fixes.Services.Progress.Setting" xml:space="preserve">
+    <value>Setting {service} to {mode}</value>
+  </data>
+  <data name="Fixes.Services.ScRefused" xml:space="preserve">
+    <value>{service}: sc.exe refused ({error}), so the registry was changed instead. It takes effect after a restart.</value>
+  </data>
+  <data name="Fixes.Services.Done" xml:space="preserve">
+    <value>Re-enabled {count, plural, one {# service} other {# services}}.</value>
+  </data>
+  <data name="Fixes.Services.Partly" xml:space="preserve">
+    <value>Re-enabled {done} of {total} services.</value>
+  </data>
+  <data name="Fixes.LanguagePacks.Title" xml:space="preserve">
+    <value>Remove half installed language experience packs</value>
+  </data>
+  <data name="Fixes.LanguagePacks.Description" xml:space="preserve">
+    <value>Removes the Store part of a display language whose language pack isn't installed, for all users, so Windows Update stops trying to finish that language with every update.</value>
+  </data>
+  <data name="Fixes.NothingToRemove" xml:space="preserve">
+    <value>There is nothing to remove.</value>
+  </data>
+  <data name="Fixes.LanguagePacks.Summary" xml:space="preserve">
+    <value>{count, plural, one {# language experience pack} other {# language experience packs}} will be removed for all users.</value>
+  </data>
+  <data name="Fixes.LanguagePacks.Steps.Remove" xml:space="preserve">
+    <value>Remove {package} ({language})</value>
+  </data>
+  <data name="Fixes.LanguagePacks.NoUndo" xml:space="preserve">
+    <value>There is no undo here. To have the language, add it again from Settings &gt; Time &amp; language &gt; Language &amp; region, which installs both parts.</value>
+  </data>
+  <data name="Fixes.LanguagePacks.DisplayLanguage" xml:space="preserve">
+    <value>A user who has it as display language goes back to the default language.</value>
+  </data>
+  <data name="Fixes.LanguagePacks.Progress.Removing" xml:space="preserve">
+    <value>Removing {package}</value>
+  </data>
+  <data name="Fixes.LanguagePacks.Removed" xml:space="preserve">
+    <value>Removed {package}.</value>
+  </data>
+  <data name="Fixes.LanguagePacks.Done" xml:space="preserve">
+    <value>Removed {count, plural, one {# language experience pack} other {# language experience packs}}.</value>
+  </data>
+  <data name="Fixes.PartlyRemoved" xml:space="preserve">
+    <value>Removed {done} of {total}.</value>
+  </data>
+  <data name="Fixes.Cache.Title" xml:space="preserve">
+    <value>Reset the Windows Update cache</value>
+  </data>
+  <data name="Fixes.Cache.Description" xml:space="preserve">
+    <value>Stops the update services, renames SoftwareDistribution and catroot2 so Windows builds them fresh, and starts the services again. Helps with damaged downloads and updates stuck at the same percentage.</value>
+  </data>
+  <data name="Fixes.Cache.RestartFirst" xml:space="preserve">
+    <value>An update is waiting for a restart. Restart first, or the reset would lose it.</value>
+  </data>
+  <data name="Fixes.Cache.Summary" xml:space="preserve">
+    <value>The update services are stopped, the two cache folders renamed, and the services started again.</value>
+  </data>
+  <data name="Fixes.Cache.Steps.Stop" xml:space="preserve">
+    <value>Stop {services}</value>
+  </data>
+  <data name="Fixes.Cache.Steps.RenameDistribution" xml:space="preserve">
+    <value>Rename {folder} to SoftwareDistribution.bak-{stamp}</value>
+  </data>
+  <data name="Fixes.Cache.Steps.RenameCatroot" xml:space="preserve">
+    <value>Rename {folder} to catroot2.bak-{stamp}</value>
+  </data>
+  <data name="Fixes.Cache.Steps.Start" xml:space="preserve">
+    <value>Start the services again</value>
+  </data>
+  <data name="Fixes.Cache.SourceNote" xml:space="preserve">
+    <value>The download cache is also a source for repairs here. Reset after repairs, not before.</value>
+  </data>
+  <data name="Fixes.Cache.HistoryNote" xml:space="preserve">
+    <value>The update history list in Settings starts over; installed updates are unaffected.</value>
+  </data>
+  <data name="Fixes.Cache.DeleteNote" xml:space="preserve">
+    <value>Delete the .bak folders once updates work again.</value>
+  </data>
+  <data name="Fixes.Cache.Progress.Stopping" xml:space="preserve">
+    <value>Stopping the update services</value>
+  </data>
+  <data name="Fixes.Cache.Renamed" xml:space="preserve">
+    <value>Renamed {folder} to {renamed}. Delete it once updates work again.</value>
+  </data>
+  <data name="Fixes.Cache.RenameFailed" xml:space="preserve">
+    <value>Couldn't rename {folder}: {error}</value>
+  </data>
+  <data name="Fixes.Cache.Progress.Starting" xml:space="preserve">
+    <value>Starting the update services</value>
+  </data>
+  <data name="Fixes.Cache.Done" xml:space="preserve">
+    <value>The Windows Update cache was reset. Check for updates in Settings.</value>
+  </data>
+  <data name="Fixes.Cache.Partly" xml:space="preserve">
+    <value>The cache was only partly reset.</value>
+  </data>
+  <data name="Fixes.Tools.Dism.NotCancellable" xml:space="preserve">
+    <value>Once started this can't be cancelled, because stopping DISM halfway can leave the store worse off.</value>
+  </data>
+  <data name="Fixes.Tools.Dism.Note" xml:space="preserve">
+    <value>dism {arguments} exited with {code}.</value>
+  </data>
+  <data name="Common.DismFailedCode" xml:space="preserve">
+    <value>DISM failed with exit code {code} ({error}).</value>
+  </data>
+  <data name="Fixes.Tools.Cleanup.Title" xml:space="preserve">
+    <value>Clean up the component store</value>
+  </data>
+  <data name="Fixes.Tools.Cleanup.Description" xml:space="preserve">
+    <value>Removes superseded component versions with DISM StartComponentCleanup. Installed updates stay uninstallable, because the base isn't reset.</value>
+  </data>
+  <data name="Fixes.Tools.Cleanup.Step" xml:space="preserve">
+    <value>Run DISM's component cleanup (without /ResetBase)</value>
+  </data>
+  <data name="Fixes.Tools.Cleanup.Warning" xml:space="preserve">
+    <value>Don't run it between restoring checkpoint files or manifests and retrying the update: cleanup removes copies nothing holds yet.</value>
+  </data>
+  <data name="Fixes.Tools.RestoreHealth.Title" xml:space="preserve">
+    <value>Repair the component store (DISM RestoreHealth)</value>
+  </data>
+  <data name="Fixes.Tools.RestoreHealth.Description" xml:space="preserve">
+    <value>Has DISM replace damaged files in the component store with good copies from Windows Update.</value>
+  </data>
+  <data name="Fixes.Tools.RestoreHealth.Step" xml:space="preserve">
+    <value>Run DISM RestoreHealth, which downloads what it needs from Windows Update</value>
+  </data>
+  <data name="Fixes.Tools.RestoreHealth.Warning" xml:space="preserve">
+    <value>Takes 10 to 30 minutes. If it fails with 0x800f081f, the source it needs is missing: the scan's other checks usually say which.</value>
+  </data>
+  <data name="Fixes.Tools.Mounts.Title" xml:space="preserve">
+    <value>Clean up image mounts</value>
+  </data>
+  <data name="Fixes.Tools.Mounts.Description" xml:space="preserve">
+    <value>Discards images NyxRepair left mounted and has DISM clean up broken mount points.</value>
+  </data>
+  <data name="Fixes.Tools.Mounts.Steps.Discard" xml:space="preserve">
+    <value>Discard the image mounted at {folder}</value>
+  </data>
+  <data name="Fixes.Tools.Mounts.Steps.Cleanup" xml:space="preserve">
+    <value>Run DISM /Cleanup-Mountpoints</value>
+  </data>
+  <data name="Fixes.Tools.Mounts.Summary.Ours" xml:space="preserve">
+    <value>{count, plural, one {# leftover mount} other {# leftover mounts}} will be discarded and DISM cleans up broken mount points.</value>
+  </data>
+  <data name="Fixes.Tools.Mounts.Summary.None" xml:space="preserve">
+    <value>DISM cleans up broken mount points.</value>
+  </data>
+  <data name="Fixes.Tools.Mounts.Warning" xml:space="preserve">
+    <value>Images mounted read-write by other tools are left alone, apart from broken ones.</value>
+  </data>
+  <data name="Fixes.Tools.Mounts.Note" xml:space="preserve">
+    <value>Discarded {count, plural, one {# mount} other {# mounts}} and cleaned up mount points.</value>
+  </data>
+  <data name="Fixes.Tools.Mounts.Partly" xml:space="preserve">
+    <value>Some mounts couldn't be cleaned up. A restart and running this again usually helps.</value>
+  </data>
+  <data name="Fixes.Tools.Mounts.Done" xml:space="preserve">
+    <value>Image mounts are cleaned up.</value>
+  </data>
+  <data name="Fixes.Tools.Sfc.Title" xml:space="preserve">
+    <value>Check system files (sfc /scannow)</value>
+  </data>
+  <data name="Fixes.Tools.Sfc.Description" xml:space="preserve">
+    <value>Has System File Checker compare the protected Windows files with the component store and repair the ones that differ. Run it after the component store is healthy, since that is where it takes its copies from.</value>
+  </data>
+  <data name="Fixes.Tools.Sfc.Summary" xml:space="preserve">
+    <value>System File Checker scans every protected file. It takes 10 to 20 minutes.</value>
+  </data>
+  <data name="Fixes.Tools.Sfc.Steps.Log" xml:space="preserve">
+    <value>Details go to CBS.log, marked [SR]</value>
+  </data>
+  <data name="Fixes.Tools.Sfc.Steps.Run" xml:space="preserve">
+    <value>Run sfc /scannow</value>
+  </data>
+  <data name="Fixes.Tools.Sfc.Warning" xml:space="preserve">
+    <value>Once started this can't be cancelled, because stopping it halfway can leave a repair unfinished.</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Title" xml:space="preserve">
+    <value>Collect logs</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Description" xml:space="preserve">
+    <value>Zips CBS and DISM logs, setup logs, the update event logs, the last scan report and a summary of the servicing state to the desktop. Changes nothing.</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Summary" xml:space="preserve">
+    <value>Everything goes into {file}.</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Steps.Cbs" xml:space="preserve">
+    <value>CBS.log and the newest rolled over CBS logs</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Steps.Setup" xml:space="preserve">
+    <value>dism.log, Panther and MoSetup setup logs</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Steps.Events" xml:space="preserve">
+    <value>System, Application, Setup and Windows Update event logs</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Steps.Own" xml:space="preserve">
+    <value>NyxRepair's own log, undo journal and last scan report</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Steps.State" xml:space="preserve">
+    <value>A summary of the CBS flags, rollups and package states</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Warning" xml:space="preserve">
+    <value>The logs name your PC, its updates and installed features. Look through them before posting them publicly.</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Saved" xml:space="preserve">
+    <value>Saved {file}</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Progress.Cbs" xml:space="preserve">
+    <value>Adding CBS logs</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Progress.Setup" xml:space="preserve">
+    <value>Adding setup logs</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Progress.Own" xml:space="preserve">
+    <value>Adding NyxRepair's own files</value>
+  </data>
+  <data name="Fixes.Tools.Logs.NoScan" xml:space="preserve">
+    <value>No scan was run in this session.</value>
+  </data>
+  <data name="Fixes.Tools.Logs.Progress.Events" xml:space="preserve">
+    <value>Exporting the {log} event log</value>
+  </data>
+  <data name="Fixes.Tools.Logs.TooLarge" xml:space="preserve">
+    <value>{file}: larger than {size} MB, left out.</value>
+  </data>
+  <data name="Fixes.Tools.Dism.Done" xml:space="preserve">
+    <value>{tool} finished.</value>
+  </data>
+  <data name="Fixes.Tools.Dism.DoneRestart" xml:space="preserve">
+    <value>{tool} finished. Restart Windows to finish.</value>
+  </data>
+  <data name="Fixes.Parts.Remove.Title" xml:space="preserve">
+    <value>Remove stuck or left behind features</value>
+  </data>
+  <data name="Fixes.Parts.Remove.Description" xml:space="preserve">
+    <value>Removes Features on Demand, language features included, that are stuck part way or were left behind by a language that's gone. They can be added again from Settings.</value>
+  </data>
+  <data name="Fixes.Parts.Remove.Summary" xml:space="preserve">
+    <value>{count, plural, one {# feature} other {# features}} will be removed.</value>
+  </data>
+  <data name="Fixes.Parts.Remove.Step" xml:space="preserve">
+    <value>Remove {feature} ({name})</value>
+  </data>
+  <data name="Fixes.Parts.Remove.NoUndo" xml:space="preserve">
+    <value>There is no undo here. To have a feature back, add it again from Settings &gt; System &gt; Optional features, or for a language from Settings &gt; Time &amp; language &gt; Language &amp; region.</value>
+  </data>
+  <data name="Fixes.Parts.Remove.Restart" xml:space="preserve">
+    <value>Removing can take a few minutes, and Windows may want a restart to finish.</value>
+  </data>
+  <data name="Fixes.Parts.Basics.Title" xml:space="preserve">
+    <value>Install missing typing and spell checking</value>
+  </data>
+  <data name="Fixes.Parts.Basics.Description" xml:space="preserve">
+    <value>Installs the basic features (typing and spell checking) of display languages that are missing them. Windows downloads them from Windows Update.</value>
+  </data>
+  <data name="Fixes.Parts.Basics.Nothing" xml:space="preserve">
+    <value>There is nothing to install.</value>
+  </data>
+  <data name="Fixes.Parts.Basics.Summary" xml:space="preserve">
+    <value>{count, plural, one {# feature} other {# features}} will be installed.</value>
+  </data>
+  <data name="Fixes.Parts.Basics.Step" xml:space="preserve">
+    <value>Install {feature} ({name})</value>
+  </data>
+  <data name="Fixes.Parts.Basics.Download" xml:space="preserve">
+    <value>Windows downloads these from Windows Update, or from the update server your organization set, so that needs to work. It can take a few minutes.</value>
+  </data>
+  <data name="Fixes.Parts.Basics.RemoveLater" xml:space="preserve">
+    <value>To remove them again, use Settings &gt; Time &amp; language &gt; Language &amp; region.</value>
+  </data>
+  <data name="Fixes.Parts.Features.Title" xml:space="preserve">
+    <value>Finish stuck optional feature changes</value>
+  </data>
+  <data name="Fixes.Parts.Features.Description" xml:space="preserve">
+    <value>Takes optional features that were left enable or disable pending the rest of the way, by enabling or disabling them again. A restart finishes the change.</value>
+  </data>
+  <data name="Fixes.Parts.Features.Nothing" xml:space="preserve">
+    <value>There is nothing to finish.</value>
+  </data>
+  <data name="Fixes.Parts.Features.Summary" xml:space="preserve">
+    <value>{count, plural, one {# optional feature} other {# optional features}} will be taken the rest of the way.</value>
+  </data>
+  <data name="Fixes.Parts.Features.Steps.Enable" xml:space="preserve">
+    <value>Enable {feature} ({name}), with the features it needs</value>
+  </data>
+  <data name="Fixes.Parts.Features.Steps.Disable" xml:space="preserve">
+    <value>Disable {feature} ({name})</value>
+  </data>
+  <data name="Fixes.Parts.Features.Restart" xml:space="preserve">
+    <value>A restart finishes the change.</value>
+  </data>
+  <data name="Fixes.Parts.Features.Download" xml:space="preserve">
+    <value>Enabling can need files Windows doesn't keep, which it then downloads from Windows Update.</value>
+  </data>
+  <data name="Fixes.Parts.Features.OtherWay" xml:space="preserve">
+    <value>To go the other way afterwards, use Turn Windows features on or off.</value>
+  </data>
+  <data name="Fixes.Parts.Features.Change" xml:space="preserve">
+    <value>{feature} ({enable, select, True {enable} other {disable}})</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Title" xml:space="preserve">
+    <value>Register broken apps again</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Description" xml:space="preserve">
+    <value>Registers Store and built-in apps again from their own folders, which repairs a broken registration and picks up a dependency that is on the PC but not registered.</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Nothing" xml:space="preserve">
+    <value>There is nothing to register.</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Summary" xml:space="preserve">
+    <value>{count, plural, one {# app} other {# apps}} will be registered again.</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Step" xml:space="preserve">
+    <value>Register {app} from {manifest}</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Account" xml:space="preserve">
+    <value>This registers the apps for the account NyxRepair runs as.</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Closed" xml:space="preserve">
+    <value>Any of these apps that is open is closed first.</value>
+  </data>
+  <data name="Fixes.Parts.Apps.StillBroken" xml:space="preserve">
+    <value>If an app is still broken afterwards, reinstall it from the Microsoft Store. The Repair the component store tool restores the files of apps that come with Windows.</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Progress.Registering" xml:space="preserve">
+    <value>Registering {app}</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Registered" xml:space="preserve">
+    <value>Registered {package} again.</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Done" xml:space="preserve">
+    <value>Registered {count, plural, one {# app} other {# apps}} again.</value>
+  </data>
+  <data name="Fixes.Parts.Apps.Partly" xml:space="preserve">
+    <value>Registered {done} of {total} again.</value>
+  </data>
+  <data name="Fixes.Parts.Doing" xml:space="preserve">
+    <value>{action, select, Removed {Removing {part}} Installed {Installing {part}} other {Finishing {part}}}</value>
+    <comment>Progress while changing one Windows part. The action names which change; keep the words Removed, Installed and other as they are.</comment>
+  </data>
+  <data name="Fixes.Parts.Did" xml:space="preserve">
+    <value>{action, select, Removed {Removed {part}.} Installed {Installed {part}.} other {Finished {part}.}}</value>
+    <comment>A note in the history for one Windows part that was changed. Keep the words Removed, Installed and other as they are.</comment>
+  </data>
+  <data name="Fixes.Parts.Result.All" xml:space="preserve">
+    <value>{action, select, Removed {Removed {count, plural, one {# feature} other {# features}}.} Installed {Installed {count, plural, one {# feature} other {# features}}.} other {Finished {count, plural, one {# optional feature} other {# optional features}}.}}</value>
+    <comment>After changing Windows parts. Keep the words Removed, Installed and other as they are.</comment>
+  </data>
+  <data name="Fixes.Parts.Result.Some" xml:space="preserve">
+    <value>{action, select, Removed {Removed {done} of {total}.} Installed {Installed {done} of {total}.} other {Finished {done} of {total}.}}</value>
+    <comment>After changing Windows parts, when some failed. Keep the words Removed, Installed and other as they are.</comment>
+  </data>
+  <data name="Fixes.Parts.Result.Restart" xml:space="preserve">
+    <value>{message} Restart to finish.</value>
+  </data>
+  <data name="Errors.PSFX_E_REBASE_HYDRATION_CANDIDATES_MISSING.Meaning" xml:space="preserve">
+    <value>CBS had the delta for a new file version but no older copy of that file in WinSxS to apply it to.</value>
+    <comment>What an error code means, then what helps with it, for the codes servicing and Windows Update report.</comment>
+  </data>
+  <data name="Errors.PSFX_E_REBASE_HYDRATION_CANDIDATES_MISSING.Hint" xml:space="preserve">
+    <value>Run the scan: the hydration check names the files and can rebuild the missing checkpoint copies.</value>
+  </data>
+  <data name="Errors.CBS_E_SOURCE_MISSING.Meaning" xml:space="preserve">
+    <value>A package or component CBS needed couldn't be found in the store or in the download.</value>
+  </data>
+  <data name="Errors.CBS_E_SOURCE_MISSING.Hint" xml:space="preserve">
+    <value>Missing checkpoint manifests are a common cause. Add a source with the checkpoint package and use Restore checkpoint manifests.</value>
+  </data>
+  <data name="Errors.CBS_E_STORE_CORRUPTION.Meaning" xml:space="preserve">
+    <value>CBS couldn't find the manifest of a package it expected to be installed.</value>
+  </data>
+  <data name="Errors.CBS_E_STORE_CORRUPTION.Hint" xml:space="preserve">
+    <value>Run DISM RestoreHealth, or restore the missing manifest from a source.</value>
+  </data>
+  <data name="Errors.CBS_E_INSTALLERS_FAILED.Meaning" xml:space="preserve">
+    <value>An installer inside the update failed, often on the system reserved partition, Secure Boot or .NET.</value>
+  </data>
+  <data name="Errors.CBS_E_INSTALLERS_FAILED.Hint" xml:space="preserve">
+    <value>Check free space on the EFI/system reserved partition and the CBS log around the failure.</value>
+  </data>
+  <data name="Errors.PSFX_E_MATCHING_COMPONENT_NOT_FOUND.Meaning" xml:space="preserve">
+    <value>CBS couldn't find the matching component version a delta was built against.</value>
+  </data>
+  <data name="Errors.PSFX_E_MATCHING_COMPONENT_NOT_FOUND.Hint" xml:space="preserve">
+    <value>Usually the same cause as 0x800f0993: a missing baseline copy in WinSxS.</value>
+  </data>
+  <data name="Errors.PSFX_E_MATCHING_BINARY_MISSING.Meaning" xml:space="preserve">
+    <value>The component was found, but the file a delta needs isn't in its folder.</value>
+  </data>
+  <data name="Errors.PSFX_E_MATCHING_BINARY_MISSING.Hint" xml:space="preserve">
+    <value>Restore the baseline copy of that file from a source.</value>
+  </data>
+  <data name="Errors.PSFX_E_APPLY_REVERSE_DELTA_FAILED.Meaning" xml:space="preserve">
+    <value>A reverse delta (r\) couldn't be applied to get back to the baseline file.</value>
+  </data>
+  <data name="Errors.PSFX_E_APPLY_REVERSE_DELTA_FAILED.Hint" xml:space="preserve">
+    <value>The file in WinSxS doesn't match what the delta expects; rebuild it from a source.</value>
+  </data>
+  <data name="Errors.PSFX_E_APPLY_FORWARD_DELTA_FAILED.Meaning" xml:space="preserve">
+    <value>A forward delta (f\) couldn't be applied to the baseline file.</value>
+  </data>
+  <data name="Errors.PSFX_E_APPLY_FORWARD_DELTA_FAILED.Hint" xml:space="preserve">
+    <value>The baseline copy is wrong or missing; rebuild it from a source.</value>
+  </data>
+  <data name="Errors.ERROR_SXS_ASSEMBLY_MISSING.Meaning" xml:space="preserve">
+    <value>A component the operation refers to isn't in the component store.</value>
+  </data>
+  <data name="Errors.ERROR_SXS_ASSEMBLY_MISSING.Hint" xml:space="preserve">
+    <value>Look for missing manifests and broken hold records with the scan.</value>
+  </data>
+  <data name="Errors.ERROR_SXS_COMPONENT_STORE_CORRUPT.Meaning" xml:space="preserve">
+    <value>The component store's records and files disagree.</value>
+  </data>
+  <data name="Errors.ERROR_SXS_COMPONENT_STORE_CORRUPT.Hint" xml:space="preserve">
+    <value>Run the scan (component records, manifests) and DISM ScanHealth.</value>
+  </data>
+  <data name="Errors.ERROR_SXS_ASSEMBLY_NOT_FOUND.Meaning" xml:space="preserve">
+    <value>CSI was asked to release or use a component it has no record of, for example a hold it never recorded.</value>
+  </data>
+  <data name="Errors.ERROR_SXS_ASSEMBLY_NOT_FOUND.Hint" xml:space="preserve">
+    <value>The failed transaction check compares the last transaction with the store records and can restore missing hold records.</value>
+  </data>
+  <data name="Errors.ERROR_SXS_FILE_HASH_MISMATCH.Meaning" xml:space="preserve">
+    <value>A file in the store doesn't have the hash its manifest says it should.</value>
+  </data>
+  <data name="Errors.ERROR_SXS_FILE_HASH_MISMATCH.Hint" xml:space="preserve">
+    <value>Run DISM RestoreHealth with a matching source.</value>
+  </data>
+  <data name="Errors.ERROR_SXS_TRANSACTION_CLOSURE_INCOMPLETE.Meaning" xml:space="preserve">
+    <value>One or more required members of a transaction are missing.</value>
+  </data>
+  <data name="Errors.ERROR_SXS_TRANSACTION_CLOSURE_INCOMPLETE.Hint" xml:space="preserve">
+    <value>Usually a damaged or incomplete package download; reset the Windows Update cache and retry.</value>
+  </data>
+  <data name="Errors.ERROR_FILE_NOT_FOUND.Meaning" xml:space="preserve">
+    <value>A file the update needed wasn't there.</value>
+  </data>
+  <data name="Errors.ERROR_FILE_NOT_FOUND.Hint" xml:space="preserve">
+    <value>In CBS this is often a missing manifest; the scan looks for those in the logs.</value>
+  </data>
+  <data name="Errors.ERROR_PATH_NOT_FOUND.Meaning" xml:space="preserve">
+    <value>A folder the update needed wasn't there.</value>
+  </data>
+  <data name="Errors.E_ACCESSDENIED.Meaning" xml:space="preserve">
+    <value>Access was denied, often by security software or changed permissions in WinSxS.</value>
+  </data>
+  <data name="Errors.ERROR_INVALID_DATA.Meaning" xml:space="preserve">
+    <value>Data the update read was damaged.</value>
+  </data>
+  <data name="Errors.ERROR_INVALID_DATA.Hint" xml:space="preserve">
+    <value>Reset the Windows Update cache and retry.</value>
+  </data>
+  <data name="Errors.ERROR_SHARING_VIOLATION.Meaning" xml:space="preserve">
+    <value>A file was in use by another program.</value>
+  </data>
+  <data name="Errors.ERROR_SHARING_VIOLATION.Hint" xml:space="preserve">
+    <value>Restart and retry, and check for security software scanning the update.</value>
+  </data>
+  <data name="Errors.ERROR_DISK_FULL.Meaning" xml:space="preserve">
+    <value>There isn't enough free space.</value>
+  </data>
+  <data name="Errors.ERROR_DISK_FULL.Hint" xml:space="preserve">
+    <value>Free space on the system drive.</value>
+  </data>
+  <data name="Errors.ERROR_SERVICE_DISABLED.Meaning" xml:space="preserve">
+    <value>A service the update needs is disabled.</value>
+  </data>
+  <data name="Errors.ERROR_SERVICE_DISABLED.Hint" xml:space="preserve">
+    <value>The services check finds it and can set it back to its default.</value>
+  </data>
+  <data name="Errors.ERROR_TIMEOUT.Meaning" xml:space="preserve">
+    <value>An operation timed out.</value>
+  </data>
+  <data name="Errors.WU_E_DOWNLOAD_FAILED.Meaning" xml:space="preserve">
+    <value>Windows Update couldn't download the update.</value>
+  </data>
+  <data name="Errors.WU_E_DOWNLOAD_FAILED.Hint" xml:space="preserve">
+    <value>Reset the Windows Update cache and retry.</value>
+  </data>
+  <data name="Errors.WU_E_UH_INSTALLERFAILURE.Meaning" xml:space="preserve">
+    <value>The update's installer reported a failure.</value>
+  </data>
+  <data name="Errors.WU_E_UH_INSTALLERFAILURE.Hint" xml:space="preserve">
+    <value>The CBS log has the real error.</value>
+  </data>
+  <data name="Errors.WU_E_UH_POSTREBOOTUNEXPECTEDSTATE.Meaning" xml:space="preserve">
+    <value>After the restart the update wasn't in the state it should be.</value>
+  </data>
+  <data name="Errors.MOSETUP_E_ROLLBACK.Meaning" xml:space="preserve">
+    <value>A feature update or repair install rolled back, almost always because of a driver.</value>
+  </data>
+  <data name="Errors.MOSETUP_E_ROLLBACK.Hint" xml:space="preserve">
+    <value>setupact.log and setuperr.log in C:\$WINDOWS.~BT\Sources\Panther name the driver.</value>
+  </data>
+  <data name="Errors.MOSETUP_E_INSUFFICIENT_SPACE.Meaning" xml:space="preserve">
+    <value>There isn't enough space for the upgrade.</value>
+  </data>
+  <data name="Errors.MOSETUP_E_INSUFFICIENT_SPACE.Hint" xml:space="preserve">
+    <value>Free space on the system drive.</value>
+  </data>
+  <data name="Sources.Progress.Mounting" xml:space="preserve">
+    <value>Mounting {file} read-only (this can take a few minutes)...</value>
+  </data>
+  <data name="Sources.Progress.Indexing" xml:space="preserve">
+    <value>Indexing {folder}</value>
+  </data>
+  <data name="Sources.Describe.Downloaded" xml:space="preserve">
+    <value>{file} (downloaded)</value>
+  </data>
+  <data name="Sources.Describe.DownloadCache" xml:space="preserve">
+    <value>{folder} (Windows Update download cache)</value>
+  </data>
+  <data name="Sources.Notes.DownloadCache" xml:space="preserve">
+    <value>Windows Update download cache</value>
+  </data>
+  <data name="Sources.Notes.None" xml:space="preserve">
+    <value>No sources are configured. Add a folder, a .zip, or download packages on the Sources page.</value>
+  </data>
+  <data name="Sources.Notes.Folder" xml:space="preserve">
+    <value>folder {path}</value>
+  </data>
+  <data name="Sources.Notes.NotFound" xml:space="preserve">
+    <value>not found: {path}</value>
+  </data>
+  <data name="Sources.Progress.Extracting" xml:space="preserve">
+    <value>Extracting {file}...</value>
+  </data>
+  <data name="Sources.Notes.Zip" xml:space="preserve">
+    <value>zip {path}</value>
+  </data>
+  <data name="Sources.Notes.NotExpanded" xml:space="preserve">
+    <value>could not expand {path}</value>
+  </data>
+  <data name="Sources.Notes.Package" xml:space="preserve">
+    <value>package {file}</value>
+  </data>
+  <data name="Sources.Notes.Skipped" xml:space="preserve">
+    <value>skipped {path}: not a folder, .zip, .msu, .cab or .wim</value>
+  </data>
+  <data name="Sources.Notes.NotMounted" xml:space="preserve">
+    <value>could not mount {path}</value>
+  </data>
+  <data name="Sources.Notes.Image" xml:space="preserve">
+    <value>image {file}</value>
+  </data>
+  <data name="Sources.Progress.Expanding" xml:space="preserve">
+    <value>Expanding {file} (this can take a few minutes)...</value>
+  </data>
+  <data name="Sources.Uup.Mismatch" xml:space="preserve">
+    <value>{file} didn't match the size or SHA-1 UUP dump lists and was deleted. Download it again.</value>
+  </data>
+  <data name="Sources.Uup.Error" xml:space="preserve">
+    <value>UUP dump: {error}</value>
+  </data>
+  <data name="Common.CouldNotStart" xml:space="preserve">
+    <value>Could not start {program}.</value>
+  </data>
+  <data name="Common.Registry.CouldNotWrite" xml:space="preserve">
+    <value>Could not write {value} in HKLM\{key}</value>
+  </data>
+  <data name="Common.Registry.CouldNotDelete" xml:space="preserve">
+    <value>Could not delete {value} in HKLM\{key}</value>
+  </data>
+  <data name="Common.Registry.Missing" xml:space="preserve">
+    <value>HKLM\{key} does not exist.</value>
+  </data>
+  <data name="Common.Registry.CouldNotOpen" xml:space="preserve">
+    <value>Could not open HKLM\{key} for writing</value>
+  </data>
+  <data name="Common.CouldNotEnablePrivilege" xml:space="preserve">
+    <value>Could not enable {privilege}. Run NyxRepair as administrator.</value>
+  </data>
+  <data name="Common.CouldNotDeleteFile" xml:space="preserve">
+    <value>Could not delete {path}</value>
+  </data>
+  <data name="Common.CouldNotDeleteFolder" xml:space="preserve">
+    <value>Could not delete folder {path}</value>
+  </data>
+  <data name="Common.RobocopyFailed" xml:space="preserve">
+    <value>robocopy failed with exit code {code}: {output}</value>
+  </data>
+  <data name="Servicing.Hive.Unopenable" xml:space="preserve">
+    <value>The COMPONENTS hive was mounted but can't be opened.</value>
+  </data>
+  <data name="Servicing.Hive.CouldNotSave" xml:space="preserve">
+    <value>Could not save the COMPONENTS hive to {file}</value>
+  </data>
+  <data name="Servicing.Hive.CouldNotMount" xml:space="preserve">
+    <value>Could not mount {file}</value>
+  </data>
+  <data name="Servicing.Hive.ReadOnly" xml:space="preserve">
+    <value>The COMPONENTS hive was opened read-only.</value>
+  </data>
+  <data name="Servicing.PowerShellFailed" xml:space="preserve">
+    <value>PowerShell failed (exit code {code}): {output}</value>
+  </data>
+  <data name="Servicing.Busy" xml:space="preserve">
+    <value>Windows is servicing right now (TiWorker is running). Wait until it has finished and try again.</value>
+  </data>
+  <data name="Servicing.StoreStayedLoaded" xml:space="preserve">
+    <value>The component store stayed loaded after stopping TrustedInstaller. Restart Windows and try again before anything else runs.</value>
+  </data>
+  <data name="Servicing.DismProgress" xml:space="preserve">
+    <value>DISM {percent}%</value>
+  </data>
+  <data name="App.WrongBitness" xml:space="preserve">
+    <value>This is the 32-bit build of NyxRepair and this Windows is 64-bit. Windows shows 32-bit programs a separate System32 folder and registry, so checks would read the wrong things and fixes would write to the wrong places. Use the 64-bit (x64) build on this PC.</value>
+  </data>
+  <data name="Fixes.Manifests.EndingIn" xml:space="preserve">
+    <value>manifest ending in {hash}</value>
+    <comment>A manifest known only by the hash at the end of its name.</comment>
+  </data>
+  <data name="Fixes.Tools.Logs.EventLogFailed" xml:space="preserve">
+    <value>Event log {log}: {error}</value>
+  </data>
+</root>

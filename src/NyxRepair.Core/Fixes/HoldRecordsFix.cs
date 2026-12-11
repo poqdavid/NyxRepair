@@ -9,9 +9,9 @@ public sealed class HoldRecordsFix : FixBase
 {
     public override string Id => FixIds.HoldRecords;
 
-    public override string Title => "Restore missing hold records";
+    public override string Title => Strings.Fixes.Holds.Title;
 
-    public override string Description => "Adds missing p! or s! marks to deployment records in HKLM\\COMPONENTS, each an exact copy of its twin on the same record. The whole hive is saved first.";
+    public override string Description => Strings.Fixes.Holds.Description;
 
     public override FixRisk Risk => FixRisk.High;
 
@@ -22,20 +22,20 @@ public sealed class HoldRecordsFix : FixBase
         var repairs = findings.Items<HoldRepair>().DistinctBy(r => $"{r.DeploymentKey}|{r.MissingValueName}").ToList();
         if (repairs.Count == 0)
         {
-            return Nothing("There are no missing hold records to restore.");
+            return Nothing(Strings.Fixes.Holds.Nothing);
         }
 
         if (context.Activity.IsTiWorkerRunning())
         {
-            return Nothing("Windows is servicing right now (TiWorker is running). Wait until it has finished and scan again.");
+            return Nothing(Strings.Fixes.Servicing);
         }
 
-        progress.Report("Reading the deployment records again");
+        progress.Report(Strings.Fixes.Holds.Progress.Reading);
         return await Task.Run(
             () =>
             {
                 using var hive = ComponentsHive.OpenRead(context.Log);
-                using var deployments = hive.OpenDeployments() ?? throw new InvalidOperationException(@"The COMPONENTS hive has no CanonicalData\Deployments key.");
+                using var deployments = hive.OpenDeployments() ?? throw new InvalidOperationException(Strings.Checks.Records.NoDeploymentsKey);
                 var planned = new List<PlannedValue>();
                 var problems = new List<string>();
                 var already = 0;
@@ -45,7 +45,7 @@ public sealed class HoldRecordsFix : FixBase
                     using var key = deployments.OpenSubKey(repair.DeploymentKey);
                     if (key is null)
                     {
-                        problems.Add($"{repair.DeploymentKey} no longer exists.");
+                        problems.Add(Strings.Fixes.Holds.Gone(repair.DeploymentKey));
                         continue;
                     }
 
@@ -59,7 +59,7 @@ public sealed class HoldRecordsFix : FixBase
                     // what gets written is exactly what is on the record now.
                     if (key.GetValue(repair.TwinValueName) is not byte[] twin || DeploymentMarks.DecodeReference(twin) != repair.Reference)
                     {
-                        problems.Add($"{repair.DeploymentKey}: the twin {repair.TwinValueName} isn't there any more.");
+                        problems.Add(Strings.Fixes.Holds.TwinGone(repair.DeploymentKey, repair.TwinValueName));
                         continue;
                     }
 
@@ -68,33 +68,33 @@ public sealed class HoldRecordsFix : FixBase
 
                 if (problems.Count > 0)
                 {
-                    return Nothing("The records changed since the scan, so nothing will be written. Scan again.", problems);
+                    return Nothing(Strings.Fixes.Holds.Changed, problems);
                 }
 
                 if (planned.Count == 0)
                 {
-                    return Nothing($"All {already} records are in place already.");
+                    return Nothing(Strings.Fixes.Holds.AllInPlace(already));
                 }
 
                 var steps = new List<string>
                 {
-                    "Make sure Windows isn't servicing, and stop the Windows Modules Installer service if it holds the component store",
-                    "Save the whole COMPONENTS hive to the backup folder",
+                    Strings.Fixes.Holds.Steps.Idle,
+                    Strings.Fixes.Holds.Steps.SaveHive,
                 };
-                steps.AddRange(planned.Take(40).Select(p => $"Add {p.Name} to {p.DeploymentKey}"));
+                steps.AddRange(planned.Take(40).Select(p => Strings.Fixes.Holds.Steps.Add(p.Name, p.DeploymentKey)));
                 if (planned.Count > 40)
                 {
-                    steps.Add($"... and {planned.Count - 40} more");
+                    steps.Add(Strings.Checks.MoreLines(planned.Count - 40));
                 }
 
-                steps.Add("Read every value back and compare it with what was written");
+                steps.Add(Strings.Fixes.Holds.Steps.Verify);
 
                 return Plan(
-                    $"{Plural(planned.Count, "value")} will be added, each an exact copy of its twin on the same record.",
+                    Strings.Fixes.Holds.Summary(planned.Count),
                     steps,
                     [
-                        "This changes Windows' own component store records. Retry the failed update straight after, and keep the backup until it has installed.",
-                        "Undo removes exactly these values again.",
+                        Strings.Fixes.Holds.Warning,
+                        Strings.Fixes.UndoRemovesValues,
                     ],
                     planned);
             },
@@ -107,15 +107,15 @@ public sealed class HoldRecordsFix : FixBase
         context.Activity.EnsureIdle();
         var entry = context.Journal.Begin(Id, Title);
 
-        progress.Report("Getting sole access to the component store");
+        progress.Report(Strings.Fixes.SoleAccess);
         using var hive = await ComponentsHive.OpenWriteAsync(context.Activity, context.Log, cancellationToken).ConfigureAwait(false);
 
         // From here on the work isn't cancelled: stopping halfway would leave a set of
         // records that only partly matches either the backup or the plan.
         var backup = Path.Combine(entry.BackupDirectory!, "COMPONENTS.hiv");
-        progress.Report("Saving the COMPONENTS hive");
+        progress.Report(Strings.Fixes.Holds.Progress.SavingHive);
         hive.SaveCopy(backup);
-        entry.Notes.Add($"Saved the COMPONENTS hive to {backup} before writing.");
+        entry.Notes.Add(Strings.Fixes.Holds.HiveSaved(backup));
         context.Journal.Save(entry);
 
         var written = 0;
@@ -129,7 +129,7 @@ public sealed class HoldRecordsFix : FixBase
                 {
                     if (key?.GetValue(value.Name) is not null)
                     {
-                        entry.Notes.Add($"{value.DeploymentKey} {value.Name} was already there.");
+                        entry.Notes.Add(Strings.Fixes.Holds.AlreadyThere(value.DeploymentKey, value.Name));
                         continue;
                     }
                 }
@@ -151,21 +151,21 @@ public sealed class HoldRecordsFix : FixBase
                 }
                 else
                 {
-                    problems.Add($"{value.DeploymentKey} {value.Name} doesn't read back as written.");
+                    problems.Add(Strings.Fixes.Holds.ReadBackFailed(value.DeploymentKey, value.Name));
                 }
             }
             catch (Exception ex)
             {
-                problems.Add($"{value.DeploymentKey} {value.Name}: {ex.Message}");
+                problems.Add(Strings.Fixes.Holds.ValueFailed(value.DeploymentKey, value.Name, ex.Message));
             }
         }
 
         context.Journal.Save(entry);
         if (problems.Count > 0)
         {
-            return Partly($"Added {written} of {planned.Count} values.", entry, problems.Append($"The hive backup is {backup}."));
+            return Partly(Strings.Fixes.Holds.Partly(written, planned.Count), entry, problems.Append(Strings.Fixes.Holds.HiveBackupIs(backup)));
         }
 
-        return Succeeded($"Added {Plural(written, "value")}. Retry the update that failed now.", entry, [$"Hive backup: {backup}"]);
+        return Succeeded(Strings.Fixes.Holds.Done(written), entry, [Strings.Fixes.Holds.HiveBackup(backup)]);
     }
 }

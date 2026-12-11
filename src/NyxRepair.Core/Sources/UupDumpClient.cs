@@ -173,7 +173,7 @@ public sealed class UupDumpClient
         if (!await VerifyAsync(destination, file, cancellationToken).ConfigureAwait(false))
         {
             File.Delete(destination);
-            throw new InvalidDataException($"{file.Name} didn't match the size or SHA-1 UUP dump lists and was deleted. Download it again.");
+            throw new InvalidDataException(Strings.Sources.Uup.Mismatch(file.Name));
         }
 
         _log.Success("{File} downloaded and verified", file.Name);
@@ -216,7 +216,7 @@ public sealed class UupDumpClient
     {
         if (response.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.String)
         {
-            throw new InvalidOperationException($"UUP dump: {error.GetString()}");
+            throw new InvalidOperationException(Strings.Sources.Uup.Error(error.GetString()));
         }
     }
 

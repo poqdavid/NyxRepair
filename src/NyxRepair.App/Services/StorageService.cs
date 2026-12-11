@@ -50,7 +50,7 @@ public sealed class StorageService
             Title = title,
             SuggestedFileName = suggestedName,
             DefaultExtension = "txt",
-            FileTypeChoices = [new FilePickerFileType("Text") { Patterns = ["*.txt"] }],
+            FileTypeChoices = [new FilePickerFileType(Strings.Common.TextFiles) { Patterns = ["*.txt"] }],
         });
         return file?.TryGetLocalPath();
     }

@@ -7,7 +7,7 @@ public static class UndoService
     {
         if (!entry.CanUndo)
         {
-            return FixResult.Failed("This change has no undo, or it was undone already.");
+            return FixResult.Failed(Strings.Undo.NoUndo);
         }
 
         context.Activity.EnsureIdle();
@@ -21,7 +21,7 @@ public static class UndoService
         {
             if (needsHive)
             {
-                progress.Report("Getting sole access to the component store");
+                progress.Report(Strings.Undo.Progress.SoleAccess);
                 hive = await ComponentsHive.OpenWriteAsync(context.Activity, context.Log, cancellationToken).ConfigureAwait(false);
             }
 
@@ -34,7 +34,7 @@ public static class UndoService
 
             foreach (var action in ordered)
             {
-                progress.Report($"Undoing: {Describe(action)}");
+                progress.Report(Strings.Undo.Progress.Undoing(Describe(action)));
                 try
                 {
                     await UndoOneAsync(context, action, entry).ConfigureAwait(false);
@@ -57,14 +57,14 @@ public static class UndoService
         }
         else
         {
-            entry.Notes.Add($"Undo on {DateTimeOffset.Now:yyyy-MM-dd HH:mm} left {problems.Count} problem(s); it can be run again.");
+            entry.Notes.Add(Strings.Undo.PartlyNote(DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture), problems.Count));
             context.Log.Warning("Undo of {ChangeTitle} left {Problems} problem(s)", entry.Title, problems.Count);
         }
 
         context.Journal.Save(entry);
         return problems.Count == 0
-            ? new FixResult { Success = true, Message = $"Undid {entry.Title}.", JournalEntryId = entry.Id }
-            : new FixResult { Success = false, Message = "Undo was only partly done. It can be run again.", Details = problems, JournalEntryId = entry.Id };
+            ? new FixResult { Success = true, Message = Strings.Undo.Done(entry.Title), JournalEntryId = entry.Id }
+            : new FixResult { Success = false, Message = Strings.Undo.Partly, Details = problems, JournalEntryId = entry.Id };
     }
 
     private static async Task UndoOneAsync(RepairContext context, UndoAction action, JournalEntry entry)
@@ -95,7 +95,7 @@ public static class UndoService
             case UndoKinds.DeleteStoreDirectory:
                 if (!StoreFiles.DeleteDirectoryIfEmpty(action.Path))
                 {
-                    entry.Notes.Add($"Kept {action.Path}: it holds other files now.");
+                    entry.Notes.Add(Strings.Undo.KeptFolder(action.Path));
                 }
 
                 break;
@@ -103,7 +103,7 @@ public static class UndoService
             case UndoKinds.RestoreStoreFile:
                 if (action.BackupPath is null || !File.Exists(action.BackupPath))
                 {
-                    throw new FileNotFoundException("The copy kept before the change is gone.", action.BackupPath);
+                    throw new FileNotFoundException(Strings.Undo.BackupGone, action.BackupPath);
                 }
 
                 // The kept copy has the same name as the file it goes back over.
@@ -142,16 +142,16 @@ public static class UndoService
         path.StartsWith(ComponentsHive.MountName + "\\", StringComparison.OrdinalIgnoreCase);
 
     private static string Required(string? name) =>
-        name ?? throw new InvalidOperationException("The journal entry has no value name.");
+        name ?? throw new InvalidOperationException(Strings.Undo.NoValueName);
 
     private static string Describe(UndoAction action) => action.Kind switch
     {
-        UndoKinds.DeleteRegistryValue => $"remove {action.Path}\\{action.Name}",
-        UndoKinds.RestoreRegistryValue => $"put back {action.Path}\\{action.Name}",
-        UndoKinds.DeleteStoreFile => $"remove {action.Path}",
-        UndoKinds.DeleteStoreDirectory => $"remove folder {action.Path}",
-        UndoKinds.RestoreStoreFile => $"put back {action.Path}",
-        UndoKinds.SetServiceStart => $"set {action.Name} back to {ServiceDefault.StartName(action.Number ?? 4)}",
+        UndoKinds.DeleteRegistryValue => Strings.Undo.Action.RemoveValue($"{action.Path}\\{action.Name}"),
+        UndoKinds.RestoreRegistryValue => Strings.Undo.Action.RestoreValue($"{action.Path}\\{action.Name}"),
+        UndoKinds.DeleteStoreFile => Strings.Undo.Action.RemoveFile(action.Path),
+        UndoKinds.DeleteStoreDirectory => Strings.Undo.Action.RemoveFolder(action.Path),
+        UndoKinds.RestoreStoreFile => Strings.Undo.Action.RestoreFile(action.Path),
+        UndoKinds.SetServiceStart => Strings.Undo.Action.SetServiceStart(action.Name, ServiceDefault.StartText(action.Number ?? 4)),
         _ => action.Kind,
     };
 }

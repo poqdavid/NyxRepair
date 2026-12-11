@@ -19,9 +19,9 @@ public sealed class UpdateServicesCheck : CheckBase
 
     public override string Id => "wu.services";
 
-    public override string Title => "Update services";
+    public override string Title => Strings.Checks.Services.Title;
 
-    public override string Description => "Checks that the services Windows Update and servicing depend on exist and aren't disabled, which tweak and debloat tools often do.";
+    public override string Description => Strings.Checks.Services.Description;
 
     public override CheckCategory Category => CheckCategory.WindowsUpdate;
 
@@ -36,8 +36,8 @@ public sealed class UpdateServicesCheck : CheckBase
                 findings.Add(Make(
                     $"{name}:missing",
                     Severity.Error,
-                    $"{display} ({name}) is not installed",
-                    "The service's registry key is gone, so nothing that needs it can start. A repair install of Windows (keeping files and apps) restores it."));
+                    Strings.Checks.Services.Missing.Title(display, name),
+                    Strings.Checks.Services.Missing.Summary));
                 continue;
             }
 
@@ -50,8 +50,8 @@ public sealed class UpdateServicesCheck : CheckBase
             findings.Add(Make(
                 $"{name}:disabled",
                 severity,
-                $"{display} ({name}) is disabled",
-                $"Updates that need it fail, often with 0x80070422. Its Windows default is {ServiceDefault.StartName(start)}{(delayed ? " (delayed start)" : "")}.",
+                Strings.Checks.Services.Disabled.Title(display, name),
+                Strings.Checks.Services.Disabled.Summary(ServiceDefault.StartText(start, delayed)),
                 fixId: FixIds.ServiceStart,
                 fixData: new ServiceDefault(name, display, start, delayed, current)));
         }
@@ -67,9 +67,9 @@ public sealed class UpdateHistoryCheck : CheckBase
 
     public override string Id => "wu.history";
 
-    public override string Title => "Recent update failures";
+    public override string Title => Strings.Checks.Failures.Title;
 
-    public override string Description => $"Reads the Windows Update event log for installs that failed in the last {Days} days and haven't succeeded since, and explains the error codes.";
+    public override string Description => Strings.Checks.Failures.Description(Days);
 
     public override CheckCategory Category => CheckCategory.WindowsUpdate;
 
@@ -120,7 +120,7 @@ public sealed class UpdateHistoryCheck : CheckBase
         }
         catch (EventLogNotFoundException)
         {
-            throw new CheckSkippedException($"The {LogName} log doesn't exist on this PC.");
+            throw new CheckSkippedException(Strings.Checks.Failures.NoLog(LogName));
         }
 
         var findings = new List<Finding>();
@@ -136,23 +136,23 @@ public sealed class UpdateHistoryCheck : CheckBase
             var info = failure.Code is { } c ? ErrorCatalog.Find(c) : null;
             var details = new List<string>
             {
-                $"Last failure: {failure.Last:yyyy-MM-dd HH:mm} ({failure.Count} failed attempt{(failure.Count == 1 ? "" : "s")} in {Days} days)",
+                Strings.Checks.Failures.Last(failure.Last.ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture), failure.Count, Days),
             };
             if (failure.Code is { } code)
             {
-                details.Add($"Error: {ErrorCatalog.Describe(code)}");
+                details.Add(Strings.Checks.Failures.Error(ErrorCatalog.Describe(code)));
             }
 
             if (info?.Hint is { } hint)
             {
-                details.Add($"What helps: {hint}");
+                details.Add(Strings.Checks.Failures.Hint(hint));
             }
 
             findings.Add(Make(
                 title,
                 Severity.Warning,
-                $"Failed to install: {title}",
-                info is null ? "Windows Update reported this install as failed and it hasn't installed since. The component store checks below often show why." : info.Meaning,
+                Strings.Checks.Failures.Failed.Title(title),
+                info is null ? Strings.Checks.Failures.Failed.Summary : info.Meaning,
                 details));
         }
 
@@ -189,9 +189,9 @@ public sealed class UpdatePoliciesCheck : CheckBase
 
     public override string Id => "wu.policies";
 
-    public override string Title => "Update policies and pauses";
+    public override string Title => Strings.Checks.Policies.Title;
 
-    public override string Description => "Reports group policies and settings that keep updates away from this PC: a WSUS server, blocked Windows Update access, turned off automatic updates, a pause.";
+    public override string Description => Strings.Checks.Policies.Description;
 
     public override CheckCategory Category => CheckCategory.WindowsUpdate;
 
@@ -203,13 +203,13 @@ public sealed class UpdatePoliciesCheck : CheckBase
 
         if (au is not null && CbsRegistry.ReadDword(au, "UseWUServer") == 1)
         {
-            var server = policies?.GetValue("WUServer") as string ?? "(no server set)";
+            var server = policies?.GetValue("WUServer") as string ?? Strings.Checks.Policies.Wsus.NoServer;
             findings.Add(Make(
                 "wsus",
                 Severity.Warning,
-                "Updates come from a WSUS server",
-                "A policy points Windows Update at an update server instead of Microsoft. On a home PC that is usually left over from a tweak tool, and updates and optional features then fail to download.",
-                [$"WUServer: {server}", $@"Policy key: HKLM\{PolicyKey}"]));
+                Strings.Checks.Policies.Wsus.Title,
+                Strings.Checks.Policies.Wsus.Summary,
+                [$"WUServer: {server}", Strings.Checks.Policies.PolicyKey(PolicyKey)]));
         }
 
         if (policies is not null && CbsRegistry.ReadDword(policies, "DoNotConnectToWindowsUpdateInternetLocations") == 1)
@@ -217,8 +217,8 @@ public sealed class UpdatePoliciesCheck : CheckBase
             findings.Add(Make(
                 "no-internet-locations",
                 Severity.Warning,
-                "Windows Update may not contact Microsoft's servers",
-                "DoNotConnectToWindowsUpdateInternetLocations is set, so features, languages and repairs can't download what they need.",
+                Strings.Checks.Policies.NoInternet.Title,
+                Strings.Checks.Policies.NoInternet.Summary,
                 [$@"HKLM\{PolicyKey}\DoNotConnectToWindowsUpdateInternetLocations = 1"]));
         }
 
@@ -227,8 +227,8 @@ public sealed class UpdatePoliciesCheck : CheckBase
             findings.Add(Make(
                 "access-disabled",
                 Severity.Warning,
-                "Access to Windows Update is turned off by policy",
-                "DisableWindowsUpdateAccess is set, which removes Windows Update from Settings.",
+                Strings.Checks.Policies.NoAccess.Title,
+                Strings.Checks.Policies.NoAccess.Summary,
                 [$@"HKLM\{PolicyKey}\DisableWindowsUpdateAccess = 1"]));
         }
 
@@ -237,8 +237,8 @@ public sealed class UpdatePoliciesCheck : CheckBase
             findings.Add(Make(
                 "no-auto-update",
                 Severity.Info,
-                "Automatic updates are turned off by policy",
-                "Updates only install when started by hand.",
+                Strings.Checks.Policies.NoAutoUpdate.Title,
+                Strings.Checks.Policies.NoAutoUpdate.Summary,
                 [$@"HKLM\{PolicyKey}\AU\NoAutoUpdate = 1"]));
         }
 
@@ -247,8 +247,8 @@ public sealed class UpdatePoliciesCheck : CheckBase
             findings.Add(Make(
                 "target-release",
                 Severity.Info,
-                $"Feature updates are held at {target}",
-                "A policy keeps this PC on a chosen Windows version.",
+                Strings.Checks.Policies.TargetRelease.Title(target),
+                Strings.Checks.Policies.TargetRelease.Summary,
                 [$@"HKLM\{PolicyKey}\TargetReleaseVersionInfo = {target}"]));
         }
 
@@ -260,11 +260,11 @@ public sealed class UpdatePoliciesCheck : CheckBase
                 findings.Add(Make(
                     "repair-source",
                     Severity.Info,
-                    "A repair source is set by policy",
+                    Strings.Checks.Policies.RepairSource.Title,
                     direct
-                        ? "Repairs and optional features look in this source and then Windows Update."
-                        : "Repairs and optional features look in this source. If it is gone or doesn't match this build, they fail with 0x800f081f.",
-                    [$"LocalSourcePath: {source}", $"Contact Windows Update directly: {(direct ? "yes" : "no")}"]));
+                        ? Strings.Checks.Policies.RepairSource.ThenWindowsUpdate
+                        : Strings.Checks.Policies.RepairSource.Only,
+                    [$"LocalSourcePath: {source}", Strings.Checks.Policies.RepairSource.Direct(direct)]));
             }
         }
 
@@ -277,8 +277,8 @@ public sealed class UpdatePoliciesCheck : CheckBase
                 findings.Add(Make(
                     "paused",
                     Severity.Info,
-                    $"Updates are paused until {until.ToLocalTime():yyyy-MM-dd}",
-                    "Nothing installs from Windows Update until then, or until updates are resumed in Settings."));
+                    Strings.Checks.Policies.Paused.Title((until.ToLocalTime()).ToString("yyyy-MM-dd", CultureInfo.CurrentCulture)),
+                    Strings.Checks.Policies.Paused.Summary));
             }
         }
 

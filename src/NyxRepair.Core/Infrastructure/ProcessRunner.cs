@@ -87,7 +87,7 @@ public sealed class ProcessRunner(ILogger log)
 
         if (!process.Start())
         {
-            throw new InvalidOperationException($"Could not start {fileName}.");
+            throw new InvalidOperationException(Strings.Common.CouldNotStart(fileName));
         }
 
         process.BeginOutputReadLine();

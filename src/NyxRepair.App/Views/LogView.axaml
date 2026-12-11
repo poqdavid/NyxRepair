@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:NyxRepair.App.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:NyxRepair.App.ViewModels"
              x:Class="NyxRepair.App.Views.LogView"
@@ -6,21 +7,21 @@
   <DockPanel>
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,7,16">
       <StackPanel Spacing="4">
-        <TextBlock Text="Log" Classes="h1" />
+        <TextBlock Text="{loc:Tr Log.Title}" Classes="h1" />
         <SelectableTextBlock Text="{Binding LogFolder}" Classes="mono" Foreground="{DynamicResource TextSecondaryBrush}" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
-        <ToggleSwitch IsChecked="{Binding ShowDebug}" OnContent="Debug lines shown" OffContent="Show debug lines" />
+        <ToggleSwitch IsChecked="{Binding ShowDebug}" OnContent="{loc:Tr Log.DebugShown}" OffContent="{loc:Tr Log.ShowDebug}" />
         <Button Command="{Binding OpenLogFolderCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <TextBlock Classes="icon small" Text="&#xE838;" />
-            <TextBlock Text="Open folder" />
+            <TextBlock Text="{loc:Tr Common.OpenFolder}" />
           </StackPanel>
         </Button>
         <Button Classes="subtle" Command="{Binding ClearCommand}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <TextBlock Classes="icon small" Text="&#xE894;" />
-            <TextBlock Text="Clear view" />
+            <TextBlock Text="{loc:Tr Log.ClearView}" />
           </StackPanel>
         </Button>
       </StackPanel>

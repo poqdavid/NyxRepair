@@ -45,7 +45,10 @@ public sealed partial class SourcesViewModel : PageViewModel
     private string _edition = "professional";
 
     [ObservableProperty]
-    private string _uupStatus = "Search for the build this PC runs, pick the newest cumulative update for it, and list its packages.";
+    private string _uupStatus = Strings.Sources.UupStart;
+
+    // Kept so a change of language can redo the status in the new one.
+    private Func<string> _uupStatusText = () => Strings.Sources.UupStart;
 
     public SourcesViewModel(RepairContext context, ActivityService activity, StorageService storage, IDialogService dialogs)
     {
@@ -75,7 +78,19 @@ public sealed partial class SourcesViewModel : PageViewModel
         RefreshDownloaded();
     }
 
-    public override string Title => "Sources";
+    public override string Title => Strings.Sources.Title;
+
+    public override void OnLanguageChanged()
+    {
+        base.OnLanguageChanged();
+        UupStatus = _uupStatusText();
+    }
+
+    private void SetUupStatus(Func<string> text)
+    {
+        _uupStatusText = text;
+        UupStatus = text();
+    }
 
     public override string Glyph => "\uE8B7";
 
@@ -112,7 +127,7 @@ public sealed partial class SourcesViewModel : PageViewModel
     [RelayCommand]
     private async Task AddFolderAsync()
     {
-        var folder = await _storage.PickFolderAsync("Add a folder with update files or extracted packages");
+        var folder = await _storage.PickFolderAsync(Strings.Sources.PickFolder);
         if (folder is not null)
         {
             AddSource(folder);
@@ -122,7 +137,7 @@ public sealed partial class SourcesViewModel : PageViewModel
     [RelayCommand]
     private async Task AddFileAsync()
     {
-        var files = await _storage.PickFilesAsync("Add update packages or images", "Packages and images", ["*.msu", "*.cab", "*.wim", "*.zip"]);
+        var files = await _storage.PickFilesAsync(Strings.Sources.PickFiles, Strings.Sources.PickFilesType, ["*.msu", "*.cab", "*.wim", "*.zip"]);
         foreach (var file in files)
         {
             AddSource(file);
@@ -145,12 +160,12 @@ public sealed partial class SourcesViewModel : PageViewModel
     [RelayCommand]
     private async Task ClearExpandedAsync()
     {
-        if (!await _dialogs.ConfirmAsync("Clear expanded packages", "Expanded packages are kept so repairs don't have to unpack gigabytes each time. Delete them now? The downloaded files stay.", null, "Delete", "Cancel"))
+        if (!await _dialogs.ConfirmAsync(Strings.Sources.ClearExpanded, Strings.Sources.ClearExpandedText, null, Strings.Common.Delete, Strings.Common.Cancel))
         {
             return;
         }
 
-        using var operation = Activity.TryBegin("Deleting expanded packages", cancellable: false);
+        using var operation = Activity.TryBegin(Strings.Sources.DeletingExpanded, cancellable: false);
         if (operation is null)
         {
             return;
@@ -159,19 +174,19 @@ public sealed partial class SourcesViewModel : PageViewModel
         try
         {
             await Task.Run(() => _context.Sources.ClearExpandedPackages());
-            operation.EndText = "Expanded packages deleted";
+            operation.EndText = Strings.Sources.ExpandedDeleted;
         }
         catch (Exception ex)
         {
-            operation.EndText = "Couldn't delete everything";
-            await _dialogs.ShowAsync("Couldn't delete everything", ex.Message);
+            operation.EndText = Strings.Sources.DeleteFailed;
+            await _dialogs.ShowAsync(Strings.Sources.DeleteFailed, ex.Message);
         }
     }
 
     [RelayCommand]
     private async Task SearchAsync()
     {
-        using var operation = Activity.TryBegin("Searching UUP dump");
+        using var operation = Activity.TryBegin(Strings.Sources.Searching);
         if (operation is null)
         {
             return;
@@ -195,17 +210,17 @@ public sealed partial class SourcesViewModel : PageViewModel
                 Builds.Add(build);
             }
 
-            UupStatus = Builds.Count == 0 ? "Nothing found. Try the build number alone, like 26100." : $"{Builds.Count} builds. Pick one and list its packages.";
-            operation.EndText = "Search finished";
+            SetUupStatus(() => Builds.Count == 0 ? Strings.Sources.NothingFound : Strings.Sources.BuildsFound(Builds.Count));
+            operation.EndText = Strings.Sources.SearchFinished;
         }
         catch (OperationCanceledException)
         {
-            operation.EndText = "Cancelled";
+            operation.EndText = Strings.Common.Cancelled;
         }
         catch (Exception ex)
         {
-            operation.EndText = "Search failed";
-            UupStatus = $"Search failed: {ex.Message}";
+            operation.EndText = Strings.Sources.SearchFailed;
+            SetUupStatus(() => Strings.Sources.SearchFailedText(ex.Message));
         }
     }
 
@@ -214,11 +229,11 @@ public sealed partial class SourcesViewModel : PageViewModel
     {
         if (SelectedBuild is not { } build)
         {
-            await _dialogs.ShowAsync("No build selected", "Pick a build from the list first.");
+            await _dialogs.ShowAsync(Strings.Sources.NoBuild, Strings.Sources.NoBuildText);
             return;
         }
 
-        using var operation = Activity.TryBegin("Listing packages");
+        using var operation = Activity.TryBegin(Strings.Sources.Listing);
         if (operation is null)
         {
             return;
@@ -239,19 +254,19 @@ public sealed partial class SourcesViewModel : PageViewModel
                 Packages.Add(new UupFileItem(file));
             }
 
-            UupStatus = Packages.Count == 0
-                ? "This build lists no update packages (.msu). Pick a cumulative update rather than a full build."
-                : $"{files.UpdateName}: {Packages.Count} package(s). The smaller one is usually the checkpoint; both are useful.";
-            operation.EndText = "Packages listed";
+            SetUupStatus(() => Packages.Count == 0
+                ? Strings.Sources.NoPackages
+                : Strings.Sources.PackagesListed(files.UpdateName, Packages.Count));
+            operation.EndText = Strings.Sources.Listed;
         }
         catch (OperationCanceledException)
         {
-            operation.EndText = "Cancelled";
+            operation.EndText = Strings.Common.Cancelled;
         }
         catch (Exception ex)
         {
-            operation.EndText = "Listing failed";
-            UupStatus = $"Listing failed: {ex.Message}";
+            operation.EndText = Strings.Sources.ListingFailed;
+            SetUupStatus(() => Strings.Sources.ListingFailedText(ex.Message));
         }
     }
 
@@ -261,11 +276,11 @@ public sealed partial class SourcesViewModel : PageViewModel
         var selected = Packages.Where(p => p.IsSelected).ToList();
         if (selected.Count == 0)
         {
-            await _dialogs.ShowAsync("Nothing selected", "Tick the packages to download first.");
+            await _dialogs.ShowAsync(Strings.Sources.NothingSelected, Strings.Sources.NothingSelectedText);
             return;
         }
 
-        using var operation = Activity.TryBegin("Downloading");
+        using var operation = Activity.TryBegin(Strings.Sources.Downloading);
         if (operation is null)
         {
             return;
@@ -282,16 +297,16 @@ public sealed partial class SourcesViewModel : PageViewModel
             }
 
             RefreshDownloaded();
-            operation.EndText = "Downloads finished and verified";
+            operation.EndText = Strings.Sources.Download.Done;
         }
         catch (OperationCanceledException)
         {
-            operation.EndText = "Download paused. Downloading again continues where it stopped.";
+            operation.EndText = Strings.Sources.Download.Paused;
         }
         catch (Exception ex)
         {
-            operation.EndText = "Download failed";
-            await _dialogs.ShowAsync("Download failed", ex.Message);
+            operation.EndText = Strings.Sources.Download.Failed;
+            await _dialogs.ShowAsync(Strings.Sources.Download.Failed, ex.Message);
         }
 
         RefreshDownloaded();
@@ -313,7 +328,7 @@ public sealed partial class SourcesViewModel : PageViewModel
         DownloadedPackages.Clear();
         foreach (var package in _context.Sources.DownloadedPackages())
         {
-            DownloadedPackages.Add($"{Path.GetFileName(package)}  ({new FileInfo(package).Length / 1024d / 1024:N0} MB)");
+            DownloadedPackages.Add(Strings.Sources.Download.Item(Path.GetFileName(package), (new FileInfo(package).Length / 1024d / 1024).ToString("N0", CultureInfo.CurrentCulture)));
         }
     }
 }

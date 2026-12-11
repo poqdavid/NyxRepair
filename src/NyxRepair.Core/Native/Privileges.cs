@@ -55,7 +55,7 @@ public static class Privileges
         {
             if (!TryEnable(name))
             {
-                throw new UnauthorizedAccessException($"Could not enable {name}. Run NyxRepair as administrator.");
+                throw new UnauthorizedAccessException(Strings.Common.CouldNotEnablePrivilege(name));
             }
         }
     }

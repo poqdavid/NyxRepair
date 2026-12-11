@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:NyxRepair.App.Localization"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:NyxRepair.App.ViewModels"
              x:Class="NyxRepair.App.Views.ScanView"
@@ -6,22 +7,22 @@
   <DockPanel>
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,7,14">
       <StackPanel Spacing="4">
-        <TextBlock Text="Scan" Classes="h1" />
+        <TextBlock Text="{loc:Tr Scan.Title}" Classes="h1" />
         <TextBlock Text="{Binding Summary}" Classes="secondary" TextWrapping="Wrap" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
         <ToggleSwitch IsChecked="{Binding IncludeSlow}" IsEnabled="{Binding !Activity.IsBusy}"
-                      OnContent="Slow checks included" OffContent="Include slow checks (DISM)" />
-        <Button Command="{Binding SaveReportCommand}" ToolTip.Tip="Save the report as a text file">
+                      OnContent="{loc:Tr Scan.SlowIncluded}" OffContent="{loc:Tr Scan.IncludeSlow}" />
+        <Button Command="{Binding SaveReportCommand}" ToolTip.Tip="{loc:Tr Scan.SaveReportTip}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <TextBlock Classes="icon small" Text="&#xE74E;" />
-            <TextBlock Text="Save report" />
+            <TextBlock Text="{loc:Tr Scan.SaveReport}" />
           </StackPanel>
         </Button>
         <Button Classes="accent" Command="{Binding ScanCommand}" IsEnabled="{Binding !Activity.IsBusy}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <TextBlock Classes="icon small" Text="&#xE721;" />
-            <TextBlock Text="Scan" />
+            <TextBlock Text="{loc:Tr Scan.Title}" />
           </StackPanel>
         </Button>
       </StackPanel>
@@ -31,25 +32,25 @@
       <Border Classes="chip" Background="#2EEF4444">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBlock Classes="icon" Text="&#xEA39;" Foreground="#EF4444" />
-          <TextBlock Text="{Binding ErrorCount, StringFormat={}{0} errors}" Foreground="#EF4444" />
+          <TextBlock Text="{Binding ErrorChip}" Foreground="#EF4444" />
         </StackPanel>
       </Border>
       <Border Classes="chip" Background="#2EF59E0B">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBlock Classes="icon" Text="&#xE7BA;" Foreground="#F59E0B" />
-          <TextBlock Text="{Binding WarningCount, StringFormat={}{0} warnings}" Foreground="#F59E0B" />
+          <TextBlock Text="{Binding WarningChip}" Foreground="#F59E0B" />
         </StackPanel>
       </Border>
       <Border Classes="chip" Background="#2E4C9AFF">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBlock Classes="icon" Text="&#xE946;" Foreground="#4C9AFF" />
-          <TextBlock Text="{Binding NoteCount, StringFormat={}{0} notes}" Foreground="#4C9AFF" />
+          <TextBlock Text="{Binding NoteChip}" Foreground="#4C9AFF" />
         </StackPanel>
       </Border>
       <Border Classes="chip" Background="{DynamicResource AccentSoftBrush}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBlock Classes="icon" Text="&#xE90F;" Foreground="{DynamicResource AccentTextBrush}" />
-          <TextBlock Text="{Binding FixableCount, StringFormat={}{0} can be fixed}" Foreground="{DynamicResource AccentTextBrush}" />
+          <TextBlock Text="{Binding FixableChip}" Foreground="{DynamicResource AccentTextBrush}" />
         </StackPanel>
       </Border>
     </StackPanel>
@@ -57,7 +58,7 @@
     <Grid ColumnDefinitions="340,18,*">
       <Border Grid.Column="0" Classes="card" Padding="6,8">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="CHECKS" Classes="caption" FontWeight="SemiBold" Margin="12,4,12,8" />
+          <TextBlock DockPanel.Dock="Top" Text="{loc:Tr Scan.ChecksHeader}" Classes="caption" FontWeight="SemiBold" Margin="12,4,12,8" />
           <ScrollViewer>
             <ItemsControl ItemsSource="{Binding Checks}">
               <ItemsControl.ItemTemplate>
@@ -91,14 +92,14 @@
 
       <DockPanel Grid.Column="2">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,7,12">
-          <TextBlock Text="Findings" Classes="h3" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:Tr Scan.Findings}" Classes="h3" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-            <Button Classes="subtle" Content="Select all fixable" Command="{Binding SelectAllFixableCommand}" />
-            <Button Classes="subtle" Content="Clear" Command="{Binding ClearSelectionCommand}" />
+            <Button Classes="subtle" Content="{loc:Tr Scan.SelectAllFixable}" Command="{Binding SelectAllFixableCommand}" />
+            <Button Classes="subtle" Content="{loc:Tr Scan.Clear}" Command="{Binding ClearSelectionCommand}" />
             <Button Classes="accent" Command="{Binding FixSelectedCommand}" IsEnabled="{Binding !Activity.IsBusy}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock Classes="icon small" Text="&#xE90F;" />
-                <TextBlock Text="Fix selected" />
+                <TextBlock Text="{loc:Tr Scan.FixSelected}" />
               </StackPanel>
             </Button>
           </StackPanel>
@@ -110,8 +111,8 @@
               <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Center">
                 <TextBlock Classes="icon" FontSize="28" Text="&#xE721;" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" />
               </Border>
-              <TextBlock Text="Nothing to show yet" Classes="h3" HorizontalAlignment="Center" />
-              <TextBlock Text="Findings appear here as the checks run. Each one says what it means, and the ones with a fix can be ticked and fixed together."
+              <TextBlock Text="{loc:Tr Scan.EmptyTitle}" Classes="h3" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Scan.EmptyText}"
                          Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420" />
             </StackPanel>
           </Border>
@@ -148,11 +149,11 @@
                             <TextBlock Text="{Binding RiskText}" Foreground="{Binding RiskBrush}" />
                           </Border>
                           <Border Classes="chip" Background="#228E91A7" IsVisible="{Binding ShowOptional}"
-                                  ToolTip.Tip="Select all fixable leaves this out. Tick it yourself if you want it.">
-                            <TextBlock Text="Optional" Foreground="#8E91A7" />
+                                  ToolTip.Tip="{loc:Tr Scan.OptionalTip}">
+                            <TextBlock Text="{loc:Tr Scan.Optional}" Foreground="#8E91A7" />
                           </Border>
                         </StackPanel>
-                        <Expander Header="Details" IsVisible="{Binding HasDetails}" HorizontalAlignment="Stretch">
+                        <Expander Header="{loc:Tr Scan.Details}" IsVisible="{Binding HasDetails}" HorizontalAlignment="Stretch">
                           <SelectableTextBlock Text="{Binding DetailsText}" Classes="mono" TextWrapping="Wrap" />
                         </Expander>
                       </StackPanel>

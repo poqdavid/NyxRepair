@@ -1,3 +1,4 @@
+global using System.Globalization;
 global using System.Collections.ObjectModel;
 global using Avalonia.Threading;
 global using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,4 +8,5 @@ global using NyxRepair.App.ViewModels;
 global using NyxRepair.Core;
 global using NyxRepair.Core.Engine;
 global using NyxRepair.Core.Infrastructure;
+global using NyxRepair.Core.Localization;
 global using NyxRepair.Core.Model;
