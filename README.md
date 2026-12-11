@@ -185,7 +185,9 @@ nyxrepair-cli collect-logs
 ```
 
 `scan` numbers the findings; `fix` scans again and fixes the numbers you give, showing each
-plan and asking first unless you add `--yes`.
+plan and asking first unless you add `--yes`. `fix all` leaves out optional fixes, the ones that
+remove something that may still be wanted like language features nobody seems to use, unless
+you add `--include-optional`. The app's Select all fixable leaves them unticked the same way.
 Add `--verbose` to any command to see the log as it is written.
 
 > [!NOTE]

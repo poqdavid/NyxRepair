@@ -129,9 +129,11 @@ internal static class Program
               scan [--slow] [--json] [--out <file>]
                   Runs the checks. --slow adds the DISM checks (several minutes).
                   Findings are numbered for "fix". Exit code 2 means errors or warnings.
-              fix <number...|all> [--slow] [--yes]
+              fix <number...|all> [--slow] [--yes] [--include-optional]
                   Scans, then fixes the numbered findings (or all fixable ones). Each fix
-                  shows its plan and asks first, unless --yes is given.
+                  shows its plan and asks first, unless --yes is given. "all" leaves out
+                  optional fixes, which remove things that may still be wanted, unless
+                  --include-optional is given.
               tools
                   Lists the tools (things to run on purpose, not tied to a finding).
               tool <id> [--yes]
@@ -166,6 +168,8 @@ internal sealed class Options
 
     public bool Verbose { get; private set; }
 
+    public bool IncludeOptional { get; private set; }
+
     public string? Out { get; private set; }
 
     public static Options Parse(string[] args)
@@ -189,6 +193,9 @@ internal sealed class Options
                 case "--verbose":
                 case "-v":
                     options.Verbose = true;
+                    break;
+                case "--include-optional":
+                    options.IncludeOptional = true;
                     break;
                 case "--out":
                     if (i + 1 >= args.Length)
@@ -255,6 +262,7 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
                     summary = f.Summary,
                     details = f.Details,
                     fix = f.FixId,
+                    optional = f.IsOptional,
                 }),
             });
             Console.WriteLine(JsonSerializer.Serialize(payload, JsonOptions));
@@ -285,7 +293,21 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
         var chosen = new List<Finding>();
         if (options.Arguments.Any(a => a.Equals("all", StringComparison.OrdinalIgnoreCase)))
         {
-            chosen.AddRange(byNumber.OrderBy(p => p.Key).Select(p => p.Value).Where(f => f.IsFixable));
+            var fixable = byNumber.OrderBy(p => p.Key).Where(p => p.Value.IsFixable).ToList();
+            chosen.AddRange(fixable.Where(p => options.IncludeOptional || !p.Value.IsOptional).Select(p => p.Value));
+
+            // Said before anything runs, so it isn't lost under the plans.
+            var leftOut = fixable.Where(p => p.Value.IsOptional && !options.IncludeOptional).ToList();
+            if (leftOut.Count > 0)
+            {
+                Console.WriteLine($"Left out {(leftOut.Count == 1 ? "1 optional fix" : $"{leftOut.Count} optional fixes")}, which remove things that may still be wanted:");
+                foreach (var (number, finding) in leftOut)
+                {
+                    Console.WriteLine($"  #{number} {finding.Title}");
+                }
+
+                Console.WriteLine($"To fix {(leftOut.Count == 1 ? "it" : "them")} too, add --include-optional, or give {(leftOut.Count == 1 ? "its number" : "their numbers")}.");
+            }
         }
         else
         {
@@ -532,7 +554,9 @@ internal sealed class Commands(RepairEngine engine, Options options, Cancellatio
 
                 if (finding.FixId is { } fixId)
                 {
-                    Console.WriteLine($"       Fixable: nyxrepair-cli fix {numbers[finding]}   ({fixId})");
+                    Console.WriteLine(finding.IsOptional
+                        ? $"       Optional fix: nyxrepair-cli fix {numbers[finding]}   ({fixId}). \"fix all\" leaves it out without --include-optional."
+                        : $"       Fixable: nyxrepair-cli fix {numbers[finding]}   ({fixId})");
                 }
             }
         }

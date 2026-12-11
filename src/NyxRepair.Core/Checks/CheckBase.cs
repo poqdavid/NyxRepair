@@ -24,7 +24,8 @@ public abstract class CheckBase : ICheck
         string summary,
         IEnumerable<string>? details = null,
         string? fixId = null,
-        object? fixData = null) => new()
+        object? fixData = null,
+        bool optional = false) => new()
         {
             CheckId = Id,
             Key = key,
@@ -34,6 +35,7 @@ public abstract class CheckBase : ICheck
             Details = details?.ToList() ?? new List<string>(),
             FixId = fixId,
             FixData = fixData,
+            IsOptional = optional,
         };
 
     protected static Task<IReadOnlyList<Finding>> Result(List<Finding> findings) => Task.FromResult<IReadOnlyList<Finding>>(findings);

@@ -374,7 +374,9 @@ public static class ReportBuilder
 
                 if (engine.GetFix(finding.FixId) is { } fix)
                 {
-                    text.AppendLine($"    Fix available: {fix.Title}");
+                    text.AppendLine(finding.IsOptional
+                        ? $"    Optional fix available: {fix.Title} (left out of fix all)"
+                        : $"    Fix available: {fix.Title}");
                 }
             }
         }

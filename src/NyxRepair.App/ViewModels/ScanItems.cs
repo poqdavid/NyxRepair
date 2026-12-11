@@ -147,11 +147,17 @@ public sealed partial class FindingItemViewModel(Finding finding, ICheck check, 
 
     public bool ShowRisk => Fix is not null && !IsFixed;
 
+    /// <summary>A fix that is a choice rather than a repair; Select all fixable leaves it unticked.</summary>
+    public bool IsOptional => Finding.IsOptional;
+
+    public bool ShowOptional => IsOptional && Fix is not null && !IsFixed;
+
     public void MarkFixed()
     {
         IsFixed = true;
         IsSelected = false;
         OnPropertyChanged(nameof(FixGlyph));
         OnPropertyChanged(nameof(ShowRisk));
+        OnPropertyChanged(nameof(ShowOptional));
     }
 }

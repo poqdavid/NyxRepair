@@ -185,11 +185,19 @@ public sealed partial class ScanViewModel : PageViewModel
     }
 
     [RelayCommand]
-    private void SelectAllFixable()
+    private async Task SelectAllFixableAsync()
     {
         foreach (var row in Findings)
         {
-            row.IsSelected = row.IsFixable;
+            row.IsSelected = row.IsFixable && !row.IsOptional;
+        }
+
+        var optional = Findings.Count(r => r.IsFixable && r.IsOptional && !r.IsSelected);
+        if (optional > 0)
+        {
+            await _dialogs.ShowAsync(
+                "Optional fixes left unticked",
+                $"{(optional == 1 ? "1 finding has" : $"{optional} findings have")} a fix that removes something that may still be wanted, like language features nobody seems to use. They are marked Optional. Tick them yourself if you want them fixed too.");
         }
     }
 

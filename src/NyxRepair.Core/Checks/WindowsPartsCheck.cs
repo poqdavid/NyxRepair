@@ -255,7 +255,8 @@ public sealed class WindowsPartsCheck : CheckBase
                     "No signed-in user has this language in their list and its language pack isn't installed, so these were probably left behind when the language was removed. They are updated with every cumulative update but do no harm. Remove them if nobody uses them, such as a voice for reading another language aloud. Users who aren't signed in can't be checked.",
                     items.Select(x => x.Parsed.Name),
                     FixIds.RemoveCapabilities,
-                    items.Select(x => new CapabilityRemoval(x.Parsed.Name, $"{WindowsParts.DescribeLanguageFeature(x.Parsed.Feature)} for {WindowsParts.DescribeCulture(x.Parsed.Culture)}")).ToList());
+                    items.Select(x => new CapabilityRemoval(x.Parsed.Name, $"{WindowsParts.DescribeLanguageFeature(x.Parsed.Feature)} for {WindowsParts.DescribeCulture(x.Parsed.Culture)}")).ToList(),
+                    optional: true);
             }
         }
 

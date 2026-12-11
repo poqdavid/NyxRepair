@@ -147,6 +147,10 @@
                           <Border Classes="chip" Background="{Binding RiskSoftBrush}" IsVisible="{Binding ShowRisk}">
                             <TextBlock Text="{Binding RiskText}" Foreground="{Binding RiskBrush}" />
                           </Border>
+                          <Border Classes="chip" Background="#228E91A7" IsVisible="{Binding ShowOptional}"
+                                  ToolTip.Tip="Select all fixable leaves this out. Tick it yourself if you want it.">
+                            <TextBlock Text="Optional" Foreground="#8E91A7" />
+                          </Border>
                         </StackPanel>
                         <Expander Header="Details" IsVisible="{Binding HasDetails}" HorizontalAlignment="Stretch">
                           <SelectableTextBlock Text="{Binding DetailsText}" Classes="mono" TextWrapping="Wrap" />

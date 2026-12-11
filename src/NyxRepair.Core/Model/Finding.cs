@@ -28,6 +28,12 @@ public sealed class Finding
     /// <summary>What the fix needs to know about this finding. Each fix knows its own type.</summary>
     public object? FixData { get; init; }
 
+    /// <summary>
+    /// The fix is a choice rather than a repair, like removing something that may still be
+    /// wanted. "fix all" and Select all fixable leave these out; picking one by hand still works.
+    /// </summary>
+    public bool IsOptional { get; init; }
+
     public bool IsFixable => FixId is not null;
 }
 
