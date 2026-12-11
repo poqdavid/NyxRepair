@@ -6,7 +6,7 @@ public enum CheckCategory
     WindowsUpdate,
     ComponentStore,
     ServicingLogs,
-    Languages,
+    WindowsParts,
 }
 
 /// <summary>A read-only diagnostic. Checks never change anything on the machine.</summary>

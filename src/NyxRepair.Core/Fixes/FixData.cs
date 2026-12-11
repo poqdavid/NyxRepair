@@ -8,6 +8,10 @@ public static class FixIds
     public const string ClearReoffer = "fix.reoffer-clear";
     public const string ServiceStart = "fix.service-start";
     public const string RemoveLanguageExperiencePack = "fix.remove-lxp";
+    public const string RemoveCapabilities = "fix.remove-capabilities";
+    public const string AddLanguageBasics = "fix.add-language-basics";
+    public const string FinishFeatureChanges = "fix.finish-features";
+    public const string ReregisterApps = "fix.reregister-apps";
 
     public const string SetReoffer = "tool.reoffer-set";
     public const string CleanupMounts = "tool.cleanup-mounts";
@@ -62,6 +66,18 @@ public sealed record ServiceDefault(string Name, string DisplayName, int Default
 }
 
 public sealed record LanguagePackRemoval(string PackageFullName, string Culture);
+
+/// <summary>A Feature on Demand (DISM capability) to remove, such as Language.Speech~~~de-DE~0.0.1.0.</summary>
+public sealed record CapabilityRemoval(string Name, string Display);
+
+/// <summary>A Feature on Demand to install, such as a display language's Language.Basic.</summary>
+public sealed record CapabilityInstall(string Name, string Display);
+
+/// <summary>An optional feature left enable or disable pending, to take the rest of the way.</summary>
+public sealed record FeatureChange(string Name, string Display, bool Enable);
+
+/// <summary>A Store or built-in app to register again from its own folder.</summary>
+public sealed record AppReregistration(string PackageFullName, string Display, string ManifestPath);
 
 public sealed record ReofferFlag(string Name);
 

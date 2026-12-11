@@ -50,17 +50,19 @@ public sealed class PackageStatesCheck : CheckBase
 
     public override string Title => "Packages left half done";
 
-    public override string Description => "Lists servicing packages stuck between states (install or uninstall pending, partially installed) and packages whose last operation failed.";
+    public override string Description => "Lists servicing packages stuck between states (install or uninstall pending, partially installed) and packages whose last operation failed. Packages of Features on Demand and optional features stuck part way are left to Half installed Windows parts, which names them and can fix them.";
 
     public override CheckCategory Category => CheckCategory.ComponentStore;
 
-    public override Task<IReadOnlyList<Finding>> RunAsync(RepairContext context, IProgress<string> progress, CancellationToken cancellationToken)
+    public override async Task<IReadOnlyList<Finding>> RunAsync(RepairContext context, IProgress<string> progress, CancellationToken cancellationToken)
     {
         var findings = new List<Finding>();
         var packages = context.Cbs.GetPackages();
         var restartPending = context.Cbs.HasSubKey("RebootPending");
+        var unfinished = packages.Where(p => Unfinished.Contains(p.State)).ToList();
+        var explained = await ExplainedElsewhereAsync(context, unfinished, cancellationToken).ConfigureAwait(false);
 
-        foreach (var group in packages.Where(p => Unfinished.Contains(p.State)).GroupBy(p => p.State).OrderBy(g => g.Key))
+        foreach (var group in unfinished.Where(p => !explained.Contains(p.Name)).GroupBy(p => p.State).OrderBy(g => g.Key))
         {
             var pending = group.Key is PackageStates.InstallPending or PackageStates.UninstallPending;
             var name = PackageStates.Name(group.Key);
@@ -88,7 +90,36 @@ public sealed class PackageStatesCheck : CheckBase
                 Limit(failed.Select(p => $"{p.Name}  [{p.StateName}]  {ErrorCatalog.Describe(p.LastError!.Value)}"))));
         }
 
-        return Result(findings);
+        return findings;
+    }
+
+    /// <summary>
+    /// Packages of Features on Demand and optional features stuck part way, which Half
+    /// installed Windows parts reports by their own names with a fix.
+    /// </summary>
+    private static async Task<HashSet<string>> ExplainedElsewhereAsync(RepairContext context, List<CbsPackage> unfinished, CancellationToken cancellationToken)
+    {
+        var candidates = unfinished
+            .Where(p => p.State is PackageStates.InstallPending or PackageStates.UninstallPending or PackageStates.PartiallyInstalled)
+            .Select(p => p.Name)
+            .ToList();
+        if (candidates.Count == 0 || !Privileges.IsElevated())
+        {
+            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        try
+        {
+            var explained = await WindowsPartsCheck.ExplainedPackagesAsync(candidates, cancellationToken).ConfigureAwait(false);
+            context.Log.Debug("{Count} half done package(s) left to Half installed Windows parts", explained.Count);
+            return explained;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Listing a package twice beats not listing it at all.
+            context.Log.Debug(ex, "Could not ask DISM which half done packages are features");
+            return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        }
     }
 }
 

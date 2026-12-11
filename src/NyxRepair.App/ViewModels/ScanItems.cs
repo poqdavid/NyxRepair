@@ -33,7 +33,7 @@ public sealed partial class CheckItemViewModel(ICheck check) : ObservableObject
         CheckCategory.WindowsUpdate => "Windows Update",
         CheckCategory.ComponentStore => "Component store",
         CheckCategory.ServicingLogs => "Servicing logs",
-        CheckCategory.Languages => "Languages",
+        CheckCategory.WindowsParts => "Windows parts",
         _ => "System",
     } + (Check.IsSlow ? " · slow" : "");
 

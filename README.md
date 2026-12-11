@@ -96,7 +96,7 @@ Every push also builds all twelve as artifacts of the GitHub Actions run.
 | 💧 | Files CBS couldn't build | "Could not find a path to hydrate" failures (`0x800f0993`) |
 | 🧩 | Components CBS couldn't find | "Could not find ... in package" failures (`0x800f081f`) still missing from the store |
 | 📝 | Errors in the CBS logs | The error codes CBS logged recently, explained |
-| 🌐 | Half installed display languages | Language experience packs without their language pack |
+| 🧩 | Half installed Windows parts | Display languages without their language pack or basic features, language features left behind, Features on Demand and optional features stuck part way, and Store or built-in apps missing files or a package they need |
 | 🐢 | DISM ScanHealth | Corruption DISM can see (slow, off by default) |
 | 🐢 | Component store size | Whether a cleanup would free space (slow, off by default) |
 
@@ -115,6 +115,10 @@ Fixes are offered for the findings they belong to:
 | **Clear the reinstall flag** | Sets `LCUReoffer` or `DeepReoffer` back to 0, so Windows Update stops offering the current cumulative update again. |
 | **Re-enable update services** | Sets disabled update services back to their Windows default start type. |
 | **Remove half installed language experience packs** | Removes the Store part of a display language whose language pack isn't installed, so Windows Update stops trying to finish it. |
+| **Remove stuck or left behind features** | Removes Features on Demand, language features included, that are stuck part way or were left behind by a language that's gone. They can be added again from Settings. |
+| **Install missing typing and spell checking** | Installs a display language's basic features from Windows Update. |
+| **Finish stuck optional feature changes** | Enables or disables again an optional feature left pending with no restart to finish it. |
+| **Register broken apps again** | Registers Store and built-in apps again from their own folders, which repairs a broken registration and picks up a dependency that is on the PC. |
 
 ### 🧰 Tools, to run on purpose
 
